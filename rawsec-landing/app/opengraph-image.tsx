@@ -1,6 +1,7 @@
 import { ImageResponse } from 'next/og'
+import { HERO } from '@/content/site'
 
-export const alt = 'RawSec · Webs y sistemas a medida que ves funcionando antes de pagar'
+export const alt = `RawSec · ${HERO.title}`
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 
@@ -24,10 +25,10 @@ export default function OpengraphImage() {
           <span style={{ color: '#34D399' }}>SEC</span>
         </div>
         <div style={{ display: 'flex', fontSize: 66, lineHeight: 1.12, letterSpacing: -1.5 }}>
-          Webs y sistemas a medida que ves funcionando antes de pagar
+          {HERO.title.replace('12 meses', '12\u00a0meses')}
         </div>
         <div style={{ display: 'flex', fontSize: 30, color: '#8FA2AA' }}>
-          A tu nombre · 12 meses de garantía · La Serena y Santiago
+          Precio cerrado · A tu nombre · La Serena y Santiago
         </div>
       </div>
     ),

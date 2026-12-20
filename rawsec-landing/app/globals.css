@@ -535,21 +535,22 @@ main[id] {
 }
 
 /* ============ servicios ============ */
-.services {
+.services,
+.services-more {
   display: grid;
   gap: 16px;
 }
-@media (min-width: 720px) {
-  .services {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-@media (min-width: 1024px) {
+@media (min-width: 900px) {
   .services {
     grid-template-columns: repeat(3, 1fr);
   }
-  .service-wide {
-    grid-column: span 2;
+}
+.services-more {
+  margin-top: 16px;
+}
+@media (min-width: 720px) {
+  .services-more {
+    grid-template-columns: repeat(2, 1fr);
   }
 }
 .service {
@@ -588,6 +589,43 @@ main[id] {
   color: var(--ink);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+}
+.service-prices {
+  display: grid;
+  gap: 8px;
+  margin: auto 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.service-prices div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 12px;
+}
+.service-prices dt {
+  color: var(--muted);
+  font-size: 15px;
+}
+.service-prices dd {
+  margin: 0;
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.service .service-terms {
+  font-size: 14px;
+  line-height: 1.45;
+}
+.service-small {
+  padding: 20px 24px;
+  border-top-width: 3px;
+}
+.service-small h3 {
+  font-size: 18px;
 }
 .service .text-link {
   color: var(--tone);
@@ -728,6 +766,12 @@ main[id] {
   font-size: 32px;
   font-weight: 700;
   letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.plan-note {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 14px;
   font-variant-numeric: tabular-nums;
 }
 .plan ul {

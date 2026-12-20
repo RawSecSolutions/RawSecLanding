@@ -5,7 +5,7 @@
 
 export const SITE = {
   brand: 'RawSec',
-  tagline: 'Webs y sistemas a medida',
+  tagline: 'Páginas web, sistemas y rescate de webs hackeadas',
   person: 'Emilio Castillo',
   role: 'Desarrollador de software',
   zones: 'La Serena y Santiago',
@@ -20,19 +20,23 @@ export const SITE = {
   github: 'https://github.com/RawSecSolutions',
 }
 
+/** Precios con boleta de honorarios, sin IVA. */
 export const PRICES = {
-  reserva: 50000,
-  rescate: 150000,
-  paginaEsencial: 150000,
+  landing: 59990,
+  sitio: 149990,
   webConPanel: 350000,
   sistema: 600000,
-  cuidadoBasico: 30000,
-  cuidadoRecomendado: 50000,
+  rescate: 150000,
+  cuidadoPagina: 9990,
+  cuidadoPaginaAnual: 99990,
+  cuidadoWeb: 30000,
   cuidadoSistemas: 150000,
 }
 
 export const RESCUE_HOURS = 48
 export const CARE_HOURS = 24
+export const LANDING_DAYS = 3
+export const SITE_DAYS = 7
 
 /** Formatea pesos chilenos: 150000 → "$150.000". */
 export function clp(value: number): string {
@@ -42,24 +46,24 @@ export function clp(value: number): string {
 export const MESSAGES = {
   general: 'Hola Emilio, vengo de la web y quiero un diagnóstico gratis.',
   rescate: 'Hola Emilio, me hackearon la web y necesito ayuda urgente.',
-  sistema: 'Hola Emilio, quiero cotizar un sistema a medida.',
-  web: 'Hola Emilio, quiero cotizar una web.',
+  pagina: 'Hola Emilio, quiero cotizar una página web.',
+  sistema: 'Hola Emilio, quiero cotizar un sistema web.',
   cuidado: 'Hola Emilio, quiero saber más de los planes Cuidado.',
   cumplimiento: 'Hola Emilio, quiero preparar mi empresa para la Ley 21.719.',
 }
 
 export const HERO = {
-  title: 'Webs y sistemas a medida que ves funcionando antes de pagar',
-  lead: `Todo queda a tu nombre, con 12 meses de garantía contra fallas. Y si te hackearon la web, la recupero en ${RESCUE_HOURS} horas o no pagas.`,
+  title: 'Páginas web y sistemas con 12 meses de garantía',
+  lead: `Precio cerrado y todo a tu nombre. Pagas la mitad para partir y el resto cuando lo ves funcionando. Y si te hackearon la web, la recupero en ${RESCUE_HOURS} horas.`,
   primary: 'Pide tu diagnóstico gratis',
   secondary: 'Me hackearon la web',
-  trust: [SITE.zones, 'Boleta electrónica', '12 meses de garantía'],
+  trust: [SITE.zones, 'Boleta electrónica', `Landing en ${LANDING_DAYS} días hábiles`],
   photoCaption: 'Emilio Castillo: el que te cotiza es el que construye y el que contesta.',
 }
 
 export const RESCUE_STRIP = {
   title: '¿Te hackearon la web?',
-  text: `La recupero en ${RESCUE_HOURS} horas, con informe de qué pasó. Si no queda limpia, no pagas.`,
+  text: `La recupero en ${RESCUE_HOURS} horas, con informe de qué pasó. Si no queda limpia, te devuelvo lo que pagaste.`,
   cta: 'Rescate urgente',
 }
 
@@ -69,8 +73,8 @@ export const GUARANTEES = {
   items: [
     {
       icon: 'eye',
-      title: 'Lo ves funcionando antes de pagar',
-      text: 'Te muestro un prototipo con tus productos. Si no te convence, te devuelvo la reserva completa. En proyectos grandes pagas por etapas, y cada etapa la ves funcionando primero.',
+      title: 'Pagas el resto cuando lo ves funcionando',
+      text: 'La mitad para partir y el resto cuando ves tu página o tu sistema funcionando en una versión de prueba. En sistemas, el resto va en dos partes.',
     },
     {
       icon: 'wrench',
@@ -80,15 +84,15 @@ export const GUARANTEES = {
     {
       icon: 'key',
       title: 'Todo queda a tu nombre',
-      text: 'Dominio, hosting, código y cuentas son tuyos desde el primer día.',
+      text: 'El dominio se compra con tu RUT desde el primer día. Al terminar, el código y las cuentas pasan a tu nombre.',
     },
     {
-      icon: 'clock',
-      title: `Con Cuidado, ${CARE_HOURS} horas o ese mes no pagas`,
-      text: `Si tu web se cae y no la levanto en ${CARE_HOURS} horas, ese mes no pagas.`,
+      icon: 'file',
+      title: 'Precio cerrado y fecha por escrito',
+      text: 'Lo que cotizo es lo que pagas, con fecha de entrega. Si aparece algo extra, te lo cotizo antes de hacerlo.',
     },
   ],
-  fineprint: 'La garantía no cubre cambios nuevos ni caídas de proveedores externos. Las condiciones van por escrito en cada cotización.',
+  fineprint: 'La garantía no cubre cambios nuevos ni caídas de proveedores externos. Publico y traspaso cuando el proyecto está pagado completo. Las condiciones van por escrito en cada cotización.',
 } as const
 
 export type ServiceTone = 'brand' | 'rescate' | 'cuidado' | 'cumplimiento'
@@ -96,45 +100,58 @@ export type ServiceTone = 'brand' | 'rescate' | 'cuidado' | 'cumplimiento'
 export const SERVICES = {
   title: 'Qué hago',
   lead: 'Precios con boleta de honorarios, sin IVA. Cada proyecto parte con un diagnóstico gratis.',
-  items: [
+  main: [
+    {
+      id: 'paginas',
+      tone: 'brand',
+      icon: 'globe',
+      title: 'Páginas web',
+      text: 'Para mostrar tu negocio y recibir consultas por WhatsApp. Rápidas, listas para Google y con política de privacidad. Los cambios me los pides a mí.',
+      prices: [
+        { label: 'Landing de una página', value: clp(PRICES.landing) },
+        { label: 'Sitio de hasta 5 páginas', value: clp(PRICES.sitio) },
+      ],
+      terms: `Lista en ${LANDING_DAYS} días hábiles. La mitad para partir y el resto al verla funcionando.`,
+      cta: 'Cotiza tu página',
+      message: MESSAGES.pagina,
+    },
     {
       id: 'sistemas',
       tone: 'brand',
       icon: 'workflow',
-      wide: true,
-      title: 'Sistemas a medida',
-      text: 'Catálogos con consultas, agendas con pago, conciliación de pagos y todo lo que tu negocio hace a mano y se puede automatizar.',
-      price: `Desde ${clp(PRICES.sistema)}`,
+      title: 'Sistemas web',
+      text: 'Webs con panel para que edites tú (autoadministrables), reservas con pago, catálogos con consultas y lo que tu negocio hoy hace a mano.',
+      prices: [
+        { label: 'Web con panel', value: `Desde ${clp(PRICES.webConPanel)}` },
+        { label: 'Sistema a medida', value: `Desde ${clp(PRICES.sistema)}` },
+      ],
+      terms: 'La mitad para partir, 25% al ver la primera versión funcionando y 25% al publicar.',
       cta: 'Cotiza tu sistema',
       message: MESSAGES.sistema,
-    },
-    {
-      id: 'webs',
-      tone: 'brand',
-      icon: 'globe',
-      title: 'Webs a medida',
-      text: 'Una página esencial o una web con panel para editar y formulario. Rápida, a tu nombre y lista para Google.',
-      price: `Página esencial desde ${clp(PRICES.paginaEsencial)} · con panel y formulario desde ${clp(PRICES.webConPanel)}`,
-      cta: 'Cotiza tu web',
-      message: MESSAGES.web,
     },
     {
       id: 'rescate',
       tone: 'rescate',
       icon: 'alert',
       title: 'Rescate de webs hackeadas',
-      text: 'Limpieza, cierre de la puerta por donde entraron e informe de qué pasó.',
-      price: `Desde ${clp(PRICES.rescate)} · en ${RESCUE_HOURS} horas`,
+      text: 'Limpieza, cierre de la puerta por donde entraron e informe de qué pasó. WordPress incluido.',
+      prices: [
+        { label: 'Limpieza e informe', value: `Desde ${clp(PRICES.rescate)}` },
+        { label: 'Plazo', value: `${RESCUE_HOURS} h desde los accesos` },
+      ],
+      terms: 'Precio cerrado tras el diagnóstico. Si no queda limpia, te devuelvo lo que pagaste.',
       cta: 'Rescate urgente',
       href: '/rescate',
     },
+  ],
+  extra: [
     {
       id: 'cuidado',
       tone: 'cuidado',
       icon: 'lifebuoy',
       title: 'Cuidado mensual',
-      text: 'Monitoreo, respaldos, actualizaciones y soporte. Los primeros 3 meses van incluidos en cada proyecto.',
-      price: `Desde ${clp(PRICES.cuidadoBasico)} al mes`,
+      text: 'Monitoreo, respaldos, actualizaciones y cambios, según lo que tengas. El primer mes va incluido en cada proyecto.',
+      price: `Desde ${clp(PRICES.cuidadoPagina)} al mes`,
       cta: 'Ver planes',
       href: '/#planes',
     },
@@ -154,23 +171,23 @@ export const SERVICES = {
 
 export const STEPS = {
   title: 'Cómo trabajo',
-  lead: 'Nunca pagas por algo que no has visto funcionar.',
+  lead: 'Pagas la mitad para partir y el resto cuando lo ves funcionando.',
   items: [
     {
       title: 'Diagnóstico gratis',
-      text: 'Me cuentas qué necesitas y reviso tu web. Sin compromiso.',
+      text: 'Me cuentas qué necesitas y te muestro un trabajo parecido funcionando. Sin compromiso.',
     },
     {
-      title: 'Prototipo con reserva',
-      text: `Reservas con ${clp(PRICES.reserva)}, que se descuentan del total, y te muestro un prototipo funcionando con tus productos. Si no te convence, te devuelvo la reserva.`,
+      title: 'Precio y fecha por escrito',
+      text: 'Te mando la cotización con lo que incluye, el precio cerrado y la fecha. Pagas la mitad y parto.',
     },
     {
-      title: 'Pagas cuando funciona',
-      text: 'El 50% al aprobar el prototipo y el resto cuando ves todo funcionando en la versión de prueba. En proyectos grandes, por etapas.',
+      title: 'Lo ves funcionando',
+      text: 'Lo revisas en una versión de prueba, con cambios incluidos, y ahí pagas el resto. En sistemas, 25% al ver la primera versión y 25% al publicar.',
     },
     {
       title: 'Publico a tu nombre',
-      text: 'Dominio, código y cuentas quedan tuyos, con 3 meses de Cuidado incluidos.',
+      text: 'Dominio, código y cuentas quedan tuyos, con 12 meses de garantía y el primer mes de Cuidado incluido.',
     },
   ],
 }
@@ -209,23 +226,28 @@ export const CASES = {
 
 export const CARE_PLANS = {
   title: 'Cuidado mensual: tu web no queda botada',
-  lead: `En todos los planes, si tu web se cae y no la levanto en ${CARE_HOURS} horas, ese mes no pagas. Te puedes ir avisando con 30 días, y te entrego accesos y respaldo.`,
+  lead: `Eliges según lo que tengas. En todos los planes, si tu web se cae y no la levanto en ${CARE_HOURS} horas, ese mes no lo pagas. El primer mes va incluido en cada proyecto, y te puedes ir avisando con 30 días.`,
   plans: [
     {
-      name: 'Básico',
-      price: PRICES.cuidadoBasico,
-      items: ['Monitoreo', 'Respaldos', 'Actualizaciones', 'Arreglo de fallas'],
+      id: 'pagina',
+      name: 'Página',
+      price: PRICES.cuidadoPagina,
+      note: `o ${clp(PRICES.cuidadoPaginaAnual)} al año`,
+      items: ['Para páginas sin panel', 'Monitoreo y respaldo', 'Dominio y certificado al día', '1 cambio de texto o foto al mes'],
     },
     {
-      name: 'Recomendado',
-      price: PRICES.cuidadoRecomendado,
+      id: 'web',
+      name: 'Web con panel o WordPress',
+      short: 'Web con panel',
+      price: PRICES.cuidadoWeb,
       featured: true,
-      items: ['Todo lo del Básico', '4 cambios al mes'],
+      items: ['Actualizaciones de seguridad', 'Respaldos y monitoreo', 'Arreglo de fallas', 'Si te vuelven a hackear con el plan activo, el rescate va por mi cuenta'],
     },
     {
+      id: 'sistemas',
       name: 'Sistemas',
       price: PRICES.cuidadoSistemas,
-      items: ['Todo lo del Recomendado', '3 horas de mejoras al mes', 'Respuesta prioritaria', 'Para sistemas con pagos o reservas'],
+      items: ['Todo lo de Web con panel', '3 horas de mejoras al mes', 'Respuesta prioritaria', 'Para sistemas con pagos o reservas'],
     },
   ],
 }
@@ -233,7 +255,7 @@ export const CARE_PLANS = {
 export const ABOUT = {
   title: 'Sobre mí',
   paragraphs: [
-    'Soy Emilio Castillo, desarrollador de software. Construyo webs y sistemas a medida para negocios de La Serena, Santiago y el resto de Chile.',
+    'Soy Emilio Castillo, desarrollador de software. Construyo páginas web y sistemas para negocios de La Serena, Santiago y el resto de Chile.',
     'Trabajo solo: el que te cotiza es el mismo que construye y el que contesta cuando algo falla. Cuando el proyecto lo pide, sumo especialistas: un pentester certificado para la seguridad y un abogado para el cumplimiento.',
   ],
   formation: 'Formación: Ingeniería Civil Informática, UNAB (4.º año).',
@@ -243,8 +265,20 @@ export const FAQ = {
   title: 'Preguntas frecuentes',
   items: [
     {
-      q: '¿Cómo funciona lo de ver antes de pagar?',
-      a: `Reservas con ${clp(PRICES.reserva)} y te muestro un prototipo con tus productos. Si no te convence, te devuelvo la reserva. Si te convence, pagas el 50% para construirlo y el resto cuando lo ves funcionando completo.`,
+      q: '¿Qué diferencia hay entre una página y un sistema?',
+      a: 'Una página muestra tu negocio y recibe consultas; los cambios me los pides a mí. Un sistema tiene panel, base de datos o pagos: editas tú, agendas, vendes o automatizas.',
+    },
+    {
+      q: '¿Cómo se paga?',
+      a: 'La mitad para partir. En páginas y rescates, el resto cuando lo ves funcionando. En sistemas, 25% al ver la primera versión y 25% al publicar. Publico y traspaso cuando está pagado completo.',
+    },
+    {
+      q: '¿Y si no me gusta cómo va quedando?',
+      a: 'Antes de partir te muestro trabajos parecidos funcionando, y cada etapa trae cambios incluidos: una ronda en páginas y dos por etapa en sistemas. Lo que sale de lo cotizado te lo cotizo antes de hacerlo.',
+    },
+    {
+      q: '¿Cuánto demora?',
+      a: `Una landing, ${LANDING_DAYS} días hábiles, y un sitio de 5 páginas, ${SITE_DAYS}, desde que tengo tus textos y fotos. Un rescate, hasta ${RESCUE_HOURS} horas desde que tengo los accesos. Un sistema, según el diagnóstico.`,
     },
     {
       q: '¿Das boleta o factura?',
@@ -252,7 +286,11 @@ export const FAQ = {
     },
     {
       q: '¿Qué significa que todo quede a mi nombre?',
-      a: 'El dominio, el hosting, el código y las cuentas se crean a tu nombre. Yo trabajo con un acceso que me puedes quitar cuando quieras.',
+      a: 'El dominio se compra con tu RUT, y el hosting, el código y las cuentas pasan a tu nombre al terminar. Yo trabajo con un acceso que me puedes quitar cuando quieras.',
+    },
+    {
+      q: '¿Qué cubre la garantía de 12 meses?',
+      a: 'Cualquier falla de lo que construí, desde que se publica. No cubre cambios nuevos ni caídas de proveedores externos.',
     },
     {
       q: '¿Y si después me quiero cambiar?',
@@ -260,23 +298,11 @@ export const FAQ = {
     },
     {
       q: '¿Trabajas con WordPress?',
-      a: 'Sí: rescato y mantengo WordPress. Las webs nuevas las hago a medida, rápidas y fáciles de editar.',
-    },
-    {
-      q: '¿Cuánto demora?',
-      a: `Un rescate, hasta ${RESCUE_HOURS} horas desde que tengo los accesos. Una web, de 2 a 4 semanas. Un sistema, según el diagnóstico.`,
+      a: 'Sí: rescato y mantengo WordPress. Las webs nuevas las hago a medida, rápidas y fáciles de mantener.',
     },
     {
       q: '¿Atiendes fuera de La Serena y Santiago?',
       a: 'Sí, todo se puede hacer a distancia.',
-    },
-    {
-      q: '¿Qué cubre la garantía de 12 meses?',
-      a: 'Cualquier falla de lo que construí. No cubre cambios nuevos ni caídas de proveedores externos.',
-    },
-    {
-      q: '¿Qué es el diagnóstico gratis?',
-      a: 'Reviso tu web y te digo qué está mal y cuánto cuesta arreglarlo, sin compromiso.',
     },
   ],
 }
@@ -288,7 +314,7 @@ export const FINAL_CTA = {
 
 export const RESCUE_PAGE = {
   title: `¿Te hackearon la web? La recupero en ${RESCUE_HOURS} horas`,
-  lead: `Con informe de qué pasó y cómo se cerró. Si en ${RESCUE_HOURS} horas desde que tengo los accesos no queda limpia, no pagas.`,
+  lead: `Con informe de qué pasó y cómo se cerró. Si en ${RESCUE_HOURS} horas desde que tengo los accesos no queda limpia, te devuelvo lo que pagaste.`,
   signals: [
     'Diagnóstico gratis',
     `Precio cerrado antes de empezar, desde ${clp(PRICES.rescate)}`,
@@ -296,9 +322,9 @@ export const RESCUE_PAGE = {
   ],
   steps: [
     { title: 'Me escribes', text: 'Por WhatsApp o teléfono, con el link de tu web.' },
-    { title: 'Reviso gratis', text: 'Te digo qué pasó y cuánto cuesta, antes de tocar nada.' },
+    { title: 'Reviso gratis', text: 'Te digo qué pasó y cuánto cuesta, antes de tocar nada. Si te parece, pagas la mitad y parto.' },
     { title: 'Limpio y cierro la puerta', text: 'Saco el código malicioso y cierro por donde entraron.' },
-    { title: 'Te entrego el informe', text: 'Qué pasó, qué hice y cómo evitar que se repita.' },
+    { title: 'Te entrego el informe', text: 'Qué pasó, qué hice y cómo evitar que se repita. Ahí pagas el resto.' },
   ],
   case: {
     title: 'Caso real: inmobiliaria en La Serena',
@@ -307,7 +333,11 @@ export const RESCUE_PAGE = {
   faq: [
     {
       q: '¿Y si vuelve a pasar?',
-      a: `Con un plan Cuidado, desde ${clp(PRICES.cuidadoBasico)} al mes, monitoreo tu web, la respaldo y la mantengo al día.`,
+      a: `Con el plan Cuidado para web con panel o WordPress, ${clp(PRICES.cuidadoWeb)} al mes, la mantengo al día, y si te vuelven a hackear con el plan activo, el rescate va por mi cuenta. El primer mes va incluido.`,
+    },
+    {
+      q: '¿Cómo se paga?',
+      a: `La mitad al aceptar el precio y el resto cuando te entrego la web limpia y el informe. Si en ${RESCUE_HOURS} horas no queda limpia, te devuelvo lo que pagaste.`,
     },
     {
       q: '¿Te tengo que dar mis claves?',

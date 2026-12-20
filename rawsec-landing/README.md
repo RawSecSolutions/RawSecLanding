@@ -6,6 +6,8 @@ Stack: **Next.js 15 (App Router, estático)** · React 19 · TypeScript · Inter
 
 Todo el contenido está en `src/content/site.ts`. Para cambiar una frase o un precio, edita ese archivo y nada más.
 
+Los precios están en `PRICES`, con boleta de honorarios y sin IVA, y los plazos en `LANDING_DAYS`, `SITE_DAYS` y `RESCUE_HOURS`.
+
 - `SITE.whatsapp`: tu número en formato internacional, sin `+` ni espacios (ej. `56912345678`). Mientras esté vacío, los botones abren un correo y el botón flotante de WhatsApp no aparece.
 - `SITE.url`: cámbialo a `https://rawsec.cl` cuando ese dominio apunte a Vercel.
 - `SITE.email`: cámbialo a `hola@rawsec.cl` cuando tengas el correo con el dominio nuevo.
@@ -34,4 +36,9 @@ pnpm build
 
 ## Volver atrás
 
-La versión anterior del sitio quedó guardada en la rama `respaldo-antes-rebrand`. Si algo sale mal después de publicar, usa «Revert» en el pull request de GitHub: Vercel vuelve a publicar la versión anterior.
+Cada cambio grande va en un solo commit, con su pull request y una rama de respaldo de la versión anterior:
+
+- `respaldo-antes-rebrand`: el sitio antes del rediseño.
+- `respaldo-antes-precios`: el sitio antes de separar páginas, sistemas y rescate, con el cobro nuevo.
+
+Si algo sale mal después de publicar, usa «Revert» en el pull request de GitHub: Vercel vuelve a publicar la versión anterior.
