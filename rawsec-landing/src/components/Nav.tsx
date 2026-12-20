@@ -1,55 +1,55 @@
 'use client'
 
+import { Menu, X } from 'lucide-react'
 import { useState } from 'react'
 import { Logo } from '@/components/Logo'
-import { goToSection } from '@/lib/utils'
-import { RAWSEC_EMAIL, MAIL_SUBJECT } from '@/lib/constants'
+import { ThemeToggle } from '@/components/ThemeToggle'
+import { MESSAGES } from '@/content/site'
+import { contactHref, contactTarget, hasWhatsApp } from '@/lib/contact'
 
 const LINKS = [
-  { id: 'nosotros',     label: 'Nosotros'    },
-  { id: 'servicios',    label: 'Servicios'   },
-  { id: 'proceso',      label: 'DevSecOps'   },
-  { id: 'proyectos',    label: 'Proyectos'   },
-  { id: 'herramientas', label: 'Herramientas'},
-  { id: 'contacto',     label: 'Contacto'    },
+  { href: '/#servicios', label: 'Servicios' },
+  { href: '/#garantias', label: 'Garantías' },
+  { href: '/#planes', label: 'Planes' },
+  { href: '/#casos', label: 'Casos' },
+  { href: '/#preguntas', label: 'Preguntas' },
 ]
 
 export function Nav() {
   const [open, setOpen] = useState(false)
-  const go = (id: string) => (e: React.MouseEvent<HTMLAnchorElement>) => {
-    e.preventDefault(); setOpen(false); goToSection(id)
-  }
+  const cta = hasWhatsApp ? 'WhatsApp' : 'Escríbeme'
 
   return (
-    <>
-      <nav className="nav">
-        <div className="container nav-inner">
-          <Logo />
-          <div className="nav-links">
-            {LINKS.map(l => <a key={l.id} href={`#${l.id}`} onClick={go(l.id)}>{l.label}</a>)}
-          </div>
-          <div className="nav-right">
-            <a className="btn btn-primary nav-cta" href={`mailto:${RAWSEC_EMAIL}?subject=${encodeURIComponent(MAIL_SUBJECT)}`}>
-              Agendar reunión
-            </a>
-            <button className="burger" aria-label="Menú" onClick={() => setOpen(!open)}>
-              <svg width="18" height="14" viewBox="0 0 18 14" fill="none" stroke="currentColor" strokeWidth="1.6">
-                {open ? <path d="M2 2 L16 12 M16 2 L2 12" /> : <path d="M1 2 H17 M1 7 H17 M1 12 H17" />}
-              </svg>
-            </button>
-          </div>
-        </div>
-      </nav>
-      <div className={`mobile-menu${open ? ' open' : ''}`}>
-        {LINKS.map((l, i) => (
-          <a key={l.id} href={`#${l.id}`} onClick={go(l.id)} style={{ transitionDelay: `${80 + i * 60}ms` }}>
-            {l.label} <span className="idx">0{i + 1}</span>
+    <header className="nav">
+      <div className="container nav-inner">
+        <Logo />
+        <nav className="nav-links" aria-label="Secciones">
+          {LINKS.map(link => (
+            <a key={link.href} href={link.href}>{link.label}</a>
+          ))}
+        </nav>
+        <div className="nav-actions">
+          <ThemeToggle />
+          <a className="btn btn-primary btn-sm nav-cta" href={contactHref(MESSAGES.general)} data-track="contacto_barra" {...contactTarget}>
+            {cta}
           </a>
-        ))}
-        <a href={`mailto:${RAWSEC_EMAIL}`} style={{ transitionDelay: '440ms' }}>
-          Agendar reunión <span className="idx">→</span>
-        </a>
+          <button
+            type="button"
+            className="icon-btn nav-burger"
+            aria-label={open ? 'Cerrar menú' : 'Abrir menú'}
+            aria-expanded={open}
+            aria-controls="menu-movil"
+            onClick={() => setOpen(value => !value)}
+          >
+            {open ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
+          </button>
+        </div>
       </div>
-    </>
+      <nav id="menu-movil" className={`nav-mobile${open ? ' is-open' : ''}`} aria-label="Menú">
+        {LINKS.map(link => (
+          <a key={link.href} href={link.href} onClick={() => setOpen(false)}>{link.label}</a>
+        ))}
+      </nav>
+    </header>
   )
 }
