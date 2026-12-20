@@ -1,23 +1,27 @@
-'use client'
-
+import Link from 'next/link'
 import { Logo } from '@/components/Logo'
-import { RAWSEC_EMAIL, RAWSEC_GITHUB, RAWSEC_INSTAGRAM } from '@/lib/constants'
+import { SITE, MESSAGES } from '@/content/site'
+import { contactHref, contactTarget, hasWhatsApp } from '@/lib/contact'
 
 export function Footer() {
+  const year = new Date().getFullYear()
   return (
     <footer className="footer">
       <div className="container footer-inner">
-        <div>
+        <div className="footer-brand">
           <Logo />
-          <p className="meta" style={{ marginTop: 10 }}>
-            Desarrollo seguro desde Santiago, Chile.<br />© 2026 RawSec Solutions
-          </p>
+          <p>{SITE.tagline}, por {SITE.person}.</p>
+          <p>{SITE.zones}.</p>
         </div>
-        <div className="footer-links">
-          <a href={RAWSEC_GITHUB} target="_blank" rel="noopener noreferrer">GitHub</a>
-          <a href={RAWSEC_INSTAGRAM} target="_blank" rel="noopener noreferrer">Instagram</a>
-          <a href={`mailto:${RAWSEC_EMAIL}`}>{RAWSEC_EMAIL}</a>
-        </div>
+        <nav className="footer-links" aria-label="Contacto y legales">
+          {hasWhatsApp ? <a href={contactHref(MESSAGES.general)} {...contactTarget}>WhatsApp</a> : null}
+          <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+          <a href={SITE.instagram} target="_blank" rel="noopener noreferrer">Instagram</a>
+          <Link href="/privacidad">Política de privacidad</Link>
+        </nav>
+      </div>
+      <div className="container footer-legal">
+        <p>© {year} {SITE.brand} · {SITE.person}</p>
       </div>
     </footer>
   )
