@@ -21,6 +21,12 @@ export function FinalCta() {
               </a>
             ) : null}
           </div>
+          <div className="final-crystal" aria-hidden="true">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="crystal-img-light" src="/img/cristal-claro.webp" alt="" width={230} height={270} loading="lazy" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="crystal-img-dark" src="/img/cristal-oscuro.webp" alt="" width={230} height={270} loading="lazy" />
+          </div>
         </div>
         <ContactForm />
       </div>

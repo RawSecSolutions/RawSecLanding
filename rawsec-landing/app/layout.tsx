@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import '@fontsource-variable/inter'
+import '@fontsource-variable/archivo/wdth.css'
 import './globals.css'
 import { Analytics } from '@/components/Analytics'
 import { SITE } from '@/content/site'

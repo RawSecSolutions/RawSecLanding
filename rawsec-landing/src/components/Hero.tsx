@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { HERO, MESSAGES } from '@/content/site'
 import { contactHref, contactTarget } from '@/lib/contact'
 import { Icon } from '@/components/Icon'
+import { HeroCrystal } from '@/components/hero/HeroCrystal'
 
 export function Hero() {
   return (
@@ -16,7 +17,7 @@ export function Hero() {
               {HERO.primary}
             </a>
             <Link className="btn btn-secondary" href="/rescate" data-track="ir_rescate">
-              {HERO.secondary} <Icon name="arrow" size={18} />
+              {HERO.secondary}
             </Link>
           </div>
           <ul className="trust-row">
@@ -24,11 +25,12 @@ export function Hero() {
               <li key={item}><Icon name="check" size={16} /> {item}</li>
             ))}
           </ul>
+          <div className="hero-person">
+            <Image src="/team/emilio.jpg" alt="Emilio Castillo" width={56} height={56} />
+            <p>{HERO.photoCaption}</p>
+          </div>
         </div>
-        <figure className="hero-photo">
-          <Image src="/team/emilio.jpg" alt="Emilio Castillo" width={256} height={256} priority />
-          <figcaption>{HERO.photoCaption}</figcaption>
-        </figure>
+        <HeroCrystal />
       </div>
     </section>
   )
