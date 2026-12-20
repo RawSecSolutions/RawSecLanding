@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { About } from '@/components/About'
+import { AgencyVsMe } from '@/components/AgencyVsMe'
 import { CarePlans } from '@/components/CarePlans'
 import { Cases } from '@/components/Cases'
 import { ContactBar } from '@/components/ContactBar'
@@ -34,7 +35,7 @@ const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'ProfessionalService',
   name: SITE.brand,
-  description: 'Páginas web, sistemas web, rescate de webs hackeadas y mantención mensual.',
+  description: 'Páginas web y sistemas a nombre del cliente, rescate de webs hackeadas y mantención mensual sin permanencia.',
   url: SITE.url,
   email: SITE.email,
   founder: { '@type': 'Person', name: SITE.person },
@@ -64,6 +65,7 @@ export default function HomePage() {
       <main id="contenido">
         <Hero />
         <RescueStrip />
+        <AgencyVsMe />
         <Guarantees />
         <Services />
         <HowIWork />

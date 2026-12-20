@@ -37,6 +37,10 @@ export const RESCUE_HOURS = 48
 export const CARE_HOURS = 24
 export const LANDING_DAYS = 3
 export const SITE_DAYS = 7
+/** Horas para entregar código, accesos y respaldo si el cliente se quiere ir. */
+export const EXIT_HOURS = 48
+/** Descuento por atraso de mi parte: porcentaje por semana y tope. */
+export const DELAY_DISCOUNT = { perWeek: 10, max: 30, refundDays: 30 }
 
 /** Formatea pesos chilenos: 150000 → "$150.000". */
 export function clp(value: number): string {
@@ -53,8 +57,8 @@ export const MESSAGES = {
 }
 
 export const HERO = {
-  title: 'Páginas web y sistemas con 12 meses de garantía',
-  lead: `Precio cerrado y todo a tu nombre. Pagas la mitad para partir y el resto cuando lo ves funcionando. Y si te hackearon la web, la recupero en ${RESCUE_HOURS} horas.`,
+  title: 'Páginas web y sistemas a tu nombre, sin rehenes',
+  lead: `El dominio va con tu RUT desde el primer pago, ves la web funcionando antes de pagar el resto y, si un día te quieres ir, te llevas todo en ${EXIT_HOURS} horas.`,
   primary: 'Pide tu diagnóstico gratis',
   secondary: 'Me hackearon la web',
   trust: [SITE.zones, 'Boleta electrónica', `Landing en ${LANDING_DAYS} días hábiles`],
@@ -67,32 +71,77 @@ export const RESCUE_STRIP = {
   cta: 'Rescate urgente',
 }
 
+export const AGENCY = {
+  title: 'Con una agencia o conmigo',
+  lead: 'Pagas la mitad, esperas semanas y te entregan algo que no puedes tocar. Al año llega el cobro, «paga o te la bajo», y el dominio estaba a nombre de ellos. No todas las agencias son así, pero es lo que más se repite en los reclamos de Reclamos.cl.',
+  agencyLabel: 'Con una agencia',
+  meLabel: 'Conmigo',
+  rows: [
+    {
+      stage: 'Contacto',
+      agency: 'Te atiende un ejecutivo y, después de pagar, cuesta que te contesten.',
+      me: 'Te responde el que programa, el mismo día hábil.',
+    },
+    {
+      stage: 'Precio',
+      agency: '«Cotiza con nosotros», y lo que cuesta renovar aparece después.',
+      me: 'Precio publicado aquí, y lo que cuesta mantenerla después también.',
+    },
+    {
+      stage: 'Dominio',
+      agency: 'Muchas veces queda a nombre de la agencia.',
+      me: 'Con tu RUT desde el primer pago. Lo revisas tú en NIC Chile.',
+    },
+    {
+      stage: 'Plazo',
+      agency: 'La fecha se corre semanas y tú esperas.',
+      me: `Fecha por escrito. Si me atraso, ${DELAY_DISCOUNT.perWeek}% de descuento por semana, y pasados ${DELAY_DISCOUNT.refundDays} días puedes cancelar con el anticipo de vuelta.`,
+    },
+    {
+      stage: 'Entrega',
+      agency: 'Te la entregan sin claves ni respaldo.',
+      me: 'Pagas el resto al verla funcionando y recibes un acta con todas las claves.',
+    },
+    {
+      stage: 'Después',
+      agency: '«Paga o te la bajo», y si la hackean nadie contesta.',
+      me: `Te vas cuando quieras, con todo, en ${EXIT_HOURS} horas. Con Cuidado, si se cae o la hackean, la arreglo y ese mes no pagas.`,
+    },
+  ],
+  quote: {
+    label: 'Cotización real de una agencia de Santiago, 2026',
+    agency: { what: 'Dos webs con panel y formulario, con la agencia', price: '$1.000.000 + IVA' },
+    me: { what: 'Las mismas dos webs, conmigo', price: `Desde ${clp(PRICES.webConPanel * 2)}, con boleta` },
+  },
+  cta: 'Pide tu diagnóstico gratis',
+}
+
 export const GUARANTEES = {
-  title: 'Cuatro garantías',
-  lead: 'Lo que te prometo, dicho tal cual.',
+  title: 'Garantía Sin rehenes',
+  lead: 'Cuatro promesas que van por escrito en cada cotización.',
   items: [
     {
+      icon: 'key',
+      title: 'Tuya de verdad',
+      text: `El dominio va con tu RUT desde el primer pago y al terminar el código y las cuentas pasan a tu nombre. Si te quieres ir, te entrego todo en ${EXIT_HOURS} horas, sin permanencia.`,
+    },
+    {
+      icon: 'file',
+      title: 'Si me atraso, pierdo yo',
+      text: `Precio cerrado y fecha por escrito. Si me atraso por mi causa, te descuento el ${DELAY_DISCOUNT.perWeek}% por semana, hasta el ${DELAY_DISCOUNT.max}%. Si pasan ${DELAY_DISCOUNT.refundDays} días, puedes cancelar y te devuelvo el anticipo.`,
+    },
+    {
       icon: 'eye',
-      title: 'Pagas el resto cuando lo ves funcionando',
+      title: 'Pagas el resto cuando la ves funcionando',
       text: 'La mitad para partir y el resto cuando ves tu página o tu sistema funcionando en una versión de prueba. En sistemas, el resto va en dos partes.',
     },
     {
       icon: 'wrench',
-      title: '12 meses de garantía contra fallas',
-      text: 'Si algo que construí falla durante el primer año, lo arreglo sin costo.',
-    },
-    {
-      icon: 'key',
-      title: 'Todo queda a tu nombre',
-      text: 'El dominio se compra con tu RUT desde el primer día. Al terminar, el código y las cuentas pasan a tu nombre.',
-    },
-    {
-      icon: 'file',
-      title: 'Precio cerrado y fecha por escrito',
-      text: 'Lo que cotizo es lo que pagas, con fecha de entrega. Si aparece algo extra, te lo cotizo antes de hacerlo.',
+      title: 'Si falla, pago yo',
+      text: `12 meses de garantía contra fallas. Con Cuidado, si se cae más de ${CARE_HOURS} horas o la hackean, la arreglo sin costo y ese mes no pagas.`,
     },
   ],
-  fineprint: 'La garantía no cubre cambios nuevos ni caídas de proveedores externos. Publico y traspaso cuando el proyecto está pagado completo. Las condiciones van por escrito en cada cotización.',
+  fineprint: 'La fecha corre desde el primer pago y tus textos y fotos; si el material se atrasa, la fecha se corre lo mismo. La garantía no cubre cambios nuevos ni caídas de proveedores externos. Publico y traspaso cuando el proyecto está pagado completo.',
 } as const
 
 export type ServiceTone = 'brand' | 'rescate' | 'cuidado' | 'cumplimiento'
@@ -179,7 +228,7 @@ export const STEPS = {
     },
     {
       title: 'Precio y fecha por escrito',
-      text: 'Te mando la cotización con lo que incluye, el precio cerrado y la fecha. Pagas la mitad y parto.',
+      text: 'Te mando la cotización con lo que incluye, el precio cerrado, la fecha y la lista de lo que necesito de ti. Inscribimos el dominio con tu RUT, pagas la mitad y parto.',
     },
     {
       title: 'Lo ves funcionando',
@@ -187,7 +236,7 @@ export const STEPS = {
     },
     {
       title: 'Publico a tu nombre',
-      text: 'Dominio, código y cuentas quedan tuyos, con 12 meses de garantía y el primer mes de Cuidado incluido.',
+      text: 'Te entrego un acta con todas las claves. Dominio, código y cuentas quedan tuyos, con 12 meses de garantía y el primer mes de Cuidado incluido.',
     },
   ],
 }
@@ -226,7 +275,7 @@ export const CASES = {
 
 export const CARE_PLANS = {
   title: 'Cuidado mensual: tu web no queda botada',
-  lead: `Eliges según lo que tengas. En todos los planes, si tu web se cae y no la levanto en ${CARE_HOURS} horas, ese mes no lo pagas. El primer mes va incluido en cada proyecto, y te puedes ir avisando con 30 días.`,
+  lead: `Eliges según lo que tengas. En todos los planes, si tu web se cae y no la levanto en ${CARE_HOURS} horas, ese mes no lo pagas. El primer mes va incluido en cada proyecto y no hay permanencia: te vas cuando quieras.`,
   plans: [
     {
       id: 'pagina',
@@ -256,7 +305,7 @@ export const ABOUT = {
   title: 'Sobre mí',
   paragraphs: [
     'Soy Emilio Castillo, desarrollador de software. Construyo páginas web y sistemas para negocios de La Serena, Santiago y el resto de Chile.',
-    'Trabajo solo: el que te cotiza es el mismo que construye y el que contesta cuando algo falla. Cuando el proyecto lo pide, sumo especialistas: un pentester certificado para la seguridad y un abogado para el cumplimiento.',
+    'Trabajo solo: el que te cotiza es el mismo que construye y el que contesta cuando algo falla. Tomo pocos proyectos a la vez para cumplir cada fecha. Cuando el proyecto lo pide, sumo especialistas: un pentester certificado para la seguridad y un abogado para el cumplimiento.',
   ],
   formation: 'Formación: Ingeniería Civil Informática, UNAB (4.º año).',
 }
@@ -281,12 +330,16 @@ export const FAQ = {
       a: `Una landing, ${LANDING_DAYS} días hábiles, y un sitio de 5 páginas, ${SITE_DAYS}, desde que tengo tus textos y fotos. Un rescate, hasta ${RESCUE_HOURS} horas desde que tengo los accesos. Un sistema, según el diagnóstico.`,
     },
     {
+      q: '¿Qué pasa si te atrasas?',
+      a: `Si la fecha se pasa por mi causa, te descuento el ${DELAY_DISCOUNT.perWeek}% por semana de atraso, hasta el ${DELAY_DISCOUNT.max}%, y si pasan ${DELAY_DISCOUNT.refundDays} días puedes cancelar y te devuelvo el anticipo. Si lo que se atrasa es tu material, la fecha se corre lo mismo.`,
+    },
+    {
       q: '¿Das boleta o factura?',
       a: 'Boleta de honorarios electrónica, sin IVA. Si tu empresa la recibe, retiene el 16% y lo declara.',
     },
     {
       q: '¿Qué significa que todo quede a mi nombre?',
-      a: 'El dominio se compra con tu RUT, y el hosting, el código y las cuentas pasan a tu nombre al terminar. Yo trabajo con un acceso que me puedes quitar cuando quieras.',
+      a: 'El dominio se inscribe con tu RUT como titular desde el primer pago, y lo puedes revisar tú en nic.cl. Al terminar, el hosting, el código y las cuentas pasan a tu nombre. Yo trabajo con un acceso que me puedes quitar cuando quieras.',
     },
     {
       q: '¿Qué cubre la garantía de 12 meses?',
@@ -294,11 +347,19 @@ export const FAQ = {
     },
     {
       q: '¿Y si después me quiero cambiar?',
-      a: 'Me avisas con 30 días y te entrego accesos y un respaldo completo.',
+      a: `Te vas cuando quieras, sin multa. En ${EXIT_HOURS} horas te entrego el código, los accesos y un respaldo completo. Si tienes Cuidado, termina al final del mes pagado.`,
+    },
+    {
+      q: '¿Y si a ti te pasa algo?',
+      a: 'Tu web no depende de mí: el dominio, el código y las cuentas están a tu nombre, y el acta de entrega trae todas las claves y cómo está hecha. Cualquier desarrollador la puede tomar al día siguiente.',
     },
     {
       q: '¿Trabajas con WordPress?',
       a: 'Sí: rescato y mantengo WordPress. Las webs nuevas las hago a medida, rápidas y fáciles de mantener.',
+    },
+    {
+      q: 'Mi agencia no me entrega el dominio, ¿me ayudas?',
+      a: 'Sí. Si el dominio está a tu nombre, recuperas el control en NIC Chile y yo muevo la web a una cuenta tuya. Si está a nombre de la agencia, solo ella puede traspasarlo: te ayudo a pedirlo y, si se niega, a ver con un abogado el procedimiento de revocación de NIC Chile.',
     },
     {
       q: '¿Atiendes fuera de La Serena y Santiago?',
@@ -342,6 +403,10 @@ export const RESCUE_PAGE = {
     {
       q: '¿Te tengo que dar mis claves?',
       a: 'Solo accesos temporales, que cambias cuando termino.',
+    },
+    {
+      q: 'La web la maneja una agencia que no me responde. ¿Igual puedes?',
+      a: 'Sí. Si el dominio está a tu nombre, recuperas el control en NIC Chile y yo dejo la web limpia en una cuenta tuya. Si está a nombre de la agencia, te ayudo a pedir el traspaso.',
     },
     {
       q: '¿Atiendes fuera de La Serena y Santiago?',

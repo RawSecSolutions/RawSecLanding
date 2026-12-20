@@ -40,5 +40,6 @@ Cada cambio grande va en un solo commit, con su pull request y una rama de respa
 
 - `respaldo-antes-rebrand`: el sitio antes del rediseño.
 - `respaldo-antes-precios`: el sitio antes de separar páginas, sistemas y rescate, con el cobro nuevo.
+- `respaldo-antes-sin-rehenes`: el sitio antes de la comparación con agencias y la garantía Sin rehenes.
 
 Si algo sale mal después de publicar, usa «Revert» en el pull request de GitHub: Vercel vuelve a publicar la versión anterior.

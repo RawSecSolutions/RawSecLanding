@@ -1,6 +1,6 @@
 import {
   ArrowRight, Check, Clock, Eye, FileCheckCorner, Globe, KeyRound, LifeBuoy, Mail,
-  MessageCircle, Phone, Scale, ShieldAlert, Workflow, Wrench,
+  MessageCircle, Phone, Scale, ShieldAlert, Workflow, Wrench, X,
 } from 'lucide-react'
 import type { LucideProps } from 'lucide-react'
 
@@ -20,6 +20,7 @@ const ICONS = {
   scale: Scale,
   workflow: Workflow,
   wrench: Wrench,
+  x: X,
 } as const
 
 export type IconName = keyof typeof ICONS

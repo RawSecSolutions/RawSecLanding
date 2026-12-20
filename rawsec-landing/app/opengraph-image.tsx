@@ -25,10 +25,10 @@ export default function OpengraphImage() {
           <span style={{ color: '#34D399' }}>SEC</span>
         </div>
         <div style={{ display: 'flex', fontSize: 66, lineHeight: 1.12, letterSpacing: -1.5 }}>
-          {HERO.title.replace('12 meses', '12\u00a0meses')}
+          {HERO.title}
         </div>
         <div style={{ display: 'flex', fontSize: 30, color: '#8FA2AA' }}>
-          Precio cerrado · A tu nombre · La Serena y Santiago
+          Dominio con tu RUT · Fecha por escrito · La Serena y Santiago
         </div>
       </div>
     ),

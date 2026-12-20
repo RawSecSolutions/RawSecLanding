@@ -490,6 +490,138 @@ main[id] {
   border-radius: var(--radius);
 }
 
+/* ============ con una agencia o conmigo ============ */
+.versus-head {
+  display: none;
+}
+.versus-rows {
+  display: grid;
+  gap: 12px;
+  padding: 0;
+  list-style: none;
+}
+.versus-row {
+  display: grid;
+  gap: 14px;
+  padding: 20px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.versus-stage {
+  font-size: 18px;
+}
+.versus-cell {
+  display: grid;
+  gap: 4px;
+}
+.versus-cell p {
+  font-size: 16px;
+}
+.versus-cell-agency p {
+  color: var(--muted);
+}
+.versus-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.versus-label-agency {
+  color: var(--rescate);
+}
+.versus-label-me {
+  color: var(--brand);
+}
+@media (min-width: 900px) {
+  .versus {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .versus-head,
+  .versus-row {
+    grid-template-columns: 140px 1fr 1fr;
+    gap: 32px;
+    padding: 18px 28px;
+  }
+  .versus-head {
+    display: grid;
+    background: var(--bg-alt);
+    border-bottom: 1px solid var(--line);
+  }
+  .versus-head .versus-label {
+    font-size: 15px;
+  }
+  .versus-rows {
+    gap: 0;
+  }
+  .versus-row {
+    background: none;
+    border: 0;
+    border-radius: 0;
+  }
+  .versus-row + .versus-row {
+    border-top: 1px solid var(--line);
+  }
+  .versus-stage {
+    font-size: 17px;
+  }
+  .versus-cell .versus-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+.versus-quote {
+  margin-top: 20px;
+  padding: 20px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.versus-quote-label {
+  margin-bottom: 12px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+.versus-quote-grid {
+  display: grid;
+  gap: 12px;
+}
+.versus-quote-grid > div {
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-alt);
+}
+.versus-quote-grid .versus-quote-me {
+  background: var(--brand-soft);
+}
+.versus-quote-grid dt {
+  color: var(--muted);
+  font-size: 15px;
+}
+.versus-quote-grid dd {
+  margin: 4px 0 0;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+@media (min-width: 640px) {
+  .versus-quote-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.versus-cta {
+  margin-top: 24px;
+}
+
 /* ============ garantías ============ */
 .guarantees {
   display: grid;
