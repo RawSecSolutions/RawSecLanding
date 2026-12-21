@@ -33,14 +33,18 @@ export const PRICES = {
   cuidadoSistemas: 150000,
 }
 
-export const RESCUE_HOURS = 48
+/** Rescate: horas para volver a estar en línea y para quedar limpia, desde que tengo los accesos. */
+export const RESCUE_ONLINE_HOURS = 24
+export const RESCUE_CLEAN_HOURS = 72
 export const CARE_HOURS = 24
 export const LANDING_DAYS = 3
 export const SITE_DAYS = 7
 /** Horas para entregar código, accesos y respaldo si el cliente se quiere ir. */
 export const EXIT_HOURS = 48
-/** Descuento por atraso de mi parte: porcentaje por semana y tope. */
-export const DELAY_DISCOUNT = { perWeek: 10, max: 30, refundDays: 30 }
+/** Atraso de mi parte. Páginas: pasados estos días hábiles, el cliente cancela y le devuelvo el anticipo. */
+export const PAGE_REFUND_DAYS = 5
+/** Atraso de mi parte en sistemas: descuento por semana y tope. */
+export const DELAY_DISCOUNT = { perWeek: 10, max: 30 }
 
 /** Formatea pesos chilenos: 150000 → "$150.000". */
 export function clp(value: number): string {
@@ -67,7 +71,7 @@ export const HERO = {
 
 export const RESCUE_STRIP = {
   title: '¿Te hackearon la web?',
-  text: `La recupero en ${RESCUE_HOURS} horas, con informe de qué pasó. Si no queda limpia, te devuelvo lo que pagaste.`,
+  text: `En ${RESCUE_ONLINE_HOURS} horas vuelve a estar en línea y en ${RESCUE_CLEAN_HOURS} queda limpia, con informe de qué pasó. Si no queda limpia, te devuelvo lo que pagaste.`,
   cta: 'Rescate urgente',
 }
 
@@ -95,7 +99,7 @@ export const AGENCY = {
     {
       stage: 'Plazo',
       agency: 'La fecha se corre semanas y tú esperas.',
-      me: `Fecha por escrito. Si me atraso, ${DELAY_DISCOUNT.perWeek}% de descuento por semana, y pasados ${DELAY_DISCOUNT.refundDays} días puedes cancelar con el anticipo de vuelta.`,
+      me: `Fecha por escrito. En páginas, si me paso ${PAGE_REFUND_DAYS} días hábiles, te devuelvo el anticipo; en sistemas, te descuento el ${DELAY_DISCOUNT.perWeek}% por semana.`,
     },
     {
       stage: 'Entrega',
@@ -108,11 +112,6 @@ export const AGENCY = {
       me: `Te vas cuando quieras, con todo, en ${EXIT_HOURS} horas. Con Cuidado, si se cae o la hackean, la arreglo y ese mes no pagas.`,
     },
   ],
-  quote: {
-    label: 'Cotización real de una agencia de Santiago, 2026',
-    agency: { what: 'Dos webs con panel y formulario, con la agencia', price: '$1.000.000 + IVA' },
-    me: { what: 'Las mismas dos webs, conmigo', price: `Desde ${clp(PRICES.webConPanel * 2)}, con boleta` },
-  },
   cta: 'Pide tu diagnóstico gratis',
 }
 
@@ -128,7 +127,7 @@ export const GUARANTEES = {
     {
       icon: 'file',
       title: 'Si me atraso, pierdo yo',
-      text: `Precio cerrado y fecha por escrito. Si me atraso por mi causa, te descuento el ${DELAY_DISCOUNT.perWeek}% por semana, hasta el ${DELAY_DISCOUNT.max}%. Si pasan ${DELAY_DISCOUNT.refundDays} días, puedes cancelar y te devuelvo el anticipo.`,
+      text: `Precio cerrado y fecha por escrito. En páginas, si me paso ${PAGE_REFUND_DAYS} días hábiles de la fecha, cancelas y te devuelvo el anticipo. En sistemas, te descuento el ${DELAY_DISCOUNT.perWeek}% por semana de atraso, hasta el ${DELAY_DISCOUNT.max}%.`,
     },
     {
       icon: 'eye',
@@ -186,9 +185,9 @@ export const SERVICES = {
       text: 'Limpieza, cierre de la puerta por donde entraron e informe de qué pasó. WordPress incluido.',
       prices: [
         { label: 'Limpieza e informe', value: `Desde ${clp(PRICES.rescate)}` },
-        { label: 'Plazo', value: `${RESCUE_HOURS} h desde los accesos` },
+        { label: 'En línea y limpia', value: `${RESCUE_ONLINE_HOURS} h y ${RESCUE_CLEAN_HOURS} h` },
       ],
-      terms: 'Precio cerrado tras el diagnóstico. Si no queda limpia, te devuelvo lo que pagaste.',
+      terms: `Precio cerrado tras el diagnóstico. Si en ${RESCUE_CLEAN_HOURS} horas no queda limpia, te devuelvo lo que pagaste.`,
       cta: 'Rescate urgente',
       href: '/rescate',
     },
@@ -327,11 +326,11 @@ export const FAQ = {
     },
     {
       q: '¿Cuánto demora?',
-      a: `Una landing, ${LANDING_DAYS} días hábiles, y un sitio de 5 páginas, ${SITE_DAYS}, desde que tengo tus textos y fotos. Un rescate, hasta ${RESCUE_HOURS} horas desde que tengo los accesos. Un sistema, según el diagnóstico.`,
+      a: `Una landing, ${LANDING_DAYS} días hábiles, y un sitio de 5 páginas, ${SITE_DAYS}, desde que tengo tus textos y fotos. Un rescate: en ${RESCUE_ONLINE_HOURS} horas tu web vuelve a estar en línea y en ${RESCUE_CLEAN_HOURS} queda limpia, desde que tengo los accesos. Un sistema, según el diagnóstico.`,
     },
     {
       q: '¿Qué pasa si te atrasas?',
-      a: `Si la fecha se pasa por mi causa, te descuento el ${DELAY_DISCOUNT.perWeek}% por semana de atraso, hasta el ${DELAY_DISCOUNT.max}%, y si pasan ${DELAY_DISCOUNT.refundDays} días puedes cancelar y te devuelvo el anticipo. Si lo que se atrasa es tu material, la fecha se corre lo mismo.`,
+      a: `En una página, si me paso ${PAGE_REFUND_DAYS} días hábiles de la fecha por mi causa, puedes cancelar y te devuelvo el anticipo. En un sistema, te descuento el ${DELAY_DISCOUNT.perWeek}% por semana de atraso, hasta el ${DELAY_DISCOUNT.max}%. Si lo que se atrasa es tu material, la fecha se corre lo mismo.`,
     },
     {
       q: '¿Das boleta o factura?',
@@ -374,8 +373,8 @@ export const FINAL_CTA = {
 }
 
 export const RESCUE_PAGE = {
-  title: `¿Te hackearon la web? La recupero en ${RESCUE_HOURS} horas`,
-  lead: `Con informe de qué pasó y cómo se cerró. Si en ${RESCUE_HOURS} horas desde que tengo los accesos no queda limpia, te devuelvo lo que pagaste.`,
+  title: `¿Te hackearon la web? En ${RESCUE_ONLINE_HOURS} horas vuelve a estar en línea`,
+  lead: `Y en ${RESCUE_CLEAN_HOURS} horas queda limpia, con informe de qué pasó y cómo se cerró. Si no queda limpia, te devuelvo lo que pagaste.`,
   signals: [
     'Diagnóstico gratis',
     `Precio cerrado antes de empezar, desde ${clp(PRICES.rescate)}`,
@@ -384,8 +383,8 @@ export const RESCUE_PAGE = {
   steps: [
     { title: 'Me escribes', text: 'Por WhatsApp o teléfono, con el link de tu web.' },
     { title: 'Reviso gratis', text: 'Te digo qué pasó y cuánto cuesta, antes de tocar nada. Si te parece, pagas la mitad y parto.' },
-    { title: 'Limpio y cierro la puerta', text: 'Saco el código malicioso y cierro por donde entraron.' },
-    { title: 'Te entrego el informe', text: 'Qué pasó, qué hice y cómo evitar que se repita. Ahí pagas el resto.' },
+    { title: `En ${RESCUE_ONLINE_HOURS} horas, en línea`, text: 'Tu web vuelve a funcionar: limpia, si alcanza, o con una página temporal con tu contacto mientras termino.' },
+    { title: `En ${RESCUE_CLEAN_HOURS} horas, limpia`, text: 'Saco el código malicioso, cierro por donde entraron y te entrego un informe de qué pasó. Ahí pagas el resto.' },
   ],
   case: {
     title: 'Caso real: inmobiliaria en La Serena',
@@ -398,7 +397,7 @@ export const RESCUE_PAGE = {
     },
     {
       q: '¿Cómo se paga?',
-      a: `La mitad al aceptar el precio y el resto cuando te entrego la web limpia y el informe. Si en ${RESCUE_HOURS} horas no queda limpia, te devuelvo lo que pagaste.`,
+      a: `La mitad al aceptar el precio y el resto cuando te entrego la web limpia y el informe. Si en ${RESCUE_CLEAN_HOURS} horas no queda limpia, te devuelvo lo que pagaste.`,
     },
     {
       q: '¿Te tengo que dar mis claves?',

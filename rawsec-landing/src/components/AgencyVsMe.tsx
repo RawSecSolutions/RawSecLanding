@@ -30,19 +30,6 @@ export function AgencyVsMe() {
             ))}
           </ul>
         </div>
-        <div className="versus-quote">
-          <p className="versus-quote-label">{AGENCY.quote.label}</p>
-          <dl className="versus-quote-grid">
-            <div className="versus-quote-agency">
-              <dt>{AGENCY.quote.agency.what}</dt>
-              <dd>{AGENCY.quote.agency.price}</dd>
-            </div>
-            <div className="versus-quote-me">
-              <dt>{AGENCY.quote.me.what}</dt>
-              <dd>{AGENCY.quote.me.price}</dd>
-            </div>
-          </dl>
-        </div>
         <p className="versus-cta">
           <a className="btn btn-primary" href={contactHref(MESSAGES.general)} data-track="agencias_cta" {...contactTarget}>
             {AGENCY.cta}

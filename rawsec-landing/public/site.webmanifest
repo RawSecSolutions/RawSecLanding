@@ -4,8 +4,8 @@
   "description": "Webs y sistemas a medida que ves funcionando antes de pagar, a tu nombre y con garantía.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#047857",
+  "background_color": "#eef2ef",
+  "theme_color": "#0a6a4b",
   "lang": "es-CL",
   "dir": "ltr",
   "icons": [
