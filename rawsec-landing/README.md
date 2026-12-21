@@ -6,7 +6,9 @@ Stack: **Next.js 15 (App Router, estático)** · React 19 · TypeScript · Figtr
 
 Todo el contenido está en `src/content/site.ts`. Para cambiar una frase o un precio, edita ese archivo y nada más.
 
-Los precios están en `PRICES`, con boleta de honorarios y sin IVA, y los plazos en `LANDING_DAYS`, `SITE_DAYS` y `RESCUE_HOURS`.
+Los precios están en `PRICES`, con boleta de honorarios y sin IVA, y los plazos en `LANDING_DAYS`, `SITE_DAYS` y `RESCUE_ONLINE_HOURS`.
+
+Las condiciones de «Cero letra chica» salen de `DELAY` (cuánto se descuenta si me atraso y su tope), `SILENCE_DAYS` (cuándo un proyecto queda en pausa si el cliente no responde) y `RECLEAN_DAYS` (en cuántos días limpio gratis si vuelve el mismo hackeo). Ojo: lo que la página promete va al contrato. No hay devoluciones por atraso: el descuento sale del último pago y su tope tiene que caber ahí (`tests/unit/condiciones.test.ts` lo revisa).
 
 - `SITE.whatsapp`: tu número en formato internacional, sin `+` ni espacios (ej. `56912345678`). Mientras esté vacío, los botones abren un correo y el botón flotante de WhatsApp no aparece.
 - `SITE.url`: cámbialo a `https://rawsec.cl` cuando ese dominio apunte a Vercel.
@@ -32,16 +34,16 @@ La página parte en claro. El botón de la luna activa el modo oscuro y la elecc
 pnpm install
 pnpm dev
 pnpm build
-pnpm test        # pruebas de la lógica: la red, el cuchillo, el logo y la pantalla de carga (sin navegador, en segundos)
+pnpm test        # pruebas de la lógica y de las condiciones: la red, el cuchillo, el logo, la pantalla de carga y lo que promete la página (sin navegador, en segundos)
 pnpm test:e2e    # pruebas en el navegador, en computador y en celular (primero haz pnpm build)
 ```
 
 Las pruebas en navegador abren la página con el 3D forzado y WebGL por software, así corren en cualquier equipo. Si no tienes los navegadores de Playwright, instala uno con `pnpm exec playwright install chromium` o usa tu Chrome con `CHROME_PATH=/ruta/a/chrome pnpm test:e2e`.
 
-- `tests/unit/`: la red sale siempre igual y cubre toda la página, de arriba abajo; si la página se alarga, lo de arriba queda igual; detrás de los textos baja; la triangulación es Delaunay de verdad; el cuchillo corta justo los hilos que cruza (también al final de la página) y se tejen en el mismo orden del corte en cuatro direcciones; las puntas cuelgan; al terminar la red queda idéntica; el logo apunta hacia el mouse o el dedo; la pantalla de carga espera al 3D fluido, tiene mínimo y tope, y se va enseguida si no hay 3D; y la red solo se rearma cuando la página cambia de verdad.
+- `tests/unit/`: la red sale siempre igual y cubre toda la página, de arriba abajo; si la página se alarga, lo de arriba queda igual; detrás de los textos baja; la triangulación es Delaunay de verdad; el cuchillo corta justo los hilos que cruza (también al final de la página) y se tejen en el mismo orden del corte en cuatro direcciones; las puntas cuelgan; al terminar la red queda idéntica; el logo apunta hacia el mouse o el dedo; la pantalla de carga espera al 3D fluido, tiene mínimo y tope, y se va enseguida si no hay 3D; y la red solo se rearma cuando la página cambia de verdad. `condiciones.test.ts` revisa lo que la página promete: nada de «te devuelvo la plata», el título «Cero letra chica», descuentos por atraso que caben en el último pago, que quede claro desde cuándo corre el plazo, que la limpieza de una web hackeada no tenga plazo fijo y que en «Proyectos reales» solo estén los clientes que se pueden mostrar.
 - `tests/e2e/computador.spec.ts`: la pantalla de carga tapa la página hasta que el 3D corre fluido; la red cubre toda la página y se mueve con el scroll; un corte en «Preguntas frecuentes» corta solo por donde pasó el mouse, se teje de arriba hacia abajo y vuelve la misma red; el logo de arriba y el de abajo miran al mouse; y el lienzo se duerme si no hay nada que mover.
 - `tests/e2e/celular.spec.ts`: está la misma red en toda la página; al arrastrar el dedo, el logo de arriba y el de abajo lo siguen y la red no se corta.
-- `tests/e2e/todos.spec.ts`: sin tarjeta de video se ve la imagen fija y la pantalla de carga se va enseguida; sin JavaScript no hay pantalla de carga; los botones de «Qué hago» son de un solo color; la letra es Figtree.
+- `tests/e2e/todos.spec.ts`: sin tarjeta de video se ve la imagen fija y la pantalla de carga se va enseguida; sin JavaScript no hay pantalla de carga; cada tarjeta de «Qué hago» tiene el mismo botón verde del «Escríbeme»; «Cero letra chica» muestra a la vista, en letra normal, cuándo parte el plazo; la letra es Figtree.
 
 ## Volver atrás
 
@@ -56,6 +58,7 @@ Cada cambio grande va en un solo commit, con su pull request y una rama de respa
 - `respaldo-antes-cristal-epico`: lo publicado antes de la red de partículas, el cristal transparente arriba y abajo, la textura del fondo y la letra Figtree.
 - `respaldo-antes-red-cosmica`: lo publicado antes de la red cósmica que el mouse corta y se vuelve a tejer, y del logo que mira al mouse y al dedo.
 - `respaldo-antes-carga-y-red-completa`: lo publicado antes de la pantalla de carga y de la red cósmica en toda la página.
+- `respaldo-antes-cero-letra-chica`: lo publicado antes de «Cero letra chica», los plazos nuevos, el descuento por atraso en vez de devolver la plata y los botones verdes en «Qué hago».
 
 Si algo sale mal después de publicar, usa «Revert» en el pull request de GitHub: Vercel vuelve a publicar la versión anterior.
 

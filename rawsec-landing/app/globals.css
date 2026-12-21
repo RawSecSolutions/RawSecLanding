@@ -599,10 +599,58 @@ main,
   color: var(--muted);
   font-size: 16px;
 }
-.fineprint {
-  margin-top: 20px;
+/* Cómo corre el plazo: a la vista, del mismo tamaño que el resto, nunca en letra chica. */
+.rules {
+  margin-top: 16px;
+  padding: 24px 28px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+}
+.rules-title {
+  margin-bottom: 16px;
+}
+.rules-list {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 900px) {
+  .rules-list {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+}
+.rule {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.rule-icon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+.rule h4 {
+  margin: 4px 0;
+  font-size: 17px;
+  font-weight: 680;
+  line-height: 1.25;
+}
+.rule p {
   color: var(--muted);
-  font-size: 14px;
+  font-size: 16px;
+}
+.rules-more {
+  margin-top: 18px;
+  font-size: 16px;
 }
 
 /* ============ servicios ============ */
@@ -688,8 +736,13 @@ main,
   white-space: nowrap;
 }
 .service .service-terms {
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.45;
+}
+/* El botón de cada tarjeta: el mismo cuadrado verde del «Escríbeme», en todas. */
+.service .service-cta {
+  align-self: flex-start;
+  margin-top: 4px;
 }
 .service-small {
   padding: 20px 24px;

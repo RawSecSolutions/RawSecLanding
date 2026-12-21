@@ -34,19 +34,32 @@ export const PRICES = {
   cuidadoSistemas: 150000,
 }
 
-/** Web hackeada: horas para que vuelva a funcionar y para que quede limpia, desde que tengo los accesos. */
+/**
+ * Web hackeada: horas para que vuelva a funcionar, desde que tengo los accesos (limpia o con una
+ * página temporal con tu contacto). La limpieza tiene su propia fecha, por escrito al revisarla,
+ * porque depende del daño.
+ */
 export const RESCUE_ONLINE_HOURS = 24
-export const RESCUE_CLEAN_HOURS = 72
-export const RESCUE_CLEAN_DAYS = RESCUE_CLEAN_HOURS / 24
 export const CARE_HOURS = 24
-export const LANDING_DAYS = 3
-export const SITE_DAYS = 7
+/**
+ * Plazos de páginas, en días hábiles, desde que pagas la mitad y tengo lo que acordamos para partir.
+ * El mercado: freelancers en 2x3.cl, de 5 a 10 días una landing y unos 10 un sitio de 5 páginas;
+ * agencias, de 2 a 4 semanas. Con textos incluidos y una vuelta de cambios, esto deja margen.
+ */
+export const LANDING_DAYS = 7
+export const SITE_DAYS = 15
 /** Horas para entregar código, claves y una copia si el cliente se quiere ir. */
 export const EXIT_HOURS = 48
-/** Atraso de mi parte. Páginas: pasados estos días hábiles, el cliente cancela y le devuelvo lo que pagó al partir. */
-export const PAGE_REFUND_DAYS = 5
-/** Atraso de mi parte en sistemas: descuento por semana y tope. */
-export const DELAY_DISCOUNT = { perWeek: 10, max: 30 }
+/**
+ * Si me atraso, pagas menos. No hay devoluciones por atraso: el descuento sale de lo que falta por
+ * pagar y siempre cabe ahí. Páginas y webs hackeadas: % del precio por día hábil de atraso, con
+ * tope (el último pago es la mitad). Sistemas: % del pago de la etapa atrasada por semana, con tope.
+ */
+export const DELAY = { pagePerDay: 5, pageMax: 25, stagePerWeek: 10, stageMax: 30 }
+/** Si pasan estos días hábiles sin respuesta del cliente, el proyecto queda en pausa. */
+export const SILENCE_DAYS = 15
+/** Si el mismo hackeo vuelve dentro de estos días, la limpio de nuevo gratis. */
+export const RECLEAN_DAYS = 30
 
 /** Formatea pesos chilenos: 150000 → "$150.000". */
 export function clp(value: number): string {
@@ -71,15 +84,24 @@ export const HERO = {
 }
 
 export const GUARANTEES = {
-  title: 'Lo que te garantizo',
-  lead: 'Por escrito en cada cotización.',
+  title: 'Cero letra chica',
+  lead: 'Todo esto va por escrito en cada cotización.',
   items: [
     { icon: 'key', title: 'La página es tuya', text: 'Queda a tu nombre. Si te quieres ir, te llevas todo.' },
-    { icon: 'file', title: 'Si me atraso, pierdo yo', text: 'En páginas te devuelvo la plata; en sistemas, te descuento.' },
+    { icon: 'clock', title: 'Si me atraso, pagas menos', text: `Te descuento el ${DELAY.pagePerDay}% del precio por cada día hábil de atraso, hasta el ${DELAY.pageMax}%. En sistemas, por etapa.` },
     { icon: 'eye', title: 'Pagas el resto cuando funciona', text: 'La mitad al partir y el resto cuando la ves funcionando.' },
-    { icon: 'wrench', title: 'Si falla, lo arreglo gratis', text: 'Durante 12 meses desde que se publica.' },
+    { icon: 'wrench', title: 'Si falla, lo arreglo gratis', text: 'Durante 12 meses arreglo las fallas de lo que hice. Lo que no hice yo va aparte.' },
   ],
-  fineprint: 'Los días corren desde que pagas la mitad y me mandas tus textos y fotos. No incluye cosas nuevas que pidas después ni fallas de otras empresas. El detalle va en cada cotización y en las preguntas.',
+  /** Cómo corre el plazo: a la vista, no en letra chica. */
+  rules: {
+    title: 'Cero sorpresas a mitad de camino',
+    items: [
+      { icon: 'play', title: 'El plazo parte', text: 'Cuando pagas la mitad y me mandas lo que acordamos para partir: por ejemplo, tu logo, fotos, datos del negocio o los accesos.' },
+      { icon: 'pause', title: 'Se detiene', text: 'Mientras espero tu respuesta o a otra empresa, como la de tu dominio o la que guarda tu página. Sigue apenas llega.' },
+      { icon: 'plus', title: 'Lo nuevo se cotiza antes', text: 'Si pides algo que no estaba, te digo cuánto cuesta y cuánto mueve la fecha antes de hacerlo.' },
+    ],
+    more: 'El detalle de todo está en las preguntas frecuentes.',
+  },
 } as const
 
 export type ServiceTone = 'brand' | 'rescate' | 'cuidado' | 'cumplimiento'
@@ -98,7 +120,7 @@ export const SERVICES = {
         { label: 'Limpieza completa', value: `Desde ${clp(PRICES.rescate)}` },
         { label: 'Vuelve a funcionar', value: `En ${RESCUE_ONLINE_HOURS} horas` },
       ],
-      terms: `Queda limpia en ${RESCUE_CLEAN_DAYS} días. Si no, te devuelvo la plata.`,
+      terms: `La fecha de la limpieza va por escrito al revisarla. Si el mismo hackeo vuelve en ${RECLEAN_DAYS} días, la limpio gratis.`,
       cta: 'Me hackearon la web',
       href: '/rescate',
     },
@@ -112,7 +134,7 @@ export const SERVICES = {
         { label: 'Página simple', value: clp(PRICES.landing) },
         { label: 'Sitio de hasta 5 páginas', value: clp(PRICES.sitio) },
       ],
-      terms: `Lista en ${LANDING_DAYS} días hábiles. Pagas la mitad al partir y el resto al verla.`,
+      terms: `Página simple en ${LANDING_DAYS} días hábiles y sitio en ${SITE_DAYS}. Pagas la mitad al partir y el resto al verla.`,
       cta: 'Cotiza tu página',
       message: MESSAGES.pagina,
     },
@@ -126,7 +148,7 @@ export const SERVICES = {
         { label: 'Página editable', value: `Desde ${clp(PRICES.webConPanel)}` },
         { label: 'Sistema a medida', value: `Desde ${clp(PRICES.sistema)}` },
       ],
-      terms: '50% al partir, 25% al ver la primera versión y 25% al publicar.',
+      terms: 'Cada etapa con su fecha. 50% al partir, 25% al ver la primera versión y 25% al publicar.',
       cta: 'Cotiza tu sistema',
       message: MESSAGES.sistema,
     },
@@ -181,7 +203,7 @@ export const STEPS = {
 
 export const CASES = {
   title: 'Proyectos reales',
-  lead: 'Negocios de La Serena y la Cuarta Región que ya trabajaron conmigo.',
+  lead: 'Negocios de La Serena que ya trabajaron conmigo. Si quieres, te paso su contacto para que les preguntes.',
   items: [
     {
       client: 'Inmobiliaria en La Serena',
@@ -198,22 +220,12 @@ export const CASES = {
       kind: 'Inmobiliaria · La Serena',
       text: 'Conexión con el SII y sus datos contables.',
     },
-    {
-      client: 'Minox',
-      kind: 'Empresa · Cuarta Región',
-      text: 'Control de accesos y dirección web de la empresa.',
-    },
-    {
-      client: 'Academia de estética',
-      kind: 'Plataforma de cursos · La Serena',
-      text: 'Cursos en línea con pagos, certificados y clases en vivo.',
-    },
   ],
 }
 
 export const CARE_PLANS = {
   title: 'Mantención mensual',
-  lead: `Si tu web se cae y no la levanto en ${CARE_HOURS} horas, ese mes no pagas. El primer mes es gratis y te sales cuando quieras.`,
+  lead: `Si tu web se cae por algo de mi parte y no la levanto en ${CARE_HOURS} horas, ese mes no pagas. El primer mes es gratis y te sales cuando quieras.`,
   plans: [
     {
       id: 'pagina',
@@ -260,16 +272,28 @@ export const FAQ = {
       a: 'La mitad al partir. En páginas y webs hackeadas, el resto cuando lo ves funcionando. En sistemas, 25% al ver la primera versión y 25% al publicar. Publico y te paso todo cuando está pagado completo.',
     },
     {
+      q: '¿Quién escribe los textos?',
+      a: 'Yo, y van incluidos en el precio. Si prefieres escribirlos tú o con tu diseñador, te descuento esa parte, y el plazo parte cuando me los mandas.',
+    },
+    {
       q: '¿Y si no me gusta cómo va quedando?',
       a: 'Antes de partir te muestro trabajos parecidos, y cada etapa trae cambios incluidos: una vuelta de cambios en páginas y dos por etapa en sistemas. Lo que no estaba en la cotización te lo cotizo antes de hacerlo.',
     },
     {
       q: '¿Cuánto demora?',
-      a: `Una página simple, ${LANDING_DAYS} días hábiles, y un sitio de 5 páginas, ${SITE_DAYS}, desde que tengo tus textos y fotos. Una web hackeada vuelve a funcionar en ${RESCUE_ONLINE_HOURS} horas y queda limpia en ${RESCUE_CLEAN_DAYS} días, desde que tengo los accesos. Un sistema, según lo que conversemos.`,
+      a: `Una página simple, ${LANDING_DAYS} días hábiles, y un sitio de hasta 5 páginas, ${SITE_DAYS}. Una web hackeada vuelve a funcionar en ${RESCUE_ONLINE_HOURS} horas desde que tengo los accesos, y la fecha de la limpieza te la doy por escrito al revisarla, porque depende del daño. Un sistema va por etapas, cada una con su fecha.`,
+    },
+    {
+      q: '¿Desde cuándo corre el plazo?',
+      a: 'Desde que pagas la mitad y me mandas lo que acordamos en la cotización para partir: por ejemplo, tu logo, fotos, datos del negocio o los accesos. Se detiene mientras espero tu respuesta, tus cambios o a otra empresa, como la de tu dominio, y sigue apenas llega.',
     },
     {
       q: '¿Qué pasa si te atrasas?',
-      a: `En una página, si me paso ${PAGE_REFUND_DAYS} días hábiles de la fecha por mi culpa, puedes cancelar y te devuelvo lo que pagaste al partir. En un sistema, te descuento el ${DELAY_DISCOUNT.perWeek}% por semana de atraso, hasta el ${DELAY_DISCOUNT.max}%. Si lo que se atrasa es tu material, la fecha se corre lo mismo.`,
+      a: `Pagas menos. En páginas y webs hackeadas te descuento del último pago el ${DELAY.pagePerDay}% del precio por cada día hábil de atraso por mi culpa, hasta el ${DELAY.pageMax}%: en la página simple, hasta ${clp(Math.round((PRICES.landing * DELAY.pageMax) / 100))}. En sistemas, cada etapa tiene su fecha: por cada semana de atraso te descuento el ${DELAY.stagePerWeek}% del pago de esa etapa, hasta el ${DELAY.stageMax}%.`,
+    },
+    {
+      q: '¿Y si yo me demoro en responder?',
+      a: `La fecha se corre lo mismo que te demoras. Si pasan ${SILENCE_DAYS} días hábiles sin respuesta tuya, dejo el proyecto en pausa: lo pagado cubre lo avanzado y, cuando vuelvas, lo retomamos con una fecha nueva.`,
     },
     {
       q: '¿Das boleta o factura?',
@@ -281,7 +305,7 @@ export const FAQ = {
     },
     {
       q: '¿Qué cubre la garantía de 12 meses?',
-      a: 'Cualquier falla de lo que hice, desde que se publica. No cubre cosas nuevas ni fallas de otras empresas, como la que guarda tu página.',
+      a: 'Las fallas de lo que hice, desde que se publica: si algo que construí deja de funcionar, lo arreglo gratis. No cubre cosas nuevas, cambios de tu negocio, fallas de otras empresas (como la que guarda tu página) ni cambios que haga otra persona: eso va con la mantención o se cotiza aparte.',
     },
     {
       q: '¿Y si después me quiero cambiar?',
@@ -313,17 +337,17 @@ export const FINAL_CTA = {
 
 export const RESCUE_PAGE = {
   title: `¿Te hackearon la web? En ${RESCUE_ONLINE_HOURS} horas vuelve a funcionar`,
-  lead: `Y en ${RESCUE_CLEAN_DAYS} días queda limpia, con una explicación por escrito de qué pasó. Si no queda limpia, te devuelvo la plata.`,
+  lead: 'Después queda limpia, en la fecha que te doy por escrito al revisarla, con una explicación de qué pasó. Si me atraso, pagas menos.',
   signals: [
     'Revisión gratis',
-    `Precio cerrado antes de empezar, desde ${clp(PRICES.rescate)}`,
+    `Precio y fecha antes de empezar, desde ${clp(PRICES.rescate)}`,
     'Explicación por escrito',
   ],
   steps: [
     { title: 'Me escribes', text: 'Por WhatsApp o teléfono, con el link de tu web.' },
-    { title: 'Reviso gratis', text: 'Te digo qué pasó y cuánto cuesta, antes de tocar nada. Si te parece, pagas la mitad y parto.' },
+    { title: 'Reviso gratis', text: 'Te digo qué pasó, cuánto cuesta y en qué fecha queda limpia, antes de tocar nada. Si te parece, pagas la mitad y parto.' },
     { title: `En ${RESCUE_ONLINE_HOURS} horas, funcionando`, text: 'Tu web vuelve a funcionar: limpia, si alcanzo, o con una página temporal con tu contacto mientras termino.' },
-    { title: `En ${RESCUE_CLEAN_DAYS} días, limpia`, text: 'Saco el código malo, cierro por donde entraron y te explico por escrito qué pasó. Ahí pagas el resto.' },
+    { title: 'Limpia en la fecha acordada', text: 'Saco el código malo, cierro por donde entraron y te explico por escrito qué pasó. Ahí pagas el resto.' },
   ],
   case: {
     title: 'Caso real: inmobiliaria en La Serena',
@@ -332,11 +356,15 @@ export const RESCUE_PAGE = {
   faq: [
     {
       q: '¿Y si vuelve a pasar?',
-      a: `Con la mantención para páginas editables o WordPress, ${clp(PRICES.cuidadoWeb)} al mes, la mantengo al día, y si te la hackean con el plan activo, la arreglo gratis. El primer mes es gratis.`,
+      a: `Si el mismo hackeo vuelve en ${RECLEAN_DAYS} días, la limpio de nuevo gratis, siempre que hayas cambiado las claves que te pido. Para que no vuelva a pasar, con la mantención para páginas editables o WordPress, ${clp(PRICES.cuidadoWeb)} al mes, la mantengo al día, y si te la hackean con el plan activo, la arreglo gratis. El primer mes es gratis.`,
     },
     {
       q: '¿Cómo se paga?',
-      a: `La mitad al aceptar el precio y el resto cuando te entrego la web limpia y la explicación. Si en ${RESCUE_CLEAN_DAYS} días no queda limpia, te devuelvo la plata.`,
+      a: 'La mitad al aceptar el precio y la fecha, y el resto cuando te entrego la web limpia y la explicación.',
+    },
+    {
+      q: '¿Y si te atrasas?',
+      a: `Pagas menos: te descuento del último pago el ${DELAY.pagePerDay}% del precio por cada día hábil de atraso por mi culpa, hasta el ${DELAY.pageMax}%. Las ${RESCUE_ONLINE_HOURS} horas y la fecha corren desde que tengo los accesos.`,
     },
     {
       q: '¿Te tengo que dar mis claves?',

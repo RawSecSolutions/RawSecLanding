@@ -27,11 +27,36 @@ test.describe('sin JavaScript', () => {
   })
 })
 
-test('en «Qué hago» todos los botones son de un solo color', async ({ page }) => {
+test('en «Qué hago» cada tarjeta tiene el mismo cuadrado verde del «Escríbeme»', async ({ page }) => {
   await page.goto('/')
-  const colors = await page.locator('.service .text-link').evaluateAll(links => links.map(link => getComputedStyle(link).color))
-  expect(colors.length).toBeGreaterThan(3)
-  expect(new Set(colors).size).toBe(1)
+  const cards = page.locator('#servicios .service')
+  const buttons = page.locator('#servicios .service .service-cta')
+  expect(await buttons.count()).toBe(await cards.count())
+  const looks = await buttons.evaluateAll(els => els.map(el => {
+    const css = getComputedStyle(el)
+    return `${css.backgroundColor}|${css.color}|${css.borderRadius}`
+  }))
+  expect(new Set(looks).size).toBe(1)
+  const nav = await page.locator('.nav-cta').evaluate(el => {
+    const css = getComputedStyle(el)
+    return `${css.backgroundColor}|${css.color}|${css.borderRadius}`
+  })
+  expect(looks[0]).toBe(nav)
+  // Relleno, no un link de texto.
+  expect(looks[0].split('|')[0]).not.toMatch(/rgba\(0, 0, 0, 0\)|transparent/)
+})
+
+test('«Cero letra chica» muestra a la vista cuándo parte el plazo', async ({ page }) => {
+  await page.goto('/')
+  const section = page.locator('#garantias')
+  await expect(section.locator('h2')).toHaveText('Cero letra chica')
+  const rules = section.locator('.rule')
+  await expect(rules).toHaveCount(3)
+  await expect(rules.first()).toContainText('pagas la mitad')
+  // Mismo tamaño que el resto del texto, nada de letra chica.
+  const size = await rules.first().locator('p').evaluate(p => parseFloat(getComputedStyle(p).fontSize))
+  expect(size).toBeGreaterThanOrEqual(16)
+  await expect(page.locator('.fineprint')).toHaveCount(0)
 })
 
 test('la página usa Figtree', async ({ page }) => {

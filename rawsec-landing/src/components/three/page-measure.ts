@@ -24,7 +24,6 @@ export const QUIET_AMOUNT_TEXT = 0.62
 export const QUIET_SELECTOR = [
   QUIET_HERO,
   '.section-title',
-  '.fineprint',
   '.services-more',
   '.plan-note',
   '.about',

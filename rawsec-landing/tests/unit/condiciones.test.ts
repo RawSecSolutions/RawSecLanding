@@ -1,0 +1,81 @@
+import { describe, expect, it } from 'vitest'
+import * as site from '../../src/content/site'
+
+const { CASES, DELAY, FAQ, GUARANTEES, LANDING_DAYS, PRICES, RESCUE_PAGE, SERVICES, SITE_DAYS } = site
+
+// Todo el texto que ve un cliente, en un solo string, para buscar promesas que no queremos.
+function allText(value: unknown): string {
+  if (typeof value === 'string') return value
+  if (Array.isArray(value)) return value.map(allText).join(' \n ')
+  if (value && typeof value === 'object') return Object.values(value).map(allText).join(' \n ')
+  return ''
+}
+const everything = allText(Object.values(site).filter(v => typeof v === 'object'))
+
+describe('lo que la página promete (va al contrato: lo que se publica obliga)', () => {
+  it('no promete devolver la plata por atraso ni por limpieza', () => {
+    expect(everything).not.toMatch(/devuelvo la plata|te devuelvo|reembolso/i)
+  })
+
+  it('el título de garantías es «Cero letra chica» y no queda letra chica', () => {
+    expect(GUARANTEES.title).toBe('Cero letra chica')
+    expect('fineprint' in GUARANTEES).toBe(false)
+  })
+
+  it('el descuento por atraso siempre cabe en lo que falta por pagar', () => {
+    // Páginas: el último pago es la mitad del precio; el tope tiene que caber ahí.
+    expect(DELAY.pageMax).toBeLessThanOrEqual(50)
+    // Sistemas: va sobre la etapa atrasada, nunca más que esa etapa.
+    expect(DELAY.stageMax).toBeLessThan(100)
+    // Con el tope, lo más que dejo de cobrar en la página simple:
+    expect(Math.round((PRICES.landing * DELAY.pageMax) / 100)).toBeLessThanOrEqual(PRICES.landing / 2)
+  })
+
+  it('los textos de atraso usan los mismos números del descuento', () => {
+    const delay = FAQ.items.find(item => item.q === '¿Qué pasa si te atrasas?')!
+    expect(delay.a).toContain(`${DELAY.pagePerDay}%`)
+    expect(delay.a).toContain(`${DELAY.pageMax}%`)
+    expect(delay.a).toContain(`${DELAY.stagePerWeek}%`)
+    expect(delay.a).toContain(`${DELAY.stageMax}%`)
+    expect(GUARANTEES.items.map(item => item.text).join(' ')).toContain(`${DELAY.pageMax}%`)
+  })
+
+  it('los plazos de páginas dejan margen frente al mercado (5 a 10 días una landing)', () => {
+    expect(LANDING_DAYS).toBeGreaterThanOrEqual(5)
+    expect(SITE_DAYS).toBeGreaterThanOrEqual(10)
+  })
+
+  it('queda clarísimo desde cuándo corre el plazo', () => {
+    const start = GUARANTEES.rules.items[0]
+    expect(start.text).toMatch(/pagas la mitad/)
+    expect(start.text).toMatch(/lo que acordamos/)
+    const faq = FAQ.items.find(item => item.q === '¿Desde cuándo corre el plazo?')!
+    expect(faq.a).toMatch(/lo que acordamos en la cotización/)
+  })
+
+  it('ya no pide «textos y fotos» para partir: los textos los hago yo', () => {
+    expect(everything).not.toMatch(/textos y fotos/)
+    expect(FAQ.items.some(item => item.q === '¿Quién escribe los textos?')).toBe(true)
+  })
+
+  it('la web hackeada no tiene un plazo fijo de limpieza: la fecha va por escrito al revisarla', () => {
+    const rescue = SERVICES.main.find(service => service.id === 'rescate')!
+    expect(rescue.terms).toMatch(/por escrito/)
+    expect(allText(RESCUE_PAGE)).not.toMatch(/en 3 días/i)
+  })
+
+  it('cada tarjeta de «Qué hago» tiene su botón', () => {
+    for (const service of [...SERVICES.main, ...SERVICES.extra]) expect(service.cta.length).toBeGreaterThan(3)
+  })
+})
+
+describe('proyectos reales', () => {
+  it('solo los que puedo mostrar: sin Minox (es de Cristóbal) ni la academia', () => {
+    const clients = CASES.items.map(item => item.client)
+    expect(clients.join(' ')).not.toMatch(/Minox|Academia/i)
+    expect(clients.length).toBeGreaterThanOrEqual(3)
+  })
+  it('ofrece el contacto de los clientes para preguntarles', () => {
+    expect(CASES.lead).toMatch(/contacto/)
+  })
+})

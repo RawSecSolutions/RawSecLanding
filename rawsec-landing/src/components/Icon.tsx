@@ -1,6 +1,6 @@
 import {
-  ArrowRight, Check, Clock, Eye, FileCheckCorner, Globe, KeyRound, LifeBuoy, Mail,
-  MessageCircle, Phone, Scale, ShieldAlert, Workflow, Wrench, X,
+  ArrowRight, Check, CirclePlus, Clock, Eye, FileCheckCorner, Globe, KeyRound, LifeBuoy, Mail,
+  MessageCircle, Pause, Phone, Play, Scale, ShieldAlert, Workflow, Wrench, X,
 } from 'lucide-react'
 import type { LucideProps } from 'lucide-react'
 
@@ -16,7 +16,10 @@ const ICONS = {
   lifebuoy: LifeBuoy,
   mail: Mail,
   message: MessageCircle,
+  pause: Pause,
   phone: Phone,
+  play: Play,
+  plus: CirclePlus,
   scale: Scale,
   workflow: Workflow,
   wrench: Wrench,
