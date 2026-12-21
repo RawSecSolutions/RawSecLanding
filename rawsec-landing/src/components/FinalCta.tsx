@@ -2,6 +2,7 @@ import { FINAL_CTA, MESSAGES } from '@/content/site'
 import { contactHref, contactTarget, hasWhatsApp, phoneHref } from '@/lib/contact'
 import { ContactForm } from '@/components/ContactForm'
 import { Icon } from '@/components/Icon'
+import { FinalCrystal } from '@/components/three/HeroStage'
 
 export function FinalCta() {
   return (
@@ -21,12 +22,7 @@ export function FinalCta() {
               </a>
             ) : null}
           </div>
-          <div className="final-crystal" aria-hidden="true">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className="crystal-img-light" src="/img/cristal-claro.webp" alt="" width={230} height={270} loading="lazy" />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className="crystal-img-dark" src="/img/cristal-oscuro.webp" alt="" width={230} height={270} loading="lazy" />
-          </div>
+          <FinalCrystal />
         </div>
         <ContactForm />
       </div>

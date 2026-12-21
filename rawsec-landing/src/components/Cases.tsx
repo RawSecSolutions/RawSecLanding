@@ -8,7 +8,7 @@ export function Cases() {
         <SectionTitle title={CASES.title} lead={CASES.lead} />
         <ul className="cases">
           {CASES.items.map(item => (
-            <li key={item.client} className="case">
+            <li key={item.client} className="case" data-tilt>
               <p className="case-kind">{item.kind}</p>
               <h3>{item.client}</h3>
               <p>{item.text}</p>
