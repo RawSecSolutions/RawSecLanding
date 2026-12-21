@@ -30,8 +30,8 @@ export default async function OpengraphImage() {
             <span>RAW</span>
             <span style={{ color: ESMERALDA }}>SEC</span>
           </div>
-          <div style={{ display: 'flex', fontFamily: 'Archivo Ancha', fontSize: 56, lineHeight: 1.06, letterSpacing: -0.5 }}>{HERO.title.replace(' sin ', ' sin\u00a0')}</div>
-          <div style={{ display: 'flex', fontSize: 25, color: LIQUEN }}>Dominio con tu RUT, fecha por escrito y 12 meses de garantía</div>
+          <div style={{ display: 'flex', fontFamily: 'Archivo Ancha', fontSize: 56, lineHeight: 1.06, letterSpacing: -0.5 }}>{HERO.title}</div>
+          <div style={{ display: 'flex', fontSize: 25, color: LIQUEN }}>Recupero webs hackeadas en 24 horas y hago páginas a medida</div>
         </div>
         <div style={{ display: 'flex', flex: 1, alignItems: 'center', justifyContent: 'center' }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}

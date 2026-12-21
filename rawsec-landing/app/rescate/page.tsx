@@ -9,7 +9,7 @@ import { MESSAGES, RESCUE_ONLINE_HOURS, RESCUE_PAGE } from '@/content/site'
 import { contactHref, contactTarget, hasWhatsApp, phoneHref } from '@/lib/contact'
 
 export const metadata: Metadata = {
-  title: `Rescate de webs hackeadas: en línea en ${RESCUE_ONLINE_HOURS} horas`,
+  title: `Arreglo de webs hackeadas: funcionando en ${RESCUE_ONLINE_HOURS} horas`,
   description: RESCUE_PAGE.lead,
   alternates: { canonical: '/rescate' },
 }
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 function RescueButtons({ source }: { source: string }) {
   return (
     <div className="cta-row">
-      <a className="btn btn-rescue" href={contactHref(MESSAGES.rescate, 'Rescate de web hackeada')} data-track={`contacto_rescate_${source}`} {...contactTarget}>
+      <a className="btn btn-rescue" href={contactHref(MESSAGES.rescate, 'Web hackeada')} data-track={`contacto_rescate_${source}`} {...contactTarget}>
         <Icon name={hasWhatsApp ? 'message' : 'mail'} size={18} />
         {hasWhatsApp ? 'Escríbeme por WhatsApp' : 'Escríbeme ahora'}
       </a>
@@ -36,7 +36,7 @@ export default function RescuePage() {
       <header className="nav">
         <div className="container nav-inner">
           <Logo />
-          <a className="btn btn-rescue btn-sm" href={contactHref(MESSAGES.rescate, 'Rescate de web hackeada')} data-track="contacto_rescate_barra" {...contactTarget}>
+          <a className="btn btn-rescue btn-sm" href={contactHref(MESSAGES.rescate, 'Web hackeada')} data-track="contacto_rescate_barra" {...contactTarget}>
             {hasWhatsApp ? 'WhatsApp' : 'Escríbeme'}
           </a>
         </div>
@@ -44,7 +44,7 @@ export default function RescuePage() {
       <main id="contenido">
         <section className="hero hero-rescue">
           <div className="container container-narrow">
-            <p className="eyebrow eyebrow-rescue"><Icon name="alert" size={18} /> Rescate urgente</p>
+            <p className="eyebrow eyebrow-rescue"><Icon name="alert" size={18} /> Ayuda urgente</p>
             <h1>{RESCUE_PAGE.title}</h1>
             <p className="lead">{RESCUE_PAGE.lead}</p>
             <RescueButtons source="portada" />
@@ -81,7 +81,7 @@ export default function RescuePage() {
         <section className="section">
           <div className="container container-narrow center">
             <h2>Cada hora cuenta: escríbeme ahora</h2>
-            <p className="lead">El diagnóstico es gratis y te digo el precio antes de tocar nada.</p>
+            <p className="lead">Revisar es gratis y te digo el precio antes de tocar nada.</p>
             <RescueButtons source="cierre" />
           </div>
         </section>
