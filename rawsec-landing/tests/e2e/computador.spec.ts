@@ -1,21 +1,47 @@
 import { expect, test } from '@playwright/test'
-import { crystalCenter, expectCrystal, openWith3D, web, type Cut } from './helpers'
+import { awake, centerOn, crystalCenter, expectCrystal, loaderInfo, openWith3D, scrollToFraction, watch, web, type Cut } from './helpers'
 
-test.beforeEach(async ({ page }) => {
+test('la pantalla de carga tapa la página hasta que el 3D corre fluido, y después se va', async ({ page }) => {
+  await watch(page)
+  await page.goto('/?cristal=forzar', { waitUntil: 'commit' })
+  const loader = page.locator('.loader')
+  await expect(loader).toBeVisible()
+  await expect(loader).toContainText('Tu web, a salvo')
+  await expect(loader).toBeHidden({ timeout: 60_000 })
+  const info = (await loaderInfo(page))!
+  expect(['listo', 'tope']).toContain(info.reason)
+  for (const phase of ['letra', 'codigo', 'red']) expect(info.phases[phase]).toBeGreaterThan(0)
+  // Si se fue por estar listo, fue después de que el 3D corriera fluido (no antes).
+  if (info.reason === 'listo') expect(info.hiddenAt).toBeGreaterThanOrEqual(info.phases.fluido)
+  else expect(info.hiddenAt).toBeLessThan(4500 + 1500)
+  await page.waitForSelector('.site-stage[data-ready="true"]', { timeout: 120_000 })
+  expect(await page.evaluate(() => document.documentElement.dataset.stage)).toBe('on')
+})
+
+test('la red cósmica cubre toda la página, de arriba abajo, y se mueve con ella', async ({ page }) => {
   await openWith3D(page)
+  expect(await web<number>(page, 'height')).toBeGreaterThanOrEqual(await page.evaluate(() => document.documentElement.scrollHeight))
+  for (const fraction of [0, 0.25, 0.5, 0.75, 1]) {
+    await scrollToFraction(page, fraction)
+    expect(await web<number>(page, 'inView')).toBeGreaterThan(400)
+    // Dibujada donde va: corrida justo lo que bajó la página.
+    await expect
+      .poll(async () => page.evaluate(() => {
+        const w = window as unknown as { __rawsec: Record<string, Record<string, { shift: () => number }>> }
+        return w.__rawsec.page.web.shift() - window.scrollY - innerHeight / 2
+      }), { timeout: 30_000 })
+      .toBeCloseTo(0, 0)
+  }
 })
 
-test('la red cósmica cubre la portada', async ({ page }) => {
-  expect(await web<number>(page, 'filaments')).toBeGreaterThan(150)
-  expect(await web<number>(page, 'segments')).toBeGreaterThan(900)
-  expect(await web<number>(page, 'total')).toBe(0)
-})
-
-test('el mouse corta solo los hilos por donde pasa, se tejen de arriba hacia abajo y vuelve la misma red', async ({ page }) => {
-  const box = (await page.locator('.hero-stage').boundingBox())!
-  const x = box.x + box.width * 0.58
-  const top = box.y + box.height * 0.12
-  const bottom = box.y + box.height * 0.8
+test('el mouse corta la red también abajo, en «Preguntas frecuentes», y se teje en el orden del corte', async ({ page }) => {
+  await openWith3D(page)
+  await centerOn(page, '#preguntas')
+  const view = page.viewportSize()!
+  // Por el margen izquierdo, donde la red se ve (las preguntas van al centro).
+  const x = view.width * 0.1
+  const top = view.height * 0.15
+  const bottom = view.height * 0.85
   await page.mouse.move(x, top)
   await page.mouse.move(x, bottom, { steps: 30 })
 
@@ -23,8 +49,9 @@ test('el mouse corta solo los hilos por donde pasa, se tejen de arriba hacia aba
   const cuts = await web<Cut[]>(page, 'cuts')
   expect(cuts.length).toBe(await web<number>(page, 'total'))
 
-  // Cada corte quedó justo sobre la línea por donde pasó el mouse.
-  const [knifeX] = await web<[number, number]>(page, 'toPlane', x, top)
+  // Cada corte quedó justo sobre la línea por donde pasó el mouse, ahí abajo en la página.
+  const [knifeX, knifeTop] = await web<[number, number]>(page, 'toLayout', x, top)
+  expect(knifeTop).toBeLessThan(-2000)
   const points = await Promise.all(cuts.map(c => web<[number, number]>(page, 'cutPoint', c.f, c.t)))
   for (const [px] of points) expect(Math.abs(px - knifeX)).toBeLessThan(1e-3)
 
@@ -39,7 +66,8 @@ test('el mouse corta solo los hilos por donde pasa, se tejen de arriba hacia aba
   expect(Math.abs(live - base)).toBeLessThan(1e-3)
 })
 
-test('el logo mira siempre al mouse, esté donde esté', async ({ page }) => {
+test('el logo de arriba mira siempre al mouse, esté donde esté', async ({ page }) => {
+  await openWith3D(page)
   const [cx, cy] = await crystalCenter(page)
   await page.mouse.move(cx - 520, cy + 20)
   await expectCrystal(page, ([x]) => x < -0.3)
@@ -50,12 +78,21 @@ test('el logo mira siempre al mouse, esté donde esté', async ({ page }) => {
 })
 
 test('el logo de abajo hace lo mismo', async ({ page }) => {
-  await page.locator('.final-crystal').scrollIntoViewIfNeeded()
-  await page.waitForSelector('.final-crystal[data-ready="true"]', { timeout: 120_000 })
-  await page.waitForFunction(() => Boolean((window as unknown as { __rawsec?: Record<string, Record<string, unknown>> }).__rawsec?.box?.crystal))
-  const [cx, cy] = await crystalCenter(page, 'box')
+  await openWith3D(page)
+  await centerOn(page, '.final-crystal')
+  const [cx, cy] = await crystalCenter(page, 'final')
   await page.mouse.move(cx + 460, cy - 80)
-  await expectCrystal(page, ([x]) => x > 0.3, 'box')
+  await expectCrystal(page, ([x]) => x > 0.3, 'final')
   await page.mouse.move(cx - 220, cy + 240)
-  await expectCrystal(page, ([x, y]) => x < -0.1 && y < -0.2, 'box')
+  await expectCrystal(page, ([x, y]) => x < -0.1 && y < -0.2, 'final')
+})
+
+test('si no hay nada que mover, el lienzo se duerme, y despierta con el mouse', async ({ page }) => {
+  await openWith3D(page)
+  // En «Proyectos reales» no se ve ningún cristal.
+  await centerOn(page, '#casos')
+  await expect.poll(() => awake(page), { timeout: 20_000 }).toBe(false)
+  await page.mouse.move(300, 300)
+  await page.mouse.move(340, 320)
+  expect(await awake(page)).toBe(true)
 })

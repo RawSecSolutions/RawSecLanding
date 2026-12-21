@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { HERO, MESSAGES } from '@/content/site'
 import { contactHref, contactTarget } from '@/lib/contact'
 import { Icon } from '@/components/Icon'
-import { HeroStage } from '@/components/three/HeroStage'
+import { CrystalSpot } from '@/components/three/CrystalSpot'
 
 export function Hero() {
   return (
@@ -25,7 +25,7 @@ export function Hero() {
             ))}
           </ul>
         </div>
-        <HeroStage />
+        <CrystalSpot name="hero" />
       </div>
     </section>
   )

@@ -9,8 +9,10 @@ import { Footer } from '@/components/Footer'
 import { Guarantees } from '@/components/Guarantees'
 import { Hero } from '@/components/Hero'
 import { HowIWork } from '@/components/HowIWork'
+import { Loader } from '@/components/Loader'
 import { Nav } from '@/components/Nav'
 import { Services } from '@/components/Services'
+import { SiteStage } from '@/components/three/SiteStage'
 import { FAQ, PRICES, SITE } from '@/content/site'
 
 export const metadata: Metadata = {
@@ -59,6 +61,7 @@ const jsonLd = {
 export default function HomePage() {
   return (
     <>
+      <Loader />
       <Nav />
       <main id="contenido">
         <Hero />
@@ -73,6 +76,7 @@ export default function HomePage() {
       </main>
       <Footer />
       <ContactBar />
+      <SiteStage />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
     </>
   )

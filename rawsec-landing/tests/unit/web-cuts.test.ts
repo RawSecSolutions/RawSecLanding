@@ -2,10 +2,13 @@ import { describe, expect, it } from 'vitest'
 import { buildCosmicWeb, crossing, type WebLayout, type WebPlan } from '../../src/components/three/cosmic-web'
 import { CUT, HIDDEN_Z, createCuts, cutAlong, gapAt, regrowTime, stepCuts } from '../../src/components/three/web-cuts'
 
-const plan: WebPlan = { width: 10.5, height: 5.25, k: 10.5 / 1440, z: -1.2, mode: 'hero', cellPx: 112, seed: 20261221 }
+// Una pantalla de computador (1440 × 900) de la página: x va de -720 a 720 e y de 0 a -900, en píxeles.
+const plan: WebPlan = { width: 1440, height: 900, z: -1.2, cellPx: 112, seed: 20261221 }
+/** En la página la red se mide en píxeles: un píxel es una unidad. */
+const k = 1
 
-function setup() {
-  const web = buildCosmicWeb(plan)
+function setup(over: Partial<WebPlan> = {}) {
+  const web = buildCosmicWeb({ ...plan, ...over })
   const cuts = createCuts(web)
   const live = Float32Array.from(web.segBase)
   const dotSize = Float32Array.from(web.dotSize)
@@ -23,7 +26,7 @@ function crossedByBruteForce(web: WebLayout, ax: number, ay: number, bx: number,
   return out
 }
 
-/** Dónde quedó el corte de un hilo, en el plano. */
+/** Dónde quedó el corte de un hilo, en la red. */
 function cutPoint(web: WebLayout, f: number, t: number): [number, number] {
   for (let s = web.filStart[f]; s < web.filStart[f] + web.filCount[f]; s++) {
     if (t <= web.segT1[s] + 1e-6) {
@@ -40,7 +43,7 @@ const cutList = (cuts: ReturnType<typeof createCuts>) => cuts.active.map(f => ({
 describe('el cuchillo del mouse', () => {
   it('corta exactamente los hilos que cruza, ni uno más', () => {
     const { web, cuts } = setup()
-    const knife = [-4, 2, 3.5, -1.8] as const
+    const knife = [-549, -176, 480, -697] as const
     const count = cutAlong(cuts, web, ...knife, 0, 0.3)
     const expected = crossedByBruteForce(web, ...knife)
     expect(count).toBeGreaterThan(5)
@@ -49,30 +52,38 @@ describe('el cuchillo del mouse', () => {
 
   it('corta justo donde pasa el mouse', () => {
     const { web, cuts } = setup()
-    cutAlong(cuts, web, -4, 2, 3.5, -1.8, 0, 0.3)
+    cutAlong(cuts, web, -549, -176, 480, -697, 0, 0.3)
     // Distancia de cada corte a la recta del cuchillo.
-    const [ax, ay, bx, by] = [-4, 2, 3.5, -1.8]
+    const [ax, ay, bx, by] = [-549, -176, 480, -697]
     const len = Math.hypot(bx - ax, by - ay)
     for (const { f, t } of cutList(cuts)) {
       const [x, y] = cutPoint(web, f, t)
-      expect(Math.abs((bx - ax) * (ay - y) - (ax - x) * (by - ay)) / len).toBeLessThan(1e-4)
+      expect(Math.abs((bx - ax) * (ay - y) - (ax - x) * (by - ay)) / len).toBeLessThan(0.01)
     }
   })
 
   it('un hilo cortado no se vuelve a cortar mientras se teje', () => {
     const { web, cuts } = setup()
-    const first = cutAlong(cuts, web, -4, 0, 4, 0, 0, 0.2)
+    const first = cutAlong(cuts, web, -549, -450, 549, -450, 0, 0.2)
     expect(first).toBeGreaterThan(0)
-    expect(cutAlong(cuts, web, -4, 0, 4, 0, 0.3, 0.5)).toBe(0)
+    expect(cutAlong(cuts, web, -549, -450, 549, -450, 0.3, 0.5)).toBe(0)
+  })
+
+  it('corta en cualquier parte de la página, también al final', () => {
+    const { web, cuts } = setup({ height: 7250 })
+    const knife = [-300, -6100, 260, -6560] as const
+    const count = cutAlong(cuts, web, ...knife, 0, 0.3)
+    expect(count).toBeGreaterThan(3)
+    expect(new Set(cuts.active)).toEqual(crossedByBruteForce(web, ...knife))
   })
 })
 
 describe('el retejido', () => {
   it.each([
-    ['de arriba hacia abajo', 0.3, 2.4, 0.2, -2.4],
-    ['de abajo hacia arriba', -0.2, -2.4, 0.4, 2.4],
-    ['de izquierda a derecha', -5, 0.3, 5, -0.4],
-    ['en diagonal, de abajo a la izquierda hacia arriba a la derecha', -4.5, -2.2, 4.5, 2.2],
+    ['de arriba hacia abajo', 41, -121, 27, -779],
+    ['de abajo hacia arriba', -27, -779, 55, -121],
+    ['de izquierda a derecha', -686, -409, 686, -505],
+    ['en diagonal, de abajo a la izquierda hacia arriba a la derecha', -617, -752, 617, -148],
   ])('si se corta %s, se teje en ese mismo orden', (_name, ax, ay, bx, by) => {
     const { web, cuts } = setup()
     cutAlong(cuts, web, ax, ay, bx, by, 10, 10.4)
@@ -95,13 +106,13 @@ describe('el retejido', () => {
 
   it('mientras está cortado, el hueco esconde sus tramos y apaga sus galaxias', () => {
     const { web, cuts, live, dotSize, tips } = setup()
-    cutAlong(cuts, web, -4, 0, 4, 0.2, 0, 0.1)
+    cutAlong(cuts, web, -549, -450, 549, -423, 0, 0.1)
     const now = 0.5
-    const step = stepCuts(cuts, web, now, plan.k, live, dotSize, tips)
+    const step = stepCuts(cuts, web, now, k, live, dotSize, tips)
     expect(step.segHi).toBeGreaterThan(step.segLo)
     let hidden = 0
     for (const f of cuts.active) {
-      const gap = gapAt(cuts, web, f, now, plan.k)
+      const gap = gapAt(cuts, web, f, now, k)
       expect(gap).not.toBeNull()
       const [gl, gr] = gap!
       expect(gr - gl).toBeGreaterThan(0)
@@ -120,8 +131,8 @@ describe('el retejido', () => {
 
   it('mientras está abierto, las puntas sueltas cuelgan un poco, como hilo de telaraña', () => {
     const { web, cuts, live, dotSize, tips } = setup()
-    cutAlong(cuts, web, -4, 0, 4, 0.2, 0, 0.1)
-    stepCuts(cuts, web, 0.5, plan.k, live, dotSize, tips)
+    cutAlong(cuts, web, -549, -450, 549, -423, 0, 0.1)
+    stepCuts(cuts, web, 0.5, k, live, dotSize, tips)
     let lowest = 0
     for (const f of cuts.active) {
       for (let s = web.filStart[f]; s < web.filStart[f] + web.filCount[f]; s++) {
@@ -131,16 +142,16 @@ describe('el retejido', () => {
         lowest = Math.min(lowest, live[o + 1] - web.segBase[o + 1], live[o + 4] - web.segBase[o + 4])
       }
     }
-    expect(lowest).toBeLessThan(-plan.k * 2)
-    expect(lowest).toBeGreaterThan(-plan.k * (CUT.sagPx + 1))
+    expect(lowest).toBeLessThan(-k * 2)
+    expect(lowest).toBeGreaterThan(-k * (CUT.sagPx + 1))
   })
 
   it('al terminar vuelve a ser exactamente la misma red', () => {
     const { web, cuts, live, dotSize, tips } = setup()
-    cutAlong(cuts, web, -4, 2, 3.5, -1.8, 0, 0.3)
-    cutAlong(cuts, web, -5, -1, 5, 1.5, 0.35, 0.6)
+    cutAlong(cuts, web, -549, -176, 480, -697, 0, 0.3)
+    cutAlong(cuts, web, -686, -587, 686, -244, 0.35, 0.6)
     const last = Math.max(...cuts.active.map(f => cuts.regrowAt[f]))
-    for (let now = 0; now <= last + CUT.regrow + 0.05; now += 1 / 30) stepCuts(cuts, web, now, plan.k, live, dotSize, tips)
+    for (let now = 0; now <= last + CUT.regrow + 0.05; now += 1 / 30) stepCuts(cuts, web, now, k, live, dotSize, tips)
     expect(cuts.active.length).toBe(0)
     expect(Array.from(cuts.state).every(s => s === 0)).toBe(true)
     expect(Array.from(live)).toEqual(Array.from(web.segBase))
@@ -149,7 +160,7 @@ describe('el retejido', () => {
 
   it('sin cortes, un cuadro no toca nada', () => {
     const { web, cuts, live, dotSize, tips } = setup()
-    const step = stepCuts(cuts, web, 1, plan.k, live, dotSize, tips)
+    const step = stepCuts(cuts, web, 1, k, live, dotSize, tips)
     expect(step.segHi).toBe(-1)
     expect(step.tips).toBe(0)
   })

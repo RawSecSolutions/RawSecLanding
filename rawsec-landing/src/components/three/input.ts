@@ -4,22 +4,26 @@ import { useThree } from '@react-three/fiber'
 import { useEffect, useRef } from 'react'
 import { TOUCH_HOLD_MS, type Pointers } from './look'
 
-/** Un punto del recorrido del mouse: dónde (en la ventana), cuándo (segundos) y si sigue al anterior. */
-export type KnifeSample = { x: number; y: number; t: number; joined: boolean }
+/**
+ * Un punto del recorrido del mouse: dónde (en la ventana), con cuánto scroll, cuándo (segundos) y
+ * si sigue al anterior.
+ */
+export type KnifeSample = { x: number; y: number; sx: number; sy: number; t: number; joined: boolean }
 
 export type Input = Pointers & {
-  /** El rectángulo del lienzo en la ventana. Se guarda y se vuelve a medir al hacer scroll o cambiar de tamaño. */
+  /** El rectángulo del lienzo en la ventana (toda la ventana). Se guarda y se vuelve a medir al cambiar de tamaño. */
   rect: () => DOMRect
   /** Recorrido del mouse desde el último cuadro, para el cuchillo. Solo el mouse corta: el dedo no. */
   trail: KnifeSample[]
 }
 
 const MAX_TRAIL = 64
-/** El cuchillo solo anota el recorrido sobre el lienzo (con este margen en píxeles). */
+/** El cuchillo solo anota el recorrido sobre el lienzo (con este margen en píxeles). El lienzo cubre la ventana. */
 const TRAIL_MARGIN = 40
 /**
- * Si pasa más que esto entre dos movimientos, el cuchillo no los une. Al salir del lienzo o de la
- * ventana tampoco los une. Es holgado a propósito: en un equipo lento los movimientos llegan espaciados.
+ * Si pasa más que esto entre dos movimientos, el cuchillo no los une. Al salir de la ventana o al
+ * hacer scroll tampoco los une (si no, cortaría en línea recta todo lo que pasó por debajo). Es
+ * holgado a propósito: en un equipo lento los movimientos llegan espaciados.
  */
 const JOIN_GAP = 0.75
 
@@ -46,6 +50,9 @@ export function useInput(): React.MutableRefObject<Input> {
     const forget = () => {
       rect = null
     }
+    const scrolled = () => {
+      last = -Infinity
+    }
     const move = (event: PointerEvent) => {
       if (event.pointerType !== 'mouse' && event.pointerType !== 'pen') return
       s.mouse.x = event.clientX
@@ -62,7 +69,7 @@ export function useInput(): React.MutableRefObject<Input> {
         return
       }
       const t = performance.now() / 1000
-      const sample = { x: event.clientX, y: event.clientY, t, joined: t - last < JOIN_GAP }
+      const sample = { x: event.clientX, y: event.clientY, sx: window.scrollX, sy: window.scrollY, t, joined: t - last < JOIN_GAP }
       last = t
       if (s.trail.length < MAX_TRAIL) s.trail.push(sample)
       else s.trail[MAX_TRAIL - 1] = sample
@@ -89,7 +96,7 @@ export function useInput(): React.MutableRefObject<Input> {
     window.addEventListener('touchmove', touch, { passive: true })
     window.addEventListener('touchend', release, { passive: true })
     window.addEventListener('touchcancel', release, { passive: true })
-    window.addEventListener('scroll', forget, { passive: true })
+    window.addEventListener('scroll', scrolled, { passive: true })
     window.addEventListener('resize', forget, { passive: true })
     return () => {
       window.removeEventListener('pointermove', move)
@@ -98,7 +105,7 @@ export function useInput(): React.MutableRefObject<Input> {
       window.removeEventListener('touchmove', touch)
       window.removeEventListener('touchend', release)
       window.removeEventListener('touchcancel', release)
-      window.removeEventListener('scroll', forget)
+      window.removeEventListener('scroll', scrolled)
       window.removeEventListener('resize', forget)
     }
   }, [gl])

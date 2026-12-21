@@ -60,6 +60,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="es-CL" data-theme="light" className={figtree.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        {/* Sin JavaScript no hay 3D que esperar: la pantalla de carga no se muestra. */}
+        <noscript dangerouslySetInnerHTML={{ __html: '<style>.loader{display:none}</style>' }} />
       </head>
       <body>
         <a className="skip-link" href="#contenido">Saltar al contenido</a>

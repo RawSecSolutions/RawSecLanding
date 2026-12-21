@@ -7,7 +7,8 @@ import { crossing, crossingOnKnife, type WebLayout } from './cosmic-web'
  * la misma red.
  *
  * Sin React ni three.js, para poder probarlo aparte (tests/unit/web-cuts.test.ts).
- * Los tiempos van en segundos; las medidas, en unidades de la escena.
+ * Los tiempos van en segundos; las medidas, en las de la red (píxeles de la página), y `k` pasa
+ * de píxeles a esas unidades (1 en la página).
  */
 
 export const CUT = {
@@ -72,7 +73,7 @@ export function regrowTime(time: number, strokeStart: number): number {
 }
 
 /**
- * Pasa el cuchillo de a a b (en el plano de la red), que el mouse recorrió entre `ta` y `tb`.
+ * Pasa el cuchillo de a a b (en la red), que el mouse recorrió entre `ta` y `tb`.
  * Mira solo los tramos de las celdas que toca. Devuelve cuántos hilos cortó.
  */
 export function cutAlong(cuts: CutState, layout: WebLayout, ax: number, ay: number, bx: number, by: number, ta: number, tb: number): number {

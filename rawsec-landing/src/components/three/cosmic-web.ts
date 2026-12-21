@@ -2,32 +2,43 @@
  * La red cósmica: una espuma de hilos parecida a la estructura del universo a gran escala.
  * Los vacíos son celdas, los hilos son sus bordes y en cada cruce hay un cúmulo que brilla.
  *
- * Se arma una sola vez por tamaño de lienzo y con semilla fija, así siempre es la misma red.
- * Cómo: se reparten centros de vacíos en una grilla con ruido, se triangulan (Delaunay) y los
- * bordes de las celdas de Voronoi de esos centros son los hilos. Todo es O(n) u O(n log n)
- * salvo la triangulación, que con unos 150 puntos cuesta menos de un milisegundo.
+ * Cubre toda la página, de arriba abajo. Las medidas van en píxeles CSS de la página:
+ * x va de -ancho/2 a ancho/2 e y va de 0 (arriba) a -alto (abajo). La profundidad (z) va en
+ * unidades de la escena.
  *
- * Las medidas van en unidades de la escena, en el plano de la red; `k` pasa de píxeles a unidades.
+ * Siempre es la misma red: cada pieza saca su azar de su propio lugar (la celda de la grilla,
+ * el cúmulo, los dos extremos del hilo) y no de una sola tira de números. Así, si la página se
+ * alarga, lo de arriba queda igual y solo aparece red nueva abajo.
+ *
+ * Cómo: se reparten centros de vacíos en una grilla con ruido, se triangulan (Delaunay) y los
+ * bordes de las celdas de Voronoi de esos centros son los hilos.
  */
 
+export type Rect = { x0: number; y0: number; x1: number; y1: number }
+/** Una zona tranquila: cuánto baja la red ahí (0,45 = queda al 55 %). */
+export type QuietRect = Rect & { amount?: number }
+
+/** Lo que baja la red detrás de un texto si no se dice otra cosa (en la portada). */
+export const QUIET_AMOUNT = 0.45
+
 export type WebPlan = {
-  /** Ancho y alto visibles en el plano de la red. */
+  /** Ancho y alto de la página, en píxeles CSS. */
   width: number
   height: number
-  /** Unidades de la escena por píxel CSS, en ese plano. */
-  k: number
-  /** Profundidad del plano de la red. */
+  /** Profundidad del plano de la red, en unidades de la escena. */
   z: number
-  /** «hero» se apaga abajo; «box» se apaga hacia los bordes. */
-  mode: 'hero' | 'box'
   /** Distancia entre centros de vacíos, en píxeles. */
   cellPx: number
   seed: number
-  /** Zona tranquila (en el plano): detrás del texto la red baja a menos de la mitad, para que se lea. */
-  quiet?: { x0: number; y0: number; x1: number; y1: number } | null
+  /** Zonas tranquilas (detrás de los textos): ahí la red baja, para que se lean. */
+  quiet?: QuietRect[]
+  /** Dónde poner un supercúmulo a propósito (detrás de los cristales). */
+  hints?: [number, number][]
 }
 
 export type WebLayout = {
+  width: number
+  height: number
   segments: number
   /** Puntas de cada tramo de hilo: x, y, z, x, y, z. No cambia: de aquí se restaura al regenerar. */
   segBase: Float32Array
@@ -47,7 +58,7 @@ export type WebLayout = {
 
   dots: number
   dotPos: Float32Array
-  /** Tamaño en unidades de la escena (diámetro). */
+  /** Tamaño en píxeles (diámetro). */
   dotSize: Float32Array
   dotInt: Float32Array
   dotPhase: Float32Array
@@ -63,6 +74,7 @@ export type WebLayout = {
   grid: { x0: number; y0: number; cell: number; cols: number; rows: number; start: Int32Array; items: Int32Array }
 }
 
+/** Generador de azar con semilla (mulberry32). */
 function random(seed: number): () => number {
   let a = seed >>> 0
   return () => {
@@ -74,13 +86,32 @@ function random(seed: number): () => number {
   }
 }
 
+/** Mezcla enteros en una semilla: el mismo lugar da siempre el mismo azar. */
+function hash(seed: number, kind: number, a = 0, b = 0, c = 0, d = 0): number {
+  let h = (seed ^ Math.imul(kind + 1, 0x9e3779b1)) >>> 0
+  for (const v of [a, b, c, d]) {
+    h = Math.imul(h ^ (v | 0), 0x85ebca6b)
+    h ^= h >>> 13
+    h = Math.imul(h, 0xc2b2ae35)
+    h ^= h >>> 16
+  }
+  return h >>> 0
+}
+
+/** Pasa una posición a enteros (cuartos de píxel), para usarla de semilla. */
+const q = (v: number) => Math.round(v * 4)
+
 function smooth(edge0: number, edge1: number, x: number): number {
   const t = Math.min(1, Math.max(0, (x - edge0) / (edge1 - edge0)))
   return t * t * (3 - 2 * t)
 }
 
-/** Triangulación de Delaunay (Bowyer–Watson). Devuelve los triángulos como índices de a tres. */
-function delaunay(px: Float64Array, py: Float64Array, n: number): Int32Array {
+/**
+ * Triangulación de Delaunay (Bowyer–Watson). Devuelve los triángulos como índices de a tres.
+ * Recorre los puntos de arriba hacia abajo y da por cerrados los triángulos cuyo círculo ya
+ * quedó entero arriba: así cada punto se compara con una franja y no con toda la página.
+ */
+export function delaunay(px: Float64Array, py: Float64Array, n: number): Int32Array {
   let minX = Infinity
   let minY = Infinity
   let maxX = -Infinity
@@ -106,7 +137,7 @@ function delaunay(px: Float64Array, py: Float64Array, n: number): Int32Array {
   X[n + 2] = cx
   Y[n + 2] = cy + span
 
-  type Tri = { a: number; b: number; c: number; x: number; y: number; r2: number }
+  type Tri = { a: number; b: number; c: number; x: number; y: number; r2: number; low: number }
   const make = (a: number, b: number, c: number): Tri => {
     const ax = X[a]
     const ay = Y[a]
@@ -120,23 +151,34 @@ function delaunay(px: Float64Array, py: Float64Array, n: number): Int32Array {
     const c2 = qx * qx + qy * qy
     const x = (a2 * (by - qy) + b2 * (qy - ay) + c2 * (ay - by)) / d
     const y = (a2 * (qx - bx) + b2 * (ax - qx) + c2 * (bx - ax)) / d
-    return { a, b, c, x, y, r2: (ax - x) ** 2 + (ay - y) ** 2 }
+    const r2 = (ax - x) ** 2 + (ay - y) ** 2
+    // Lo más bajo que alcanza su círculo; los que tocan el súper triángulo nunca se cierran.
+    const low = a >= n || b >= n || c >= n ? -Infinity : y - Math.sqrt(r2)
+    return { a, b, c, x, y, r2, low }
   }
 
-  let tris: Tri[] = [make(n, n + 1, n + 2)]
-  for (let i = 0; i < n; i++) {
+  const order = Array.from({ length: n }, (_, i) => i).sort((i, j) => Y[j] - Y[i] || X[i] - X[j])
+  const done: Tri[] = []
+  let open: Tri[] = [make(n, n + 1, n + 2)]
+  const edges = new Map<number, [number, number, number]>()
+  for (const i of order) {
     const x = X[i]
     const y = Y[i]
     const keep: Tri[] = []
-    const edges = new Map<number, [number, number, number]>()
-    for (const t of tris) {
+    edges.clear()
+    for (const t of open) {
+      if (t.low > y + 1e-9) {
+        // Su círculo quedó entero arriba de este punto, y los que vienen están más abajo.
+        done.push(t)
+        continue
+      }
       if ((x - t.x) ** 2 + (y - t.y) ** 2 < t.r2) {
         for (const [u, v] of [
           [t.a, t.b],
           [t.b, t.c],
           [t.c, t.a],
         ]) {
-          const key = u < v ? u * 100000 + v : v * 100000 + u
+          const key = u < v ? u * 100003 + v : v * 100003 + u
           const seen = edges.get(key)
           if (seen) seen[2]++
           else edges.set(key, [u, v, 1])
@@ -144,62 +186,76 @@ function delaunay(px: Float64Array, py: Float64Array, n: number): Int32Array {
       } else keep.push(t)
     }
     for (const [u, v, count] of edges.values()) if (count === 1) keep.push(make(u, v, i))
-    tris = keep
+    open = keep
   }
   const out: number[] = []
-  for (const t of tris) out.push(t.a, t.b, t.c)
+  for (const t of done) out.push(t.a, t.b, t.c)
+  for (const t of open) out.push(t.a, t.b, t.c)
   return Int32Array.from(out)
 }
 
-/** Arma la red cósmica para un lienzo. Misma semilla y mismo tamaño: misma red. */
-export function buildCosmicWeb(plan: WebPlan): WebLayout {
-  const { width: W, height: H, k, z: zBase, mode } = plan
-  const rand = random(plan.seed)
-  const gauss = () => {
-    // Suma de tres uniformes: casi una campana, sin logaritmos.
-    return (rand() + rand() + rand() - 1.5) * 1.15
-  }
-  const S = plan.cellPx * k
-  const halfW = W / 2
-  const halfH = H / 2
-  const margin = S * 1.3
+/** Alto de cada franja de la página con chance de tener un supercúmulo. */
+const CLUSTER_BAND = 760
+/** Lado de las celdas donde se reparten las estrellas sueltas. */
+const STAR_CELL = 160
 
-  // 1. Centros de los vacíos: una grilla con ruido, con huecos y algunos centros de más,
-  //    y racimos cerca de dos a cuatro supercúmulos, donde la red es más tupida.
+/** Arma la red cósmica para una página. Misma semilla y mismo ancho: misma red. */
+export function buildCosmicWeb(plan: WebPlan): WebLayout {
+  const { width: W, height: H, z: zBase, seed } = plan
+  const S = plan.cellPx
+  const halfW = W / 2
+  const margin = S * 1.3
+  const gaussOf = (rand: () => number) => (rand() + rand() + rand() - 1.5) * 1.15
+
+  // 1. Supercúmulos: casi uno por franja, más los que se piden (detrás de los cristales).
   const clusters: [number, number][] = []
-  const clusterCount = mode === 'box' ? 1 : 2 + Math.floor(rand() * 3)
-  for (let i = 0; i < clusterCount; i++) {
-    clusters.push(mode === 'box' ? [0, 0] : [(rand() - 0.5) * W * 0.85, (rand() - 0.5) * H * 0.8])
+  const clusterSeeds: [number, number, number][] = []
+  const bands = Math.ceil(H / CLUSTER_BAND)
+  for (let b = 0; b < bands; b++) {
+    const rand = random(hash(seed, 2, b))
+    if (rand() > 0.82) continue
+    clusters.push([(rand() - 0.5) * W * 0.85, -(b + 0.1 + rand() * 0.8) * CLUSTER_BAND])
+    clusterSeeds.push([clusters[clusters.length - 1][0], clusters[clusters.length - 1][1], hash(seed, 3, b)])
   }
+  for (const [hx, hy] of plan.hints ?? []) {
+    clusters.push([hx, hy])
+    clusterSeeds.push([hx, hy, hash(seed, 4, q(hx), q(hy))])
+  }
+
+  // 2. Centros de los vacíos: una grilla con ruido, con huecos y algunos centros de más, y
+  //    racimos alrededor de cada supercúmulo, donde la red es más tupida.
   const seedsX: number[] = []
   const seedsY: number[] = []
   const cols = Math.ceil((W + 2 * margin) / S)
-  const rows = Math.ceil((H + 2 * margin) / S)
-  for (let r = 0; r < rows; r++) {
+  const rowFirst = -Math.ceil(margin / S)
+  const rowLast = Math.ceil((H + margin) / S)
+  for (let r = rowFirst; r < rowLast; r++) {
     for (let c = 0; c < cols; c++) {
+      const rand = random(hash(seed, 1, c, r))
       if (rand() < 0.18) continue
       const x0 = -halfW - margin + c * S
-      const y0 = -halfH - margin + r * S
+      const y0 = -r * S
       seedsX.push(x0 + (0.12 + rand() * 0.76) * S)
-      seedsY.push(y0 + (0.12 + rand() * 0.76) * S)
+      seedsY.push(y0 - (0.12 + rand() * 0.76) * S)
       if (rand() < 0.16) {
         seedsX.push(x0 + rand() * S)
-        seedsY.push(y0 + rand() * S)
+        seedsY.push(y0 - rand() * S)
       }
     }
   }
-  for (const [cx, cy] of clusters) {
+  for (const [cx, cy, h] of clusterSeeds) {
+    const rand = random(h)
     const extra = 5 + Math.floor(rand() * 4)
     for (let i = 0; i < extra; i++) {
-      seedsX.push(cx + gauss() * S * 1.1)
-      seedsY.push(cy + gauss() * S * 1.1)
+      seedsX.push(cx + gaussOf(rand) * S * 1.1)
+      seedsY.push(cy + gaussOf(rand) * S * 1.1)
     }
   }
   const n = seedsX.length
   const tri = delaunay(Float64Array.from(seedsX), Float64Array.from(seedsY), n)
   const triCount = tri.length / 3
 
-  // 2. Cúmulos: el centro de cada círculo de la triangulación. Brillan más cerca de un supercúmulo.
+  // 3. Cúmulos: el centro de cada círculo de la triangulación. Brillan más cerca de un supercúmulo.
   const nodeX = new Float64Array(triCount)
   const nodeY = new Float64Array(triCount)
   const nodeZ = new Float64Array(triCount)
@@ -223,6 +279,7 @@ export function buildCosmicWeb(plan: WebPlan): WebLayout {
     const c2 = cx * cx + cy * cy
     const x = (a2 * (by - cy) + b2 * (cy - ay) + c2 * (ay - by)) / d
     const y = (a2 * (cx - bx) + b2 * (ax - cx) + c2 * (bx - ax)) / d
+    const rand = random(hash(seed, 5, q(x), q(y)))
     nodeX[t] = x
     nodeY[t] = y
     nodeZ[t] = zBase + (rand() - 0.5) * 0.4
@@ -232,33 +289,34 @@ export function buildCosmicWeb(plan: WebPlan): WebLayout {
     nodeOk[t] = 1
   }
 
-  // 3. Hilos: el borde entre dos celdas vecinas une los centros de sus dos triángulos.
+  // 4. Hilos: el borde entre dos celdas vecinas une los centros de sus dos triángulos.
   const edgeTris = new Map<number, number>()
   const links: [number, number][] = []
   for (let t = 0; t < triCount; t++) {
     for (let e = 0; e < 3; e++) {
       const u = tri[t * 3 + e]
       const v = tri[t * 3 + ((e + 1) % 3)]
-      const key = u < v ? u * 100000 + v : v * 100000 + u
+      const key = u < v ? u * 100003 + v : v * 100003 + u
       const other = edgeTris.get(key)
       if (other === undefined) edgeTris.set(key, t)
       else if (nodeOk[t] && nodeOk[other]) links.push([other, t])
     }
   }
 
-  const quiet = plan.quiet
-  const pad = 56 * k
+  // Detrás de los textos la red baja, con un borde suave, para que se lean.
+  const quiet = plan.quiet ?? []
+  const pad = 56
   const calm = (x: number, y: number): number => {
-    if (!quiet) return 1
-    const dx = Math.max(quiet.x0 - x, 0, x - quiet.x1)
-    const dy = Math.max(quiet.y0 - y, 0, y - quiet.y1)
-    return 1 - 0.45 * (1 - smooth(0, pad, Math.hypot(dx, dy)))
+    let drop = 0
+    for (const r of quiet) {
+      const dx = Math.max(r.x0 - x, 0, x - r.x1)
+      const dy = Math.max(r.y0 - y, 0, y - r.y1)
+      if (dx >= pad || dy >= pad) continue
+      drop = Math.max(drop, (r.amount ?? QUIET_AMOUNT) * (1 - smooth(0, pad, Math.hypot(dx, dy))))
+    }
+    return 1 - drop
   }
-  const fade = (x: number, y: number): number => {
-    if (mode === 'hero') return smooth(-halfH, -halfH + H * 0.14, y) * calm(x, y)
-    return 1 - smooth(0.42, 0.98, Math.hypot(x / halfW, y / halfH))
-  }
-  const inView = (x: number, y: number, pad: number) => Math.abs(x) < halfW + pad && Math.abs(y) < halfH + pad
+  const inView = (x: number, y: number, extra: number) => Math.abs(x) < halfW + extra && y < extra && y > -H - extra
 
   const segBase: number[] = []
   const segInt: number[] = []
@@ -282,7 +340,11 @@ export function buildCosmicWeb(plan: WebPlan): WebLayout {
   const pz = new Float64Array(64)
   const cum = new Float64Array(64)
 
-  for (const [i, j] of links) {
+  for (const [first, second] of links) {
+    // Siempre en el mismo orden, así el hilo sale igual venga de donde venga.
+    const swap = q(nodeY[first]) < q(nodeY[second]) || (q(nodeY[first]) === q(nodeY[second]) && q(nodeX[first]) > q(nodeX[second]))
+    const i = swap ? second : first
+    const j = swap ? first : second
     const ax = nodeX[i]
     const ay = nodeY[i]
     const bx = nodeX[j]
@@ -290,6 +352,7 @@ export function buildCosmicWeb(plan: WebPlan): WebLayout {
     const len = Math.hypot(bx - ax, by - ay)
     if (len < S * 0.08 || len > S * 3) continue
     if (!inView(ax, ay, margin * 0.4) && !inView(bx, by, margin * 0.4)) continue
+    const rand = random(hash(seed, 6, q(ax), q(ay), q(bx), q(by)))
     const strength = Math.min(1, Math.max(0.1, (0.14 + 0.86 * Math.sqrt(nodeMass[i] * nodeMass[j])) * (0.7 + 0.6 * rand())))
     // Un poco curvo, como los hilos de verdad.
     const nx = -(by - ay) / len
@@ -297,7 +360,7 @@ export function buildCosmicWeb(plan: WebPlan): WebLayout {
     const bend = (rand() - 0.5) * 0.24 * len
     const mx = (ax + bx) / 2 + nx * bend
     const my = (ay + by) / 2 + ny * bend
-    const pieces = Math.min(63, Math.max(2, Math.ceil(len / (stepPx * k))))
+    const pieces = Math.min(63, Math.max(2, Math.ceil(len / stepPx)))
     for (let p = 0; p <= pieces; p++) {
       const u = p / pieces
       const w0 = (1 - u) * (1 - u)
@@ -319,8 +382,8 @@ export function buildCosmicWeb(plan: WebPlan): WebLayout {
       const ua = p / pieces
       const ub = (p + 1) / pieces
       segInt.push(
-        strength * (0.6 + 0.4 * (1 - Math.sin(Math.PI * ua))) * fade(px[p], py[p]),
-        strength * (0.6 + 0.4 * (1 - Math.sin(Math.PI * ub))) * fade(px[p + 1], py[p + 1]),
+        strength * (0.6 + 0.4 * (1 - Math.sin(Math.PI * ua))) * calm(px[p], py[p]),
+        strength * (0.6 + 0.4 * (1 - Math.sin(Math.PI * ub))) * calm(px[p + 1], py[p + 1]),
       )
       segFil.push(f)
       segT0.push(cum[p])
@@ -328,28 +391,28 @@ export function buildCosmicWeb(plan: WebPlan): WebLayout {
     }
     // Galaxias a lo largo del hilo: más juntas y más anchas en los hilos fuertes.
     filDotStart.push(dotInt.length)
-    const spacing = (16 - 9 * strength) * k
+    const spacing = 16 - 9 * strength
     const count = Math.max(1, Math.round(total / spacing))
-    const spread = (0.8 + 2.6 * strength) * k
+    const spread = 0.8 + 2.6 * strength
     for (let d = 0; d < count; d++) {
       const u = rand()
       const idx = Math.min(pieces - 1, Math.floor(u * pieces))
       const frac = u * pieces - idx
       const x = px[idx] + (px[idx + 1] - px[idx]) * frac
       const y = py[idx] + (py[idx + 1] - py[idx]) * frac
-      const off = gauss() * spread
+      const off = gaussOf(rand) * spread
       const dx = x + nx * off
       const dy = y + ny * off
       dotPos.push(dx, dy, pz[idx] + (rand() - 0.5) * 0.06)
-      dotSize.push((1.5 + rand() * 1.5 + strength) * k)
-      dotInt.push(strength * (0.5 + 0.5 * rand()) * fade(dx, dy))
+      dotSize.push(1.5 + rand() * 1.5 + strength)
+      dotInt.push(strength * (0.5 + 0.5 * rand()) * calm(dx, dy))
       dotPhase.push(rand())
       dotT.push(cum[idx] + (cum[idx + 1] - cum[idx]) * frac)
     }
     filDotCount.push(dotInt.length - filDotStart[f])
   }
 
-  // 4. Cúmulos: un racimo de puntos en cada cruce y un brillo suave en los más grandes.
+  // 5. Cúmulos: un racimo de puntos en cada cruce y un brillo suave en los más grandes.
   const haloPos: number[] = []
   const haloSize: number[] = []
   const haloInt: number[] = []
@@ -358,48 +421,60 @@ export function buildCosmicWeb(plan: WebPlan): WebLayout {
     const m = nodeMass[t]
     const x = nodeX[t]
     const y = nodeY[t]
-    const f = fade(x, y)
-    if (f < 0.02) continue
+    const f = calm(x, y)
+    const rand = random(hash(seed, 7, q(x), q(y)))
     const count = Math.round(2 + m ** 1.5 * 20)
-    const sigma = (2.2 + m * 7) * k
+    const sigma = 2.2 + m * 7
     for (let d = 0; d < count; d++) {
-      const dx = x + gauss() * sigma
-      const dy = y + gauss() * sigma
+      const dx = x + gaussOf(rand) * sigma
+      const dy = y + gaussOf(rand) * sigma
       dotPos.push(dx, dy, nodeZ[t] + (rand() - 0.5) * 0.05)
-      dotSize.push((1.6 + rand() * 1.8 + m * 1.2) * k)
+      dotSize.push(1.6 + rand() * 1.8 + m * 1.2)
       dotInt.push((0.55 + 0.45 * rand()) * (0.45 + 0.55 * m) * f)
       dotPhase.push(rand())
       dotT.push(-1)
     }
     dotPos.push(x, y, nodeZ[t] + 0.02)
-    dotSize.push((3 + m * 4.5) * k)
+    dotSize.push(3 + m * 4.5)
     dotInt.push((0.6 + 0.4 * m) * f)
     dotPhase.push(rand())
     dotT.push(-1)
     if (m > 0.72) {
       haloPos.push(x, y, nodeZ[t] - 0.02)
-      haloSize.push((16 + m * 34) * k)
+      haloSize.push(16 + m * 34)
       haloInt.push(m * f)
     }
   }
 
-  // 5. Estrellas sueltas en los vacíos, muy tenues.
-  const field = Math.round((W * H) / (k * k * 3000))
-  for (let i = 0; i < field; i++) {
-    const x = (rand() - 0.5) * W * 1.06
-    const y = (rand() - 0.5) * H * 1.06
-    dotPos.push(x, y, zBase + (rand() - 0.5) * 0.5)
-    dotSize.push((1 + rand() * 1.1) * k)
-    dotInt.push((0.08 + 0.2 * rand()) * fade(x, y))
-    dotPhase.push(rand())
-    dotT.push(-1)
+  // 6. Estrellas sueltas en los vacíos, muy tenues: unas ocho por celda de 160 px.
+  const starCols = Math.ceil(W / STAR_CELL)
+  const starRows = Math.ceil(H / STAR_CELL)
+  for (let r = 0; r < starRows; r++) {
+    for (let c = 0; c < starCols; c++) {
+      const rand = random(hash(seed, 8, c, r))
+      const count = 8 + (rand() < 0.53 ? 1 : 0)
+      for (let i = 0; i < count; i++) {
+        const x = -halfW + (c + rand()) * STAR_CELL
+        const y = -(r + rand()) * STAR_CELL
+        if (x > halfW || y < -H) {
+          // Se gastan los mismos números que una estrella dibujada: así las demás de la celda no cambian.
+          for (let skip = 0; skip < 4; skip++) rand()
+          continue
+        }
+        dotPos.push(x, y, zBase + (rand() - 0.5) * 0.5)
+        dotSize.push(1 + rand() * 1.1)
+        dotInt.push((0.08 + 0.2 * rand()) * calm(x, y))
+        dotPhase.push(rand())
+        dotT.push(-1)
+      }
+    }
   }
 
-  // 6. Grilla espacial de los tramos, para cortar sin recorrer todos.
+  // 7. Grilla espacial de los tramos, para cortar sin recorrer todos.
   const segments = segFil.length
-  const cell = 34 * k
+  const cell = 34
   const x0 = -halfW - margin * 1.5
-  const y0 = -halfH - margin * 1.5
+  const y0 = -H - margin * 1.5
   const gcols = Math.max(1, Math.ceil((W + margin * 3) / cell))
   const grows = Math.max(1, Math.ceil((H + margin * 3) / cell))
   const cellOf = (v: number, origin: number, max: number) => Math.min(max - 1, Math.max(0, Math.floor((v - origin) / cell)))
@@ -423,6 +498,8 @@ export function buildCosmicWeb(plan: WebPlan): WebLayout {
   }
 
   return {
+    width: W,
+    height: H,
     segments,
     segBase: Float32Array.from(segBase),
     segInt: Float32Array.from(segInt),
@@ -447,6 +524,14 @@ export function buildCosmicWeb(plan: WebPlan): WebLayout {
     haloInt: Float32Array.from(haloInt),
     grid: { x0, y0, cell, cols: gcols, rows: grows, start: counts, items },
   }
+}
+
+/** Los arreglos de la red, para mandarlos de un hilo a otro sin copiarlos. */
+export function layoutBuffers(layout: WebLayout): ArrayBuffer[] {
+  const out: ArrayBuffer[] = []
+  for (const value of Object.values(layout)) if (ArrayBuffer.isView(value)) out.push(value.buffer as ArrayBuffer)
+  out.push(layout.grid.start.buffer as ArrayBuffer, layout.grid.items.buffer as ArrayBuffer)
+  return out
 }
 
 /** Dónde se cruzan dos tramos (a-b y c-d). Devuelve la fracción sobre c-d, o -1 si no se cruzan. */

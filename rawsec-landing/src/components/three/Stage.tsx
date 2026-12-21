@@ -5,29 +5,30 @@ import { Environment, Lightformer, PerformanceMonitor } from '@react-three/drei'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import type { StageTier, ThemeName } from './capability'
+import type { WebLayout } from './cosmic-web'
 import { CosmicWeb } from './CosmicWeb'
 import { CRYSTAL_HEIGHT, useCrystalGeometry } from './crystal-geometry'
 import { useInput, type Input } from './input'
 import { lookDirection, lookTarget } from './look'
+import { WEB_Z } from './page-measure'
 import { probe } from './probe'
 
 /**
- * La escena 3D de la marca. Atrás, la misma grilla de puntos del fondo de la página, alineada
- * al píxel. Encima, la red cósmica (CosmicWeb.tsx), que el mouse corta como un cuchillo y que se
- * vuelve a tejer sola; el dedo no la toca. Adelante, el cristal de vidrio con la R adentro, que
- * refracta la red y mira siempre al mouse o al dedo.
- *
- * «hero»: el lienzo cubre toda la portada y el cristal se ubica sobre `anchor`.
- * «box»: el lienzo llena su caja y el cristal va al centro (llamado final e imágenes fijas).
+ * La escena 3D de toda la página, en un lienzo fijo del tamaño de la ventana, detrás del contenido.
+ * Atrás, el fondo de la página con su grilla de puntos y las franjas de las secciones alternas,
+ * pegados al scroll. Encima, la red cósmica (CosmicWeb.tsx), también pegada a la página, que el
+ * mouse corta como un cuchillo y que se vuelve a tejer sola; el dedo no la toca. Adelante, los dos
+ * cristales de vidrio con la R adentro, cada uno sobre su lugar (CrystalSpot), que refractan la red
+ * y miran siempre al mouse o al dedo.
  */
-
-export type StageMode = 'hero' | 'box'
 
 /** Igual que la grilla del fondo en globals.css: un punto de 1 px de radio cada 24 px. */
 const DOT_SPACING = 24
+const MAX_BANDS = 8
 
 type Palette = {
   bg: string
+  alt: string
   dot: string
   net: string
   env: string
@@ -48,14 +49,14 @@ type Palette = {
 
 const PALETTE: Record<ThemeName, Palette> = {
   light: {
-    bg: '#eef2ef', dot: '#d2dbd5', net: '#0a6a4b', env: '#f3f6f4', floor: '#1d2b24',
+    bg: '#eef2ef', alt: '#f7f9f7', dot: '#d2dbd5', net: '#0a6a4b', env: '#f3f6f4', floor: '#1d2b24',
     core: '#0a6a4b', coreEmissive: '#1f9a6a', coreIntensity: 0.12,
     attenuation: '#cdeede', attenuationDistance: 2.4, glassGlow: 0,
     shadow: '#0e1f17', shadowOpacity: 0.2,
     webLine: 0.85, webDot: 1, webHalo: 0.12,
   },
   dark: {
-    bg: '#07110d', dot: '#1c2822', net: '#4fcf9c', env: '#0b1712', floor: '#000000',
+    bg: '#07110d', alt: '#0b1813', dot: '#1c2822', net: '#4fcf9c', env: '#0b1712', floor: '#000000',
     core: '#4fcf9c', coreEmissive: '#4fcf9c', coreIntensity: 0.85,
     attenuation: '#a9ecd1', attenuationDistance: 2.8, glassGlow: 0.035,
     shadow: '#000000', shadowOpacity: 0.55,
@@ -65,16 +66,13 @@ const PALETTE: Record<ThemeName, Palette> = {
 
 const BASE_Z = 7.4
 const FOV = 34
-/** Alto visible en el plano del cristal (z = 0), en unidades de la escena. */
+/** Alto visible en el plano de los cristales (z = 0), en unidades de la escena. */
 const VIS_H = 2 * Math.tan(THREE.MathUtils.degToRad(FOV / 2)) * BASE_Z
-/** Parte del alto de su caja que ocupa el cristal, y cuánto se sube para que quepa la sombra. */
+/** Parte del alto de su lugar que ocupa el cristal, y cuánto se sube para que quepa la sombra. */
 const CRYSTAL_FILL = 0.78
 const CRYSTAL_LIFT = 0.05
 
-/** Profundidad del plano de la red cósmica: detrás del cristal, así el vidrio la refracta y ningún hilo lo cruza. */
-const WEB_Z = { hero: -1.2, box: -1 } as const
-
-// ---------- la grilla de puntos del fondo ----------
+// ---------- el fondo: color, franjas alternas y grilla de puntos, pegados a la página ----------
 
 const BACKDROP_VERTEX = /* glsl */ `
 varying vec2 vUv;
@@ -86,26 +84,34 @@ void main() {
 
 const BACKDROP_FRAGMENT = /* glsl */ `
 uniform vec3 uBg;
+uniform vec3 uAlt;
 uniform vec3 uDot;
 uniform vec2 uSize;
-uniform vec2 uOffset;
+uniform vec2 uScroll;
 uniform float uSpacing;
+uniform float uGrid;
+uniform vec2 uBands[${MAX_BANDS}];
+uniform int uBandCount;
 varying vec2 vUv;
 void main() {
   // Posición en píxeles CSS de la página: así los puntos calzan con los del fondo.
-  vec2 p = vec2(vUv.x, 1.0 - vUv.y) * uSize + uOffset;
+  vec2 p = vec2(vUv.x, 1.0 - vUv.y) * uSize + uScroll;
+  vec3 base = uBg;
+  for (int i = 0; i < ${MAX_BANDS}; i++) {
+    if (i >= uBandCount) break;
+    if (p.y >= uBands[i].x && p.y < uBands[i].y) base = uAlt;
+  }
   float d = length(mod(p, uSpacing) - 1.0);
   float w = fwidth(p.x) * 0.5;
-  float a = 1.0 - smoothstep(1.0 - w, 1.5 + w, d);
-  gl_FragColor = vec4(mix(uBg, uDot, a), 1.0);
+  float a = (1.0 - smoothstep(1.0 - w, 1.5 + w, d)) * uGrid;
+  gl_FragColor = vec4(mix(base, uDot, a), 1.0);
   #include <colorspace_fragment>
 }
 `
 
-/** El fondo del lienzo: el color y la grilla de la página. Es opaco, así el vidrio lo refracta. */
-function Backdrop({ colors }: { colors: Palette }) {
-  const { gl } = useThree()
-  const tick = useRef(0)
+/** El fondo del lienzo: el de la página. Es opaco, así el vidrio lo refracta. */
+function Backdrop({ colors, bands, still, stillBackground }: { colors: Palette; bands: [number, number][]; still: boolean; stillBackground?: string }) {
+  const size = useThree(s => s.size)
   const material = useMemo(
     () =>
       new THREE.ShaderMaterial({
@@ -115,29 +121,40 @@ function Backdrop({ colors }: { colors: Palette }) {
         depthWrite: false,
         uniforms: {
           uBg: { value: new THREE.Color() },
+          uAlt: { value: new THREE.Color() },
           uDot: { value: new THREE.Color() },
           uSize: { value: new THREE.Vector2(1, 1) },
-          uOffset: { value: new THREE.Vector2() },
+          uScroll: { value: new THREE.Vector2() },
           uSpacing: { value: DOT_SPACING },
+          uGrid: { value: 1 },
+          uBands: { value: Array.from({ length: MAX_BANDS }, () => new THREE.Vector2()) },
+          uBandCount: { value: 0 },
         },
       }),
     [],
   )
 
   useEffect(() => {
-    material.uniforms.uBg.value.set(colors.bg)
-    material.uniforms.uDot.value.set(colors.dot)
-  }, [colors, material])
+    const u = material.uniforms
+    // Para sacar las imágenes fijas: un solo color, sin grilla ni franjas.
+    u.uBg.value.set(still ? (stillBackground ?? colors.bg) : colors.bg)
+    u.uAlt.value.set(still ? (stillBackground ?? colors.bg) : colors.alt)
+    u.uDot.value.set(colors.dot)
+    u.uGrid.value = still ? 0 : 1
+  }, [colors, still, stillBackground, material])
+
+  useEffect(() => {
+    const list = material.uniforms.uBands.value as THREE.Vector2[]
+    const count = Math.min(MAX_BANDS, bands.length)
+    for (let i = 0; i < count; i++) list[i].set(bands[i][0], bands[i][1])
+    material.uniforms.uBandCount.value = count
+  }, [bands, material])
 
   useEffect(() => () => material.dispose(), [material])
 
   useFrame(() => {
-    // El lienzo solo se corre si cambia el diseño de la página: se revisa cada tanto.
-    if (tick.current++ % 20 !== 0) return
-    const r = gl.domElement.getBoundingClientRect()
-    const mod = (v: number) => ((v % DOT_SPACING) + DOT_SPACING) % DOT_SPACING
-    material.uniforms.uSize.value.set(r.width, r.height)
-    material.uniforms.uOffset.value.set(mod(r.left + window.scrollX), mod(r.top + window.scrollY))
+    material.uniforms.uSize.value.set(size.width, size.height)
+    material.uniforms.uScroll.value.set(window.scrollX, window.scrollY)
   })
 
   return (
@@ -147,7 +164,7 @@ function Backdrop({ colors }: { colors: Palette }) {
   )
 }
 
-// ---------- el cristal ----------
+// ---------- los cristales ----------
 
 function makeShadowTexture(): THREE.CanvasTexture {
   const canvas = document.createElement('canvas')
@@ -165,46 +182,38 @@ function makeShadowTexture(): THREE.CanvasTexture {
   return texture
 }
 
+type CrystalName = 'hero' | 'final'
+
 type CrystalProps = {
-  mode: StageMode
-  anchor?: React.RefObject<HTMLElement | null>
+  name: CrystalName
   still: boolean
   colors: Palette
   input: React.MutableRefObject<Input>
 }
 
-function Crystal({ mode, anchor, still, colors, input }: CrystalProps) {
+/** Dónde está el lugar del cristal en la página (en píxeles de la página). */
+type Spot = { x: number; y: number; w: number; h: number; ok: boolean }
+
+function Crystal({ name, still, colors, input }: CrystalProps) {
   const holder = useRef<THREE.Group>(null)
   const spinner = useRef<THREE.Group>(null)
-  const placement = useRef({ x: 0, y: 0, s: 0 })
+  const spot = useRef<Spot>({ x: 0, y: 0, w: 0, h: 0, ok: false })
   const tick = useRef(0)
   const aim = useMemo(() => ({ dummy: new THREE.Object3D(), target: new THREE.Quaternion(), euler: new THREE.Euler(), lean: new THREE.Vector2(), dir: new THREE.Vector3() }), [])
   // Con el dedo la página hace scroll y el cristal se mueve con ella: se mide desde donde estaba al empezar el toque.
   const anchorAt = useRef({ since: -1, x: 0, y: 0 })
   const { glass, letter } = useCrystalGeometry()
   const shadowTexture = useMemo(() => makeShadowTexture(), [])
-  const { gl, size } = useThree()
+  const size = useThree(s => s.size)
+  const camera = useThree(s => s.camera) as THREE.PerspectiveCamera
+  // En «quieto» solo se dibuja el de abajo, de frente, para sacar las imágenes fijas.
+  const shown = !still || name === 'final'
 
-  const place = useMemo(
-    () => () => {
-      const canvas = gl.domElement.getBoundingClientRect()
-      if (canvas.width === 0 || canvas.height === 0) return
-      const visW = VIS_H * (canvas.width / canvas.height)
-      const anchorBox = mode === 'hero' ? anchor?.current?.getBoundingClientRect() : null
-      const box = anchorBox && anchorBox.height > 0 ? anchorBox : canvas
-      const cx = (box.left + box.width / 2 - canvas.left) / canvas.width
-      const cy = (box.top + box.height / 2 - canvas.top) / canvas.height
-      const boxH = (box.height / canvas.height) * VIS_H
-      const x = (cx - 0.5) * visW
-      const y = -(cy - 0.5) * VIS_H + boxH * CRYSTAL_LIFT
-      placement.current = { x, y, s: (boxH * CRYSTAL_FILL) / CRYSTAL_HEIGHT }
-    },
-    [gl, mode, anchor],
-  )
-
-  useEffect(() => {
-    place()
-  }, [place, size.width, size.height])
+  const measure = () => {
+    const element = document.querySelector(`[data-crystal="${name}"]`)
+    const r = element?.getBoundingClientRect()
+    spot.current = r && r.height > 0 ? { x: r.left + window.scrollX, y: r.top + window.scrollY, w: r.width, h: r.height, ok: true } : { ...spot.current, ok: false }
+  }
 
   useEffect(() => () => shadowTexture.dispose(), [shadowTexture])
 
@@ -212,26 +221,38 @@ function Crystal({ mode, anchor, still, colors, input }: CrystalProps) {
     const h = holder.current
     const sp = spinner.current
     if (!h || !sp) return
-    // La portada cambia de alto cuando cargan las letras: se reubica cada tanto.
-    if (tick.current++ % 30 === 0) place()
-    const p = placement.current
-    h.position.set(p.x, p.y, 0)
-    h.scale.setScalar(p.s || 1e-3)
+    // La página cambia de alto cuando cargan las letras o se abre una pregunta: se vuelve a medir cada tanto.
+    if (tick.current++ % 30 === 0) measure()
+    const b = spot.current
+    const vw = size.width
+    const vh = size.height
+    // Centro del lugar en la ventana, en píxeles.
+    const cx = b.x + b.w / 2 - window.scrollX
+    const cy = b.y + b.h / 2 - window.scrollY
+    const onScreen = shown && b.ok && cy + b.h > -vh * 0.25 && cy - b.h < vh * 1.25
+    h.visible = onScreen
+    if (!onScreen) return
+    const k = VIS_H / Math.max(1, vh)
+    const boxH = b.h * k
+    const scale = (boxH * CRYSTAL_FILL) / CRYSTAL_HEIGHT
+    h.scale.setScalar(scale)
     if (still) {
+      // De frente, con el lente corrido para que quede sobre su lugar: así salen igual que antes.
+      h.position.set(0, boxH * CRYSTAL_LIFT, 0)
+      camera.setViewOffset(vw, vh, vw / 2 - cx, vh / 2 - cy, vw, vh)
       sp.rotation.set(0.06, -0.42, 0)
-      sp.position.y = 0
+      sp.position.set(0, 0, 0)
       return
     }
+    h.position.set((cx - vw / 2) * k, -(cy - vh / 2) * k + boxH * CRYSTAL_LIFT, 0)
     const dt = Math.min(delta, 1 / 15)
     const t = state.clock.elapsedTime
     const s = input.current
     const target = lookTarget(s, performance.now())
     if (target) {
       // Mira al mouse (o al dedo) esté donde esté en la ventana, y se acerca un poco hacia él.
-      const r = s.rect()
-      const visW = VIS_H * (r.width / Math.max(1, r.height))
-      const toPx = (wx: number, wy: number) => [r.left + (wx / visW + 0.5) * r.width, r.top + (0.5 - wy / VIS_H) * r.height]
-      let [cx, cy] = toPx(p.x, p.y)
+      let fromX = cx
+      let fromY = cy
       if (target.touch) {
         const a = anchorAt.current
         if (a.since !== s.touch.since) {
@@ -239,12 +260,12 @@ function Crystal({ mode, anchor, still, colors, input }: CrystalProps) {
           a.x = cx
           a.y = cy
         }
-        cx = a.x
-        cy = a.y
+        fromX = a.x
+        fromY = a.y
       }
-      const dx = ((target.x - cx) / Math.max(1, r.width)) * visW
-      const dy = -((target.y - cy) / Math.max(1, r.height)) * VIS_H
-      const height = (p.s || 1e-3) * CRYSTAL_HEIGHT
+      const dx = (target.x - fromX) * k
+      const dy = -(target.y - fromY) * k
+      const height = scale * CRYSTAL_HEIGHT
       const [lx, ly, lz] = lookDirection(dx, dy, height)
       aim.dummy.position.set(0, 0, 0)
       aim.dummy.lookAt(lx, ly, lz)
@@ -258,15 +279,14 @@ function Crystal({ mode, anchor, still, colors, input }: CrystalProps) {
       aim.lean.set(0, 0)
     }
     sp.quaternion.slerp(aim.target, 1 - Math.exp(-dt * 7))
-    const k = 1 - Math.exp(-dt * 5)
-    const scale = p.s || 1e-3
-    sp.position.x += (aim.lean.x / scale - sp.position.x) * k
-    sp.position.y += (aim.lean.y / scale + Math.sin(t * 1.1) * 0.05 - sp.position.y) * k
+    const ease = 1 - Math.exp(-dt * 5)
+    sp.position.x += (aim.lean.x / scale - sp.position.x) * ease
+    sp.position.y += (aim.lean.y / scale + Math.sin(t * 1.1) * 0.05 - sp.position.y) * ease
   })
 
   // Para las pruebas en navegador (tests/e2e): hacia dónde apunta y dónde está en la pantalla.
   useEffect(() => {
-    probe(mode, 'crystal', {
+    probe('page', `crystal-${name}`, {
       dir: () => {
         const sp = spinner.current
         if (!sp) return [0, 0, 1]
@@ -274,13 +294,12 @@ function Crystal({ mode, anchor, still, colors, input }: CrystalProps) {
         return [aim.dir.x, aim.dir.y, aim.dir.z]
       },
       center: () => {
-        const r = gl.domElement.getBoundingClientRect()
-        const p = placement.current
-        const visW = VIS_H * (r.width / Math.max(1, r.height))
-        return [r.left + (p.x / visW + 0.5) * r.width, r.top + (0.5 - p.y / VIS_H) * r.height]
+        const b = spot.current
+        return [b.x + b.w / 2 - window.scrollX, b.y + b.h / 2 - window.scrollY]
       },
+      shown: () => Boolean(holder.current?.visible),
     })
-  }, [mode, gl, aim])
+  }, [name, aim])
 
   const glassProps = {
     color: '#ffffff',
@@ -297,7 +316,7 @@ function Crystal({ mode, anchor, still, colors, input }: CrystalProps) {
   }
 
   return (
-    <group ref={holder} scale={1e-3}>
+    <group ref={holder} scale={1e-3} visible={false}>
       <group ref={spinner} rotation={[0.06, -0.42, 0]}>
         <mesh geometry={letter}>
           <meshStandardMaterial color={colors.core} emissive={colors.coreEmissive} emissiveIntensity={colors.coreIntensity} roughness={0.25} metalness={0.15} envMapIntensity={0.45} />
@@ -317,42 +336,89 @@ function Crystal({ mode, anchor, still, colors, input }: CrystalProps) {
   )
 }
 
-function Ready({ onReady }: { onReady: () => void }) {
-  const frames = useRef(0)
-  useFrame(() => {
-    frames.current += 1
-    if (frames.current === 3) onReady()
+// ---------- cuándo está listo ----------
+
+/**
+ * Avisa en dos pasos: «listo» cuando, con los materiales ya armados en la tarjeta de video,
+ * dibujó sus primeros cuadros, y «fluido» cuando ya van varios cuadros seguidos sin saltos.
+ * Recién ahí se va la pantalla de carga, así la página no aparece a tirones.
+ */
+function Ready({ armed, forced, onReady, onSmooth }: { armed: boolean; forced: boolean; onReady: () => void; onSmooth: () => void }) {
+  const { gl, scene, camera } = useThree()
+  const state = useRef({ compiled: false, frames: 0, good: 0, readyAt: 0, done: false })
+
+  useEffect(() => {
+    if (!armed) return
+    let alive = true
+    // Arma los programas de la tarjeta de video antes de dibujar, sin trabar si el navegador puede hacerlo aparte.
+    gl.compileAsync(scene, camera)
+      .catch(() => undefined)
+      .then(() => {
+        if (alive) state.current.compiled = true
+      })
+    return () => {
+      alive = false
+    }
+  }, [armed, gl, scene, camera])
+
+  useFrame((_, delta) => {
+    const s = state.current
+    if (!armed || !s.compiled || s.done) return
+    s.frames++
+    if (s.frames === 3) {
+      s.readyAt = performance.now()
+      onReady()
+      return
+    }
+    if (s.frames < 3) return
+    s.good = delta < 1 / 30 ? s.good + 1 : 0
+    // Con WebGL por software (las pruebas) nunca va fluido: basta con unos cuadros más.
+    if (s.good >= 8 || (forced && s.frames >= 6) || performance.now() - s.readyAt > 2500) {
+      s.done = true
+      onSmooth()
+    }
   })
   return null
 }
 
-function Scene({ mode, tier, theme, still, stillBackground, anchor, onReady }: Omit<StageProps, 'active'>) {
+function Code({ onCode }: { onCode: () => void }) {
+  useEffect(() => {
+    onCode()
+  }, [onCode])
+  return null
+}
+
+function Scene({ tier, theme, still, stillBackground, layout, bands, cutting, forced, onCode, onReady, onSmooth }: Omit<StageProps, 'awake'>) {
   const colors = PALETTE[theme]
   const input = useInput()
-  const webColors = useMemo(
-    () => ({ bg: colors.bg, net: colors.net, line: colors.webLine, dot: colors.webDot, halo: colors.webHalo }),
-    [colors],
-  )
+  const webColors = useMemo(() => {
+    // La red se mezcla «a tinta» sobre el fondo: su color base es el más claro de los dos fondos en
+    // claro (y el más oscuro en oscuro), así no deja marcas sobre las franjas alternas.
+    const base = theme === 'light' ? colors.alt : colors.bg
+    return { bg: base, net: colors.net, line: colors.webLine, dot: colors.webDot, halo: colors.webHalo }
+  }, [colors, theme])
   return (
     <>
+      <Code onCode={onCode} />
       <color attach="background" args={[still ? (stillBackground ?? colors.bg) : colors.bg]} />
-      {still ? null : <Backdrop colors={colors} />}
+      <Backdrop colors={colors} bands={bands} still={still} stillBackground={stillBackground} />
       <ambientLight intensity={0.55} />
       <directionalLight position={[3, 5, 4]} intensity={1.1} />
-      {still ? null : (
+      {still || !layout ? null : (
         <CosmicWeb
-          stage={mode}
-          tier={tier}
+          layout={layout}
           theme={theme}
           colors={webColors}
           input={input}
           knife={tier === 'alta'}
-          z={WEB_Z[mode]}
+          z={WEB_Z}
           visibleHeight={VIS_H}
           cameraZ={BASE_Z}
+          cutting={cutting}
         />
       )}
-      <Crystal mode={mode} anchor={anchor} still={still} colors={colors} input={input} />
+      <Crystal name="hero" still={still} colors={colors} input={input} />
+      <Crystal name="final" still={still} colors={colors} input={input} />
       {/* Estudio de fotos: fondo del color de la página, barras de luz a los lados y arriba (no al frente,
           así la cara del cristal queda limpia y solo brillan los bordes), un piso oscuro que define la base
           y un anillo verde de la marca abajo a la izquierda. Se dibuja una sola vez. */}
@@ -364,24 +430,31 @@ function Scene({ mode, tier, theme, still, stillBackground, anchor, onReady }: O
         <Lightformer form="rect" color={colors.floor} intensity={1} position={[0, -6, 0]} rotation-x={-Math.PI / 2} scale={[20, 20, 1]} />
         <Lightformer form="ring" color={colors.net} intensity={2.5} position={[-5, -3, 0.5]} rotation-y={Math.PI / 2.5} scale={2.5} />
       </Environment>
-      <Ready onReady={onReady} />
+      <Ready armed={still || Boolean(layout)} forced={forced} onReady={onReady} onSmooth={onSmooth} />
     </>
   )
 }
 
 export type StageProps = {
-  mode: StageMode
   tier: StageTier
   theme: ThemeName
   still: boolean
   stillBackground?: string
-  active: boolean
-  anchor?: React.RefObject<HTMLElement | null>
+  /** Si dibuja (si no hay nada que mover, el lienzo se duerme). */
+  awake: boolean
+  /** ?cristal=forzar: con WebGL por software no espera a ir fluido. */
+  forced: boolean
+  layout: WebLayout | null
+  bands: [number, number][]
+  /** La red avisa acá si tiene hilos cortados, para no dormirse a medio tejer. */
+  cutting: React.MutableRefObject<boolean>
+  onCode: () => void
   onReady: () => void
+  onSmooth: () => void
 }
 
 export default function Stage(props: StageProps) {
-  const { active, still, tier } = props
+  const { awake, still, tier } = props
   // Parte en 1,5 (computador) o 1,75 (celular, que tiene más píxeles por pulgada) y sube o baja
   // según cómo le va al equipo, entre 1 y 2.
   const maxDpr = 2
@@ -391,7 +464,7 @@ export default function Stage(props: StageProps) {
       className="stage-canvas"
       flat
       dpr={dpr}
-      frameloop={active ? 'always' : 'never'}
+      frameloop={awake ? 'always' : 'never'}
       camera={{ position: [0, 0, BASE_Z], fov: FOV, near: 0.1, far: 40 }}
       gl={{ antialias: true, alpha: false, powerPreference: 'high-performance', stencil: false }}
       onCreated={({ gl }) => {
