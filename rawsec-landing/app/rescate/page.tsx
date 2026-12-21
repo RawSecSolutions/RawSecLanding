@@ -5,11 +5,11 @@ import { Footer } from '@/components/Footer'
 import { Icon } from '@/components/Icon'
 import { Logo } from '@/components/Logo'
 import { SectionTitle } from '@/components/SectionTitle'
-import { MESSAGES, RESCUE_HOURS, RESCUE_PAGE } from '@/content/site'
+import { MESSAGES, RESCUE_ONLINE_HOURS, RESCUE_PAGE } from '@/content/site'
 import { contactHref, contactTarget, hasWhatsApp, phoneHref } from '@/lib/contact'
 
 export const metadata: Metadata = {
-  title: `Rescate de webs hackeadas en ${RESCUE_HOURS} horas`,
+  title: `Rescate de webs hackeadas: en línea en ${RESCUE_ONLINE_HOURS} horas`,
   description: RESCUE_PAGE.lead,
   alternates: { canonical: '/rescate' },
 }

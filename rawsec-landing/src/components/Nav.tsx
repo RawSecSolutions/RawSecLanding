@@ -8,6 +8,7 @@ import { MESSAGES } from '@/content/site'
 import { contactHref, contactTarget, hasWhatsApp } from '@/lib/contact'
 
 const LINKS = [
+  { href: '/#agencias', label: 'Por qué yo' },
   { href: '/#servicios', label: 'Servicios' },
   { href: '/#garantias', label: 'Garantías' },
   { href: '/#planes', label: 'Planes' },

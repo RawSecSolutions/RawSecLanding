@@ -1,11 +1,11 @@
 import type { Metadata, Viewport } from 'next'
-import '@fontsource-variable/inter'
+import '@fontsource-variable/archivo/wdth.css'
 import './globals.css'
 import { Analytics } from '@/components/Analytics'
 import { SITE } from '@/content/site'
 
-const TITLE = 'RawSec · Webs y sistemas a medida, con garantía'
-const DESCRIPTION = 'Webs y sistemas a medida que ves funcionando antes de pagar, a tu nombre y con 12 meses de garantía. Rescate de webs hackeadas en 48 horas. La Serena y Santiago.'
+const TITLE = 'RawSec · Páginas web y sistemas a tu nombre, sin rehenes'
+const DESCRIPTION = 'Páginas web y sistemas con el dominio a tu nombre, fecha por escrito y 12 meses de garantía. Te vas cuando quieras. Rescate de webs hackeadas: en línea en 24 horas. La Serena y Santiago.'
 
 // Fija el tema antes de pintar para que no parpadee. Por defecto, claro.
 const THEME_SCRIPT = `(function(){var t='light';try{if(localStorage.getItem('rawsec-theme')==='dark')t='dark'}catch(e){}document.documentElement.dataset.theme=t})()`
@@ -38,8 +38,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#FFFFFF' },
-    { media: '(prefers-color-scheme: dark)', color: '#06090C' },
+    { media: '(prefers-color-scheme: light)', color: '#EEF2EF' },
+    { media: '(prefers-color-scheme: dark)', color: '#07110D' },
   ],
 }
 
