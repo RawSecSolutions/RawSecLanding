@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { contactHref, hasWhatsApp } from '@/lib/contact'
 import { track } from '@/lib/track'
 
-const NEEDS = ['Rescate de web hackeada', 'Web a medida', 'Sistema a medida', 'Plan Cuidado', 'Cumplimiento Ley 21.719', 'Otra cosa']
+const NEEDS = ['Recuperar una web hackeada', 'Página web nueva', 'Sistema a medida', 'Mantención mensual', 'Ley de datos personales', 'Otra cosa']
 
 /**
  * El formulario no guarda nada en un servidor: arma el mensaje y lo abre en

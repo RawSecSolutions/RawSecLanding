@@ -22,6 +22,13 @@ const R_HOLE: Point[] = [[53, 57], [69.1, 57], [73, 60.9], [73, 67.1], [69.1, 71
 const R_LEG: Point[] = [[63.34, 73.48], [85.34, 99.48], [74.66, 108.52], [52.66, 82.52]]
 
 export type CrystalTheme = 'light' | 'dark'
+/** «alta» en computador; «liviana» en celulares y tablets, con menos muestras de vidrio. */
+export type CrystalQuality = 'alta' | 'liviana'
+
+const QUALITY: Record<CrystalQuality, { samples: number; resolution: number; backside: boolean; dpr: [number, number]; shadow: number }> = {
+  alta: { samples: 8, resolution: 1024, backside: true, dpr: [1, 1.75], shadow: 512 },
+  liviana: { samples: 4, resolution: 512, backside: false, dpr: [1, 1.5], shadow: 256 },
+}
 
 type Palette = { background: string; letter: string; glow: string; glowIntensity: number; shadow: string; shadowOpacity: number; attenuation: string; attenuationDistance: number }
 
@@ -101,17 +108,20 @@ function useGeometries() {
 
 type PointerRef = React.MutableRefObject<{ x: number; y: number }>
 
-function Crystal({ theme, still, pointer }: { theme: CrystalTheme; still: boolean; pointer: PointerRef }) {
+function Crystal({ theme, still, pointer, quality }: { theme: CrystalTheme; still: boolean; pointer: PointerRef; quality: CrystalQuality }) {
   const group = useRef<THREE.Group>(null)
   const { glass, letter } = useGeometries()
   const colors = PALETTE[theme]
   const background = useMemo(() => new THREE.Color(colors.background), [colors.background])
+  const q = QUALITY[quality]
 
-  useFrame((_, delta) => {
+  useFrame((state, delta) => {
     const g = group.current
     if (!g || still) return
-    const targetY = -0.42 + pointer.current.x * 0.55
-    const targetX = 0.06 - pointer.current.y * 0.3
+    // Se mueve solo, despacio, y además sigue el mouse o el dedo.
+    const t = state.clock.elapsedTime
+    const targetY = -0.42 + Math.sin(t * 0.6) * 0.32 + pointer.current.x * 0.45
+    const targetX = 0.06 + Math.sin(t * 0.8) * 0.05 - pointer.current.y * 0.25
     const k = 1 - Math.exp(-delta * 3)
     g.rotation.y += (targetY - g.rotation.y) * k
     g.rotation.x += (targetX - g.rotation.x) * k
@@ -125,10 +135,10 @@ function Crystal({ theme, still, pointer }: { theme: CrystalTheme; still: boolea
       <mesh geometry={glass}>
         <MeshTransmissionMaterial
           background={background}
-          backside
+          backside={q.backside}
           backsideThickness={0.35}
-          samples={8}
-          resolution={still ? 2048 : 1024}
+          samples={q.samples}
+          resolution={still ? 2048 : q.resolution}
           thickness={1.1}
           roughness={0.02}
           ior={1.45}
@@ -156,9 +166,22 @@ function Ready({ onReady }: { onReady: () => void }) {
   return null
 }
 
-export default function CrystalScene({ theme, still, active, onReady }: { theme: CrystalTheme; still: boolean; active: boolean; onReady: () => void }) {
+export default function CrystalScene({
+  theme,
+  still,
+  active,
+  quality,
+  onReady,
+}: {
+  theme: CrystalTheme
+  still: boolean
+  active: boolean
+  quality: CrystalQuality
+  onReady: () => void
+}) {
   const pointer = useRef({ x: 0, y: 0 })
   const colors = PALETTE[theme]
+  const q = QUALITY[quality]
 
   useEffect(() => {
     if (still) return
@@ -174,7 +197,7 @@ export default function CrystalScene({ theme, still, active, onReady }: { theme:
     <Canvas
       className="crystal-canvas"
       frameloop={active ? 'always' : 'never'}
-      dpr={[1, 1.75]}
+      dpr={q.dpr}
       camera={{ position: [0, 0.4, 7.4], fov: 34 }}
       gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
       aria-hidden="true"
@@ -182,9 +205,9 @@ export default function CrystalScene({ theme, still, active, onReady }: { theme:
       <ambientLight intensity={0.35} />
       <directionalLight position={[3, 5, 4]} intensity={1.4} />
       <Float speed={still ? 0 : 1.2} rotationIntensity={still ? 0 : 0.25} floatIntensity={still ? 0 : 0.6} floatingRange={[-0.08, 0.08]}>
-        <Crystal theme={theme} still={still} pointer={pointer} />
+        <Crystal theme={theme} still={still} pointer={pointer} quality={quality} />
       </Float>
-      <ContactShadows position={[0, -1.75, 0]} opacity={colors.shadowOpacity} scale={5} blur={2.4} far={3} resolution={512} color={colors.shadow} />
+      <ContactShadows position={[0, -1.75, 0]} opacity={colors.shadowOpacity} scale={5} blur={2.4} far={3} resolution={q.shadow} color={colors.shadow} />
       <Environment resolution={256} frames={1}>
         <group rotation={[-Math.PI / 3, 0, 1]}>
           <Lightformer form="circle" intensity={4} rotation-x={Math.PI / 2} position={[0, 5, -9]} scale={2} />

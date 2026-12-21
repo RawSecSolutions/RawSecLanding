@@ -4,8 +4,8 @@ import './globals.css'
 import { Analytics } from '@/components/Analytics'
 import { SITE } from '@/content/site'
 
-const TITLE = 'RawSec · Páginas web y sistemas a tu nombre, sin rehenes'
-const DESCRIPTION = 'Páginas web y sistemas con el dominio a tu nombre, fecha por escrito y 12 meses de garantía. Te vas cuando quieras. Rescate de webs hackeadas: en línea en 24 horas. La Serena y Santiago.'
+const TITLE = 'RawSec · Tu web, a salvo y a tu nombre'
+const DESCRIPTION = 'Recupero webs hackeadas en 24 horas y hago páginas web a medida, protegidas desde el primer día y a tu nombre, con 12 meses de garantía. La Serena y Santiago.'
 
 // Fija el tema antes de pintar para que no parpadee. Por defecto, claro.
 const THEME_SCRIPT = `(function(){var t='light';try{if(localStorage.getItem('rawsec-theme')==='dark')t='dark'}catch(e){}document.documentElement.dataset.theme=t})()`
