@@ -14,24 +14,24 @@ const ESMERALDA = '#0A6A4B'
 const LIQUEN = '#4B5B53'
 
 export default async function OpengraphImage() {
-  const [crystal, wide, regular] = await Promise.all([
+  const [crystal, heavy, regular] = await Promise.all([
     readFile(join(process.cwd(), 'public/img/cristal-og.png')),
-    // Archivo ancha 800 y Archivo 400, sacadas de la fuente variable (licencia OFL).
-    readFile(join(process.cwd(), 'src/assets/fonts/archivo-ancha-800.ttf')),
-    readFile(join(process.cwd(), 'src/assets/fonts/archivo-400.ttf')),
+    // Figtree 800 y 400, sacadas de la fuente variable (licencia OFL).
+    readFile(join(process.cwd(), 'src/assets/fonts/figtree-800.ttf')),
+    readFile(join(process.cwd(), 'src/assets/fonts/figtree-400.ttf')),
   ])
   const crystalSrc = `data:image/png;base64,${crystal.toString('base64')}`
 
   return new ImageResponse(
     (
-      <div style={{ width: '100%', height: '100%', display: 'flex', background: NIEBLA, color: PINO, padding: '64px 56px 64px 80px', fontFamily: 'Archivo' }}>
+      <div style={{ width: '100%', height: '100%', display: 'flex', background: NIEBLA, color: PINO, padding: '64px 56px 64px 80px', fontFamily: 'Figtree' }}>
         <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', width: 700 }}>
-          <div style={{ display: 'flex', fontFamily: 'Archivo Ancha', fontSize: 38 }}>
+          <div style={{ display: 'flex', fontFamily: 'Figtree', fontWeight: 800, fontSize: 40, letterSpacing: 0.4 }}>
             <span>RAW</span>
             <span style={{ color: ESMERALDA }}>SEC</span>
           </div>
-          <div style={{ display: 'flex', fontFamily: 'Archivo Ancha', fontSize: 56, lineHeight: 1.06, letterSpacing: -0.5 }}>{HERO.title}</div>
-          <div style={{ display: 'flex', fontSize: 25, color: LIQUEN }}>Recupero webs hackeadas en 24 horas y hago páginas a medida</div>
+          <div style={{ display: 'flex', maxWidth: 530, fontFamily: 'Figtree', fontWeight: 800, fontSize: 76, lineHeight: 1.02, letterSpacing: -2 }}>{HERO.title}</div>
+          <div style={{ display: 'flex', maxWidth: 500, fontSize: 25, color: LIQUEN }}>Recupero webs hackeadas en 24 horas y hago páginas a medida</div>
         </div>
         <div style={{ display: 'flex', flex: 1, alignItems: 'center', justifyContent: 'center' }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -42,8 +42,8 @@ export default async function OpengraphImage() {
     {
       ...size,
       fonts: [
-        { name: 'Archivo Ancha', data: wide, weight: 800, style: 'normal' },
-        { name: 'Archivo', data: regular, weight: 400, style: 'normal' },
+        { name: 'Figtree', data: heavy, weight: 800, style: 'normal' },
+        { name: 'Figtree', data: regular, weight: 400, style: 'normal' },
       ],
     },
   )

@@ -60,7 +60,7 @@ export default function RescuePage() {
             <SectionTitle title="Cómo funciona" />
             <ol className="steps">
               {RESCUE_PAGE.steps.map((step, index) => (
-                <li key={step.title} className="step step-rescue">
+                <li key={step.title} className="step step-rescue" data-tilt>
                   <span className="step-number" aria-hidden="true">{index + 1}</span>
                   <h3>{step.title}</h3>
                   <p>{step.text}</p>

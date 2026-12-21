@@ -33,7 +33,7 @@ export function Services() {
         <SectionTitle title={SERVICES.title} lead={SERVICES.lead} />
         <div className="services">
           {SERVICES.main.map(service => (
-            <article key={service.id} className={`service tone-${service.tone}`} id={`servicio-${service.id}`}>
+            <article key={service.id} className={`service tone-${service.tone}`} id={`servicio-${service.id}`} data-tilt>
               <span className="service-icon"><Icon name={service.icon} size={22} /></span>
               <h3>{service.title}</h3>
               <p>{service.text}</p>
@@ -57,7 +57,7 @@ export function Services() {
         </div>
         <div className="services-more">
           {SERVICES.extra.map(service => (
-            <article key={service.id} className={`service service-small tone-${service.tone}`} id={`servicio-${service.id}`}>
+            <article key={service.id} className={`service service-small tone-${service.tone}`} id={`servicio-${service.id}`} data-tilt>
               <span className="service-icon"><Icon name={service.icon} size={20} /></span>
               <h3>{service.title}</h3>
               <p>{service.text}</p>

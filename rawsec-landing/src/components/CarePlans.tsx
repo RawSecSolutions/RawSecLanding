@@ -13,7 +13,7 @@ export function CarePlans() {
             const featured = 'featured' in plan && plan.featured
             const short = 'short' in plan && plan.short ? plan.short : plan.name
             return (
-              <li key={plan.id} className={`plan${featured ? ' plan-featured' : ''}`}>
+              <li key={plan.id} className={`plan${featured ? ' plan-featured' : ''}`} data-tilt>
                 {featured ? <p className="plan-badge">Recomendado</p> : null}
                 <h3>{plan.name}</h3>
                 <div>
