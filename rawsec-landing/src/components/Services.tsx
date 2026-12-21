@@ -15,13 +15,13 @@ function ServiceLink({ id, cta, href, message }: ServiceLinkProps) {
   if (href) {
     return (
       <Link className="text-link" href={href} data-track={`servicio_${id}`}>
-        {cta} <Icon name="arrow" size={16} />
+        {cta}
       </Link>
     )
   }
   return (
     <a className="text-link" href={contactHref(message ?? '')} data-track={`servicio_${id}`} {...contactTarget}>
-      {cta} <Icon name="arrow" size={16} />
+      {cta}
     </a>
   )
 }
