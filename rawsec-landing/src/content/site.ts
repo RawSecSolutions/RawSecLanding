@@ -26,7 +26,6 @@ export const PRICES = {
   landing: 59990,
   sitio: 149990,
   webConPanel: 350000,
-  sistema: 600000,
   rescate: 150000,
   cuidadoPagina: 9990,
   cuidadoPaginaAnual: 99990,
@@ -146,7 +145,7 @@ export const SERVICES = {
       text: 'Lo que hoy haces a mano en Excel o WhatsApp, funcionando solo en tu web.',
       prices: [
         { label: 'Página editable', value: `Desde ${clp(PRICES.webConPanel)}` },
-        { label: 'Sistema a medida', value: `Desde ${clp(PRICES.sistema)}` },
+        { label: 'Sistema a medida', value: 'A cotizar' },
       ],
       terms: 'Cada etapa con su fecha. 50% al partir, 25% al ver la primera versión y 25% al publicar.',
       cta: 'Cotiza tu sistema',

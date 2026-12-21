@@ -52,7 +52,8 @@ const jsonLd = {
       offer('Página simple', PRICES.landing),
       offer('Sitio de hasta 5 páginas', PRICES.sitio),
       offerFrom('Página editable', PRICES.webConPanel),
-      offerFrom('Sistema a medida', PRICES.sistema),
+      // Sin precio: se cotiza según lo que necesite cada negocio.
+      { '@type': 'Offer', itemOffered: { '@type': 'Service', name: 'Sistema a medida' } },
       offerFrom('Recuperación de webs hackeadas', PRICES.rescate),
     ],
   },
