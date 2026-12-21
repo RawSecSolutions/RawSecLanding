@@ -435,17 +435,30 @@ main[id] {
 }
 
 /* ============ el 3D ============ */
-/* El lienzo: en la portada cubre toda la sección, detrás del texto; abajo llena su caja.
-   Aparece cuando el 3D está listo y no recibe clics (el mouse se lee en la ventana). */
-.stage {
-  position: absolute;
+/* Un solo lienzo fijo, del tamaño de la ventana, detrás de todo el contenido: dibuja el fondo, la
+   grilla, la red cósmica de toda la página y los dos cristales (SiteStage.tsx). Aparece cuando el 3D
+   está listo y no recibe clics (el mouse y el dedo se leen en la ventana). */
+.site-stage {
+  position: fixed;
   inset: 0;
+  z-index: 0;
   opacity: 0;
   transition: opacity 0.8s ease;
   pointer-events: none;
 }
-.stage[data-ready='true'] {
+.site-stage[data-ready='true'] {
   opacity: 1;
+}
+/* El contenido va encima del lienzo */
+main,
+.footer {
+  position: relative;
+  z-index: 1;
+}
+/* Con el 3D andando, el lienzo dibuja también las franjas de las secciones alternas, así que ellas
+   se vuelven transparentes y dejan ver la red. Las tarjetas siguen lisas. */
+[data-stage='on'] .section-alt {
+  background: transparent;
 }
 /* La caja del cristal: la imagen fija, con fondo transparente, hasta que el 3D está listo */
 .hero-crystal,
@@ -480,7 +493,7 @@ main[id] {
 [data-theme='dark'] .crystal-poster-dark {
   display: block;
 }
-[data-ready='true'] > .crystal-poster {
+[data-stage='on'] .crystal-poster {
   opacity: 0;
   animation: none;
 }
@@ -1190,6 +1203,109 @@ main[id] {
   .final-crystal {
     max-width: 340px;
     margin-inline: 0;
+  }
+}
+
+/* ============ pantalla de carga ============ */
+/* El mismo fondo de la página, el Cristal-R que se dibuja, RAWSEC, la promesa y una barra que avanza
+   con la carga de verdad (Loader.tsx). Queda bajo el grano, como el resto de la página. Si el
+   JavaScript falla, se va sola a los 7 segundos. */
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 18px;
+  background-color: var(--bg);
+  background-image: var(--dot-grid);
+  background-size: var(--dot-size);
+  transition: opacity 0.45s ease, visibility 0s linear 0.45s;
+  animation: loader-salida 0.45s ease 7s forwards;
+}
+.loader.is-out {
+  opacity: 0;
+  visibility: hidden;
+}
+@keyframes loader-salida {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+.loader-lockup {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.loader-mark {
+  display: block;
+  color: var(--brand);
+}
+.loader-mark path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: loader-trazo 0.8s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+.loader-mark .loader-r1 {
+  animation-delay: 0.3s;
+}
+.loader-mark .loader-r2 {
+  animation-delay: 0.42s;
+}
+.loader-mark .loader-r3 {
+  animation-delay: 0.6s;
+}
+@keyframes loader-trazo {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.loader-divider {
+  width: 1px;
+  height: 46px;
+  background: var(--line);
+}
+.loader-word {
+  color: var(--ink);
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  line-height: 1;
+}
+.loader-line {
+  color: var(--muted);
+  font-size: 16px;
+}
+.loader-bar {
+  position: relative;
+  width: 168px;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--line);
+}
+.loader-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--brand);
+  transform-origin: left center;
+  transition: transform 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .loader,
+  .loader-fill {
+    transition: none;
+  }
+  .loader-mark path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}
+@media print {
+  .loader {
+    display: none;
   }
 }
 

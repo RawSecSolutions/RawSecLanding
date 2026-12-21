@@ -7,8 +7,9 @@ veces sobre dos fondos distintos y de la diferencia sale cuánto deja pasar cada
      /?cristal=quieto&fondo=eef2ef   y   /?cristal=quieto&fondo=000000   en modo claro
      /?cristal=quieto&fondo=07110d   y   /?cristal=quieto&fondo=ffffff   en modo oscuro
    «quieto» dibuja el cristal sin movimiento ni red, y «fondo» le cambia el color de fondo.
-2. En cada una, deja la caja `.final-crystal` en 460 × 540 px, oculta el grano (`body::after`)
-   y guarda la captura de `.final-crystal .stage` (sale de 920 × 1080) con estos nombres:
+2. En cada una, espera a que se vaya la pantalla de carga, deja la caja `.final-crystal` en
+   460 × 540 px, oculta el grano (`body::after`) y guarda la captura de `.final-crystal` (sale de
+   920 × 1080; el cristal se dibuja de frente sobre su caja) con estos nombres:
      light-eef2ef.png  light-000000.png  dark-07110d.png  dark-ffffff.png
 3. Corre:  python3 scripts/cristal-fijo.py carpeta-con-las-capturas
    Deja en esa carpeta cristal-claro.webp, cristal-oscuro.webp (y sus -460.webp) y cristal-og.png,

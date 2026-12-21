@@ -1,24 +1,25 @@
 'use client'
 
 import { useFrame, useThree } from '@react-three/fiber'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js'
 import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js'
 import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js'
-import type { StageTier, ThemeName } from './capability'
-import { buildCosmicWeb } from './cosmic-web'
+import type { ThemeName } from './capability'
+import type { WebLayout } from './cosmic-web'
 import type { Input } from './input'
 import { probe, testing } from './probe'
 import { createCuts, cutAlong, stepCuts } from './web-cuts'
 
 /**
  * La red cósmica dibujada: hilos, galaxias, cúmulos que brillan y las puntas que se tejen.
- * La red no se mueve; solo cambian los hilos que corta el mouse, así cada cuadro cuesta
- * lo que se está animando y no toda la red.
+ * Va pegada a la página: se arma en píxeles de la página (cosmic-web.ts) y cada cuadro solo se
+ * corre con el scroll. La red no se mueve; solo cambian los hilos que corta el mouse, así cada
+ * cuadro cuesta lo que se está animando y no toda la red.
  *
  * Todo es opaco y se mezcla con «mínimo» en claro y «máximo» en oscuro: lo más marcado gana,
- * sin bordes entre puntos que se tocan, y el vidrio del cristal la ve y la refracta.
+ * sin bordes entre puntos que se tocan, y el vidrio de los cristales la ve y la refracta.
  */
 
 export type WebColors = {
@@ -33,7 +34,8 @@ const POINT_VERTEX = /* glsl */ `
 attribute float aSize;
 attribute float aInt;
 attribute float aPhase;
-uniform float uScale;
+uniform float uDpr;
+uniform float uDepth;
 uniform float uTime;
 uniform float uTwinkle;
 varying float vInt;
@@ -42,7 +44,8 @@ void main() {
   gl_Position = projectionMatrix * mv;
   float twinkle = 1.0 - uTwinkle * 0.24 * (0.5 + 0.5 * sin(uTime * (0.6 + aPhase * 1.7) + aPhase * 40.0));
   vInt = aInt * twinkle;
-  gl_PointSize = aSize > 0.0 ? aSize * uScale / -mv.z : 0.0;
+  // aSize va en píxeles CSS a la profundidad de la red.
+  gl_PointSize = aSize > 0.0 ? aSize * uDpr * uDepth / -mv.z : 0.0;
 }
 `
 
@@ -68,7 +71,8 @@ function pointMaterial(soft: number, twinkle: number): THREE.ShaderMaterial {
     uniforms: {
       uBg: { value: new THREE.Color() },
       uNet: { value: new THREE.Color() },
-      uScale: { value: 1 },
+      uDpr: { value: 1 },
+      uDepth: { value: 1 },
       uTime: { value: 0 },
       uTwinkle: { value: twinkle },
       uStrength: { value: 1 },
@@ -92,62 +96,24 @@ const TIP_PX = 8
 const LINE_PX = 1.15
 
 type Props = {
-  stage: 'hero' | 'box'
-  tier: StageTier
+  layout: WebLayout
   theme: ThemeName
   colors: WebColors
   input: React.MutableRefObject<Input>
   /** Si el mouse corta la red (solo en computador). */
   knife: boolean
-  /** Profundidad del plano de la red y alto visible en z = 0, para pasar de la pantalla a la red. */
+  /** Profundidad del plano de la red, alto visible en z = 0 y distancia de la cámara, para pasar de la página a la escena. */
   z: number
   visibleHeight: number
   cameraZ: number
+  /** Se pone en true mientras hay hilos cortados, para que el lienzo no se duerma a medio tejer. */
+  cutting: React.MutableRefObject<boolean>
 }
 
-export function CosmicWeb({ stage, tier, theme, colors, input, knife, z, visibleHeight, cameraZ }: Props) {
-  const { size, viewport, gl } = useThree()
-  const [planned, setPlanned] = useState({ w: size.width, h: size.height })
-
-  // La red se arma para el tamaño del lienzo; solo se vuelve a armar si cambia bastante (girar el celular).
-  useEffect(() => {
-    const far = Math.abs(size.width - planned.w) > planned.w * 0.12 || Math.abs(size.height - planned.h) > planned.h * 0.12
-    if (!far) return
-    const id = setTimeout(() => setPlanned({ w: size.width, h: size.height }), 300)
-    return () => clearTimeout(id)
-  }, [size.width, size.height, planned])
-
-  const plane = useMemo(() => {
-    const depth = (cameraZ - z) / cameraZ
-    const height = visibleHeight * depth
-    const width = height * (planned.w / Math.max(1, planned.h))
-    return { width, height, k: height / Math.max(1, planned.h) }
-  }, [planned, cameraZ, z, visibleHeight])
-
-  const layout = useMemo(() => {
-    // En la portada, la red baja detrás del texto para que se lea.
-    let quiet = null
-    const copy = stage === 'hero' ? gl.domElement.closest('.hero')?.querySelector('.hero-copy') : null
-    if (copy) {
-      const c = gl.domElement.getBoundingClientRect()
-      const b = copy.getBoundingClientRect()
-      if (c.width > 0 && c.height > 0) {
-        const x = (v: number) => ((v - c.left) / c.width - 0.5) * plane.width
-        const y = (v: number) => -((v - c.top) / c.height - 0.5) * plane.height
-        quiet = { x0: x(b.left), x1: x(b.right), y0: y(b.bottom), y1: y(b.top) }
-      }
-    }
-    return buildCosmicWeb({
-      width: plane.width,
-      height: plane.height,
-      k: plane.k,
-      z,
-      mode: stage,
-      cellPx: stage === 'box' ? 74 : tier === 'alta' ? 112 : 100,
-      seed: 20261221,
-      quiet,
-    })
-  }, [plane, z, stage, tier, gl])
+export function CosmicWeb({ layout, theme, colors, input, knife, z, visibleHeight, cameraZ, cutting }: Props) {
+  const size = useThree(s => s.size)
+  const viewport = useThree(s => s.viewport)
+  const group = useRef<THREE.Group>(null)
 
   const parts = useMemo(() => {
     const live = Float32Array.from(layout.segBase)
@@ -177,7 +143,7 @@ export function CosmicWeb({ stage, tier, theme, colors, input, knife, z, visible
     const tipInt = new Float32Array(MAX_TIPS)
     const tipGeometry = new THREE.BufferGeometry()
     tipGeometry.setAttribute('position', new THREE.BufferAttribute(tipPos, 3).setUsage(THREE.DynamicDrawUsage))
-    tipGeometry.setAttribute('aSize', new THREE.BufferAttribute(new Float32Array(MAX_TIPS).fill(TIP_PX * plane.k), 1))
+    tipGeometry.setAttribute('aSize', new THREE.BufferAttribute(new Float32Array(MAX_TIPS).fill(TIP_PX), 1))
     tipGeometry.setAttribute('aInt', new THREE.BufferAttribute(tipInt, 1).setUsage(THREE.DynamicDrawUsage))
     tipGeometry.setAttribute('aPhase', new THREE.BufferAttribute(new Float32Array(MAX_TIPS), 1))
     tipGeometry.setDrawRange(0, 0)
@@ -188,7 +154,7 @@ export function CosmicWeb({ stage, tier, theme, colors, input, knife, z, visible
     const cuts = createCuts(layout)
     if (testing()) cuts.history = []
     return { live, lineColors, lineGeometry, dotSize, dotGeometry, haloGeometry, tipData, tipPos, tipInt, tipGeometry, baseSum, cuts }
-  }, [layout, plane.k])
+  }, [layout])
 
   const materials = useMemo(
     () => ({
@@ -243,10 +209,12 @@ export function CosmicWeb({ stage, tier, theme, colors, input, knife, z, visible
   }, [colors, theme, layout, parts, materials])
 
   useEffect(() => {
-    const scale = (size.height * viewport.dpr) / 2 / Math.tan(THREE.MathUtils.degToRad(17))
-    for (const material of [materials.dot, materials.halo, materials.tip]) material.uniforms.uScale.value = scale
+    for (const material of [materials.dot, materials.halo, materials.tip]) {
+      material.uniforms.uDpr.value = viewport.dpr
+      material.uniforms.uDepth.value = cameraZ - z
+    }
     materials.line.resolution.set(size.width, size.height)
-  }, [size.width, size.height, viewport.dpr, materials])
+  }, [size.width, size.height, viewport.dpr, materials, cameraZ, z])
 
   useEffect(
     () => () => {
@@ -269,16 +237,17 @@ export function CosmicWeb({ stage, tier, theme, colors, input, knife, z, visible
   /** Cuántos puntos del recorrido del mouse vio el cuchillo (para las pruebas). */
   const seen = useRef(0)
 
+  /** De la ventana (píxeles, con el scroll de ese momento) a la red. */
+  const toLayout = useMemo(() => (clientX: number, clientY: number, scrollX: number, scrollY: number): [number, number] => [clientX + scrollX - layout.width / 2, -(clientY + scrollY)], [layout])
+
   // Para las pruebas en navegador (tests/e2e): no hace nada para un visitante.
   useEffect(() => {
-    const toPlane = (clientX: number, clientY: number): [number, number] => {
-      const r = input.current.rect()
-      return [((clientX - r.left) / r.width - 0.5) * plane.width, -((clientY - r.top) / r.height - 0.5) * plane.height]
-    }
-    probe(stage, 'web', {
+    probe('page', 'web', {
       filaments: layout.filaments,
       segments: layout.segments,
       dots: layout.dots,
+      width: layout.width,
+      height: layout.height,
       total: () => parts.cuts.total,
       active: () => parts.cuts.active.length,
       cuts: () => (parts.cuts.history ?? []).map(f => ({ f, t: parts.cuts.cutT[f], cutTime: parts.cuts.cutTime[f], regrowAt: parts.cuts.regrowAt[f] })),
@@ -292,31 +261,55 @@ export function CosmicWeb({ stage, tier, theme, colors, input, knife, z, visible
         }
         return [NaN, NaN]
       },
-      toPlane,
+      toLayout: (clientX: number, clientY: number) => toLayout(clientX, clientY, window.scrollX, window.scrollY),
+      /** Tramos visibles (no apagados) con el centro dentro de la ventana, tal como está ahora. */
+      inView: () => {
+        const [x0, y1] = toLayout(0, 0, window.scrollX, window.scrollY)
+        const [x1, y0] = toLayout(window.innerWidth, window.innerHeight, window.scrollX, window.scrollY)
+        let count = 0
+        for (let s = 0; s < layout.segments; s++) {
+          const o = s * 6
+          const x = (layout.segBase[o] + layout.segBase[o + 3]) / 2
+          const y = (layout.segBase[o + 1] + layout.segBase[o + 4]) / 2
+          if (x > x0 && x < x1 && y > y0 && y < y1 && layout.segInt[s * 2] > 0.05) count++
+        }
+        return count
+      },
+      /** Dónde dibuja la escena la red en este momento: el corrimiento vertical del grupo, en píxeles. */
+      shift: () => {
+        const g = group.current
+        if (!g) return NaN
+        return g.position.y / g.scale.y
+      },
       liveSum: () => parts.live.reduce((sum, v) => sum + v, 0),
       knife,
       samples: () => seen.current,
       baseSum: parts.baseSum,
     })
-  }, [stage, layout, parts, plane, input, knife])
+  }, [layout, parts, knife, toLayout])
 
   useFrame(() => {
     const now = performance.now() / 1000
     materials.dot.uniforms.uTime.value = now
+    const g = group.current
+    if (g) {
+      // La red está en píxeles de la página: se escala a la escena y se corre con el scroll.
+      const k = (visibleHeight * ((cameraZ - z) / cameraZ)) / Math.max(1, size.height)
+      g.scale.set(k, k, 1)
+      g.position.set((layout.width / 2 - size.width / 2 - window.scrollX) * k, (window.scrollY + size.height / 2) * k, 0)
+    }
     const s = input.current
 
     // El cuchillo: une los puntos del recorrido del mouse y corta lo que cruza.
     if (s.trail.length) {
       if (knife) {
-        const r = s.rect()
         for (const sample of s.trail) {
-          if (now - sample.t > 10 || r.width === 0) {
+          if (now - sample.t > 10) {
             previous.current = null
             continue
           }
           seen.current++
-          const x = ((sample.x - r.left) / r.width - 0.5) * plane.width
-          const y = -((sample.y - r.top) / r.height - 0.5) * plane.height
+          const [x, y] = toLayout(sample.x, sample.y, sample.sx, sample.sy)
           const prev = previous.current
           if (prev && sample.joined) cutAlong(parts.cuts, layout, prev.x, prev.y, x, y, prev.t, sample.t)
           previous.current = { x, y, t: sample.t }
@@ -325,6 +318,7 @@ export function CosmicWeb({ stage, tier, theme, colors, input, knife, z, visible
       s.trail.length = 0
     }
 
+    cutting.current = parts.cuts.active.length > 0
     if (!parts.cuts.active.length) {
       if (tipsShown.current) {
         parts.tipGeometry.setDrawRange(0, 0)
@@ -332,7 +326,7 @@ export function CosmicWeb({ stage, tier, theme, colors, input, knife, z, visible
       }
       return
     }
-    const step = stepCuts(parts.cuts, layout, now, plane.k, parts.live, parts.dotSize, parts.tipData)
+    const step = stepCuts(parts.cuts, layout, now, 1, parts.live, parts.dotSize, parts.tipData)
     if (step.segHi > step.segLo) {
       const buffer = (parts.lineGeometry.attributes.instanceStart as THREE.InterleavedBufferAttribute).data
       buffer.clearUpdateRanges()
@@ -360,7 +354,7 @@ export function CosmicWeb({ stage, tier, theme, colors, input, knife, z, visible
   })
 
   return (
-    <group>
+    <group ref={group}>
       <primitive object={objects.halos} />
       <primitive object={objects.lines} />
       <primitive object={objects.dots} />

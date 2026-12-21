@@ -2,7 +2,7 @@ import { FINAL_CTA, MESSAGES } from '@/content/site'
 import { contactHref, contactTarget, hasWhatsApp, phoneHref } from '@/lib/contact'
 import { ContactForm } from '@/components/ContactForm'
 import { Icon } from '@/components/Icon'
-import { FinalCrystal } from '@/components/three/HeroStage'
+import { CrystalSpot } from '@/components/three/CrystalSpot'
 
 export function FinalCta() {
   return (
@@ -22,7 +22,7 @@ export function FinalCta() {
               </a>
             ) : null}
           </div>
-          <FinalCrystal />
+          <CrystalSpot name="final" />
         </div>
         <ContactForm />
       </div>
