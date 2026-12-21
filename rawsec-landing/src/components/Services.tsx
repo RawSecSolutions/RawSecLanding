@@ -14,13 +14,13 @@ type ServiceLinkProps = {
 function ServiceLink({ id, cta, href, message }: ServiceLinkProps) {
   if (href) {
     return (
-      <Link className="text-link" href={href} data-track={`servicio_${id}`}>
+      <Link className="btn btn-primary btn-sm service-cta" href={href} data-track={`servicio_${id}`}>
         {cta}
       </Link>
     )
   }
   return (
-    <a className="text-link" href={contactHref(message ?? '')} data-track={`servicio_${id}`} {...contactTarget}>
+    <a className="btn btn-primary btn-sm service-cta" href={contactHref(message ?? '')} data-track={`servicio_${id}`} {...contactTarget}>
       {cta}
     </a>
   )
