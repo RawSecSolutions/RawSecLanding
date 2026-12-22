@@ -10,7 +10,7 @@ export const SITE = {
   person: 'Emilio Castillo',
   role: 'Desarrollador de software',
   zones: 'La Serena y Santiago',
-  // Dominio público. Cuando rawsec.cl abra, pon NEXT_PUBLIC_SITE_URL=https://rawsec.cl en Vercel y vuelve a publicar.
+  // Dominio público. En Cloudflare es https://rawsec.cl (lo pone scripts/cloudflare.mjs); en Vercel, el de siempre.
   url: (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.rawsecsolutions.com').replace(/\/+$/, ''),
   // Cuando tengas el correo con el dominio nuevo, cámbialo a 'hola@rawsec.cl'.
   email: 'rawsecsolutions@gmail.com',

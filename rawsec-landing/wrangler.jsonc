@@ -1,0 +1,10 @@
+{
+  // Publicación en Cloudflare: solo archivos de la carpeta `out`, sin servidor.
+  // `name` tiene que ser igual al nombre del proyecto en el panel de Cloudflare.
+  "name": "rawsec-landing",
+  "compatibility_date": "2026-12-22",
+  "assets": {
+    "directory": "./out",
+    "not_found_handling": "404-page"
+  }
+}

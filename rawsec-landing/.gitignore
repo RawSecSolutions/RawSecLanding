@@ -33,3 +33,6 @@ dist-ssr
 # Pruebas en navegador
 test-results/
 playwright-report/
+
+# Cloudflare
+.wrangler/

@@ -3,6 +3,9 @@ import { join } from 'node:path'
 import { ImageResponse } from 'next/og'
 import { HERO } from '@/content/site'
 
+// Se arma una vez al compilar. Cloudflare lo necesita: ahí la página son solo archivos.
+export const dynamic = 'force-static'
+
 export const alt = `RawSec: ${HERO.title}`
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
