@@ -66,6 +66,14 @@ describe('lo que la página promete (va al contrato: lo que se publica obliga)',
     expect(allText(rescue)).not.toMatch(/\d+ horas/i)
   })
 
+  it('el primer mes de mantención es gratis solo si yo hice o arreglé la web', () => {
+    const care = SERVICES.extra.find(service => service.id === 'cuidado')!
+    expect(care.text).toMatch(/Si yo hice o arreglé tu web, el primer mes es gratis/)
+    expect(site.CARE_PLANS.lead).toMatch(/Si yo hice o arreglé tu web, el primer mes es gratis/)
+    expect(site.CARE_PLANS.lead).toMatch(/la reviso gratis antes de aceptarla/)
+    expect(everything).not.toMatch(/\. El primer mes es gratis/)
+  })
+
   it('cada tarjeta de «Qué hago» tiene su botón', () => {
     for (const service of [...SERVICES.main, ...SERVICES.extra]) expect(service.cta.length).toBeGreaterThan(3)
   })

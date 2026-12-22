@@ -156,7 +156,7 @@ export const SERVICES = {
       tone: 'cuidado',
       icon: 'lifebuoy',
       title: 'Mantención mensual',
-      text: 'La reviso, la actualizo y guardo copias para que no se caiga. El primer mes es gratis.',
+      text: 'La reviso, la actualizo y guardo copias para que no se caiga. Si yo hice o arreglé tu web, el primer mes es gratis.',
       price: `Desde ${clp(PRICES.cuidadoPagina)} al mes`,
       cta: 'Ver planes',
       href: '/#planes',
@@ -222,7 +222,7 @@ export const CASES = {
 
 export const CARE_PLANS = {
   title: 'Mantención mensual',
-  lead: `Si tu web se cae por algo de mi parte y no la levanto en ${CARE_HOURS} horas, ese mes no pagas. El primer mes es gratis y te sales cuando quieras.`,
+  lead: `Si tu web se cae por algo de mi parte y no la levanto en ${CARE_HOURS} horas, ese mes no pagas. Te sales cuando quieras. Si yo hice o arreglé tu web, el primer mes es gratis. Si la hizo otra persona, la reviso gratis antes de aceptarla y pagas desde el primer mes.`,
   plans: [
     {
       id: 'pagina',
@@ -353,7 +353,7 @@ export const RESCUE_PAGE = {
   faq: [
     {
       q: '¿Y si vuelve a pasar?',
-      a: `Si el mismo hackeo vuelve en ${RECLEAN_DAYS} días, la limpio de nuevo gratis, siempre que hayas cambiado las claves que te pido. Para que no vuelva a pasar, con la mantención para páginas editables o WordPress, ${clp(PRICES.cuidadoWeb)} al mes, la mantengo al día, y si te la hackean con el plan activo, la arreglo gratis. El primer mes es gratis.`,
+      a: `Si el mismo hackeo vuelve en ${RECLEAN_DAYS} días, la limpio de nuevo gratis, siempre que hayas cambiado las claves que te pido. Para que no vuelva a pasar, con la mantención para páginas editables o WordPress, ${clp(PRICES.cuidadoWeb)} al mes, la mantengo al día, y si te la hackean con el plan activo, la arreglo gratis. Como yo la arreglé, el primer mes es gratis.`,
     },
     {
       q: '¿Cómo se paga?',
