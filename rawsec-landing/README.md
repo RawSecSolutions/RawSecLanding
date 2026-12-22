@@ -6,7 +6,7 @@ Stack: **Next.js 15 (App Router, estático)** · React 19 · TypeScript · Figtr
 
 Todo el contenido está en `src/content/site.ts`. Para cambiar una frase o un precio, edita ese archivo y nada más.
 
-Los precios están en `PRICES`, con boleta de honorarios y sin IVA, y los plazos en `LANDING_DAYS`, `SITE_DAYS` y `RESCUE_ONLINE_HOURS`.
+Los precios están en `PRICES`, con boleta de honorarios y sin IVA, y los plazos en `LANDING_DAYS` y `SITE_DAYS`. Las webs hackeadas no tienen plazo fijo: la fecha se da por escrito al revisarlas.
 
 Las condiciones de «Cero letra chica» salen de `DELAY` (cuánto se descuenta si me atraso y su tope), `SILENCE_DAYS` (cuándo un proyecto queda en pausa si el cliente no responde) y `RECLEAN_DAYS` (en cuántos días limpio gratis si vuelve el mismo hackeo). Ojo: lo que la página promete va al contrato. No hay devoluciones por atraso: el descuento sale del último pago y su tope tiene que caber ahí (`tests/unit/condiciones.test.ts` lo revisa).
 

@@ -36,7 +36,7 @@ const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'ProfessionalService',
   name: SITE.brand,
-  description: 'Recuperación de webs hackeadas en 24 horas, páginas web y sistemas a medida a nombre del cliente, y mantención mensual.',
+  description: 'Recuperación de webs hackeadas, páginas web y sistemas a medida a nombre del cliente, y mantención mensual.',
   url: SITE.url,
   email: SITE.email,
   founder: { '@type': 'Person', name: SITE.person },

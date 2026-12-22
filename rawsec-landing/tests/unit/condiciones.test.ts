@@ -62,6 +62,8 @@ describe('lo que la página promete (va al contrato: lo que se publica obliga)',
     const rescue = SERVICES.main.find(service => service.id === 'rescate')!
     expect(rescue.terms).toMatch(/por escrito/)
     expect(allText(RESCUE_PAGE)).not.toMatch(/en 3 días/i)
+    expect(allText(RESCUE_PAGE)).not.toMatch(/\d+ horas/i)
+    expect(allText(rescue)).not.toMatch(/\d+ horas/i)
   })
 
   it('cada tarjeta de «Qué hago» tiene su botón', () => {
