@@ -65,3 +65,29 @@ test('la página usa Figtree', async ({ page }) => {
   const family = await page.locator('h1').evaluate(h => getComputedStyle(h).fontFamily)
   expect(family.toLowerCase()).toContain('figtree')
 })
+
+test('WhatsApp es el contacto principal y el formulario arma el mensaje sin mandar nada a un servidor', async ({ page, context }) => {
+  await context.route('https://wa.me/**', route => route.fulfill({ body: 'ok' }))
+  const response = await page.goto('/')
+  expect(response!.headers()['content-security-policy']).toContain("frame-ancestors 'none'")
+  const posts: string[] = []
+  page.on('request', request => {
+    if (request.method() !== 'GET') posts.push(request.url())
+  })
+  for (const link of ['.contact-bar-main', '.wa-float', '.nav-cta']) {
+    await expect(page.locator(link).first()).toHaveAttribute('href', /^https:\/\/wa\.me\/56973837785\?text=/)
+  }
+  await expect(page.locator('.loader')).toBeHidden({ timeout: 10_000 })
+  const form = page.locator('form.form')
+  await form.locator('[name=nombre]').fill('Ana & <script>alert(1)</script>')
+  await form.locator('[name=telefono]').fill('912345678')
+  await form.locator('[name=necesidad]').selectOption('Página web nueva')
+  await form.locator('[name=consentimiento]').check()
+  const [popup] = await Promise.all([page.waitForEvent('popup'), form.locator('button[type=submit]').click()])
+  const url = new URL(popup.url())
+  expect(url.origin + url.pathname).toBe('https://wa.me/56973837785')
+  // Lo que escribe la persona viaja como texto dentro del mensaje.
+  expect([...url.searchParams.keys()]).toEqual(['text'])
+  expect(url.searchParams.get('text')).toContain('Ana & <script>alert(1)</script>')
+  expect(posts).toEqual([])
+})

@@ -16,7 +16,7 @@ export const SITE = {
   email: 'rawsecsolutions@gmail.com',
   // WhatsApp en formato internacional, sin '+' ni espacios. Ejemplo: '56912345678'.
   // Mientras esté vacío, los botones abren un correo y el botón flotante no aparece.
-  whatsapp: '',
+  whatsapp: '56973837785',
   instagram: 'https://www.instagram.com/raw.sec.solutions/',
   github: 'https://github.com/RawSecSolutions',
 }
