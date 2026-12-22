@@ -51,15 +51,15 @@ export function ContactForm() {
     <form className="form" onSubmit={onSubmit} noValidate>
       <label>
         Nombre
-        <input name="nombre" type="text" autoComplete="name" required />
+        <input name="nombre" type="text" maxLength={80} autoComplete="name" required />
       </label>
       <label>
         WhatsApp o teléfono
-        <input name="telefono" type="tel" autoComplete="tel" inputMode="tel" required />
+        <input name="telefono" type="tel" maxLength={30} autoComplete="tel" inputMode="tel" required />
       </label>
       <label>
         Tu web (opcional)
-        <input name="web" type="url" inputMode="url" placeholder="https://" />
+        <input name="web" type="url" maxLength={200} inputMode="url" placeholder="https://" />
       </label>
       <label>
         Qué necesitas
@@ -70,7 +70,7 @@ export function ContactForm() {
       </label>
       <label className="form-wide">
         Cuéntame más (opcional)
-        <textarea name="detalle" rows={3} />
+        <textarea name="detalle" rows={3} maxLength={1000} />
       </label>
       <label className="form-check form-wide">
         <input name="consentimiento" type="checkbox" value="si" />

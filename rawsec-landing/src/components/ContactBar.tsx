@@ -14,9 +14,10 @@ export function ContactBar({ message = MESSAGES.general, source = 'general', ton
       ) : null}
       <div className="contact-bar">
         <a className={`contact-bar-main${hasWhatsApp ? ' is-wa' : tone === 'rescate' ? ' is-rescue' : ''}`} href={href} data-track={`contacto_barra_movil_${source}`} {...contactTarget}>
-          <Icon name={hasWhatsApp ? 'message' : 'mail'} size={18} /> {hasWhatsApp ? 'WhatsApp' : 'Escríbeme'}
+          <Icon name={hasWhatsApp ? 'message' : 'mail'} size={18} /> {hasWhatsApp ? 'Escríbeme por WhatsApp' : 'Escríbeme'}
         </a>
-        {phoneHref ? (
+        {/* Solo en la página de webs hackeadas, que es urgente: en el resto, WhatsApp usa toda la barra. */}
+        {phoneHref && tone === 'rescate' ? (
           <a className="contact-bar-call" href={phoneHref} data-track={`llamar_barra_movil_${source}`}>
             <Icon name="phone" size={18} /> Llamar
           </a>
