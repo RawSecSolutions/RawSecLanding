@@ -24,6 +24,9 @@ test.describe('sin JavaScript', () => {
     await page.goto('/')
     await expect(page.locator('h1')).toBeVisible()
     await expect(page.locator('.loader')).toBeHidden()
+    // Y se puede bajar.
+    await page.mouse.wheel(0, 600)
+    await expect(page.locator('#garantias')).toBeInViewport()
   })
 })
 

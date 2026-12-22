@@ -9,8 +9,8 @@ export const LOADER = {
   minMs: 650,
   /** Si este equipo no corre el 3D, solo espera la letra. */
   minNoStageMs: 200,
-  /** Lo máximo: si el 3D no está listo, la página se muestra igual y el 3D aparece cuando esté. */
-  maxMs: 4500,
+  /** Lo máximo, para no dejar a nadie esperando si algo falla: la página se muestra igual y el 3D aparece cuando esté. */
+  maxMs: 8000,
 } as const
 
 /** Los pasos que llenan la barra, en orden. */

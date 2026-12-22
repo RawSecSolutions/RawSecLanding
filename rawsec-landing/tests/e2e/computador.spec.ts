@@ -13,9 +13,11 @@ test('la pantalla de carga tapa la página hasta que el 3D corre fluido, y despu
   for (const phase of ['letra', 'codigo', 'red']) expect(info.phases[phase]).toBeGreaterThan(0)
   // Si se fue por estar listo, fue después de que el 3D corriera fluido (no antes).
   if (info.reason === 'listo') expect(info.hiddenAt).toBeGreaterThanOrEqual(info.phases.fluido)
-  else expect(info.hiddenAt).toBeLessThan(4500 + 1500)
+  else expect(info.hiddenAt).toBeLessThan(8000 + 1500)
   await page.waitForSelector('.site-stage[data-ready="true"]', { timeout: 120_000 })
   expect(await page.evaluate(() => document.documentElement.dataset.stage)).toBe('on')
+  // Y la página quedó suelta.
+  expect(await page.evaluate(() => 'carga' in document.documentElement.dataset)).toBe(false)
 })
 
 test('la red cósmica cubre toda la página, de arriba abajo, y se mueve con ella', async ({ page }) => {

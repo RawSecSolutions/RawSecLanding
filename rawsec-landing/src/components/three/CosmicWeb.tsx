@@ -11,12 +11,14 @@ import type { WebLayout } from './cosmic-web'
 import type { Input } from './input'
 import { probe, testing } from './probe'
 import { createCuts, cutAlong, stepCuts } from './web-cuts'
+import { BLOCK_STRIDE, blockVisible, visibleRange } from './web-order'
 
 /**
  * La red cósmica dibujada: hilos, galaxias, cúmulos que brillan y las puntas que se tejen.
  * Va pegada a la página: se arma en píxeles de la página (cosmic-web.ts) y cada cuadro solo se
  * corre con el scroll. La red no se mueve; solo cambian los hilos que corta el mouse, así cada
- * cuadro cuesta lo que se está animando y no toda la red.
+ * cuadro cuesta lo que se está animando y no toda la red. Y se dibujan solo los bloques que tocan la
+ * ventana (web-order.ts): el cuadro cuesta lo mismo aunque la página crezca.
  *
  * Todo es opaco y se mezcla con «mínimo» en claro y «máximo» en oscuro: lo más marcado gana,
  * sin bordes entre puntos que se tocan, y el vidrio de los cristales la ve y la refracta.
@@ -94,6 +96,8 @@ function ink(material: THREE.Material, theme: ThemeName) {
 const MAX_TIPS = 256
 const TIP_PX = 8
 const LINE_PX = 1.15
+/** Cuánto más allá de la ventana se dibuja, en píxeles: el brillo de un cúmulo, lo que cuelga un hilo y la profundidad. */
+const EDGE_PX = 90
 
 type Props = {
   layout: WebLayout
@@ -108,9 +112,11 @@ type Props = {
   cameraZ: number
   /** Se pone en true mientras hay hilos cortados, para que el lienzo no se duerma a medio tejer. */
   cutting: React.MutableRefObject<boolean>
+  /** Deja acá la función que elige qué franja de la página se dibuja (desde y hasta, en píxeles desde arriba). */
+  show: React.MutableRefObject<((from: number, to: number) => void) | null>
 }
 
-export function CosmicWeb({ layout, theme, colors, input, knife, z, visibleHeight, cameraZ, cutting }: Props) {
+export function CosmicWeb({ layout, theme, colors, input, knife, z, visibleHeight, cameraZ, cutting, show }: Props) {
   const size = useThree(s => s.size)
   const viewport = useThree(s => s.viewport)
   const group = useRef<THREE.Group>(null)
@@ -118,11 +124,22 @@ export function CosmicWeb({ layout, theme, colors, input, knife, z, visibleHeigh
   const parts = useMemo(() => {
     const live = Float32Array.from(layout.segBase)
     const lineColors = new Float32Array(layout.segments * 6)
-    const lineGeometry = new LineSegmentsGeometry()
-    lineGeometry.setPositions(live)
-    lineGeometry.setColors(lineColors)
-    for (const name of ['instanceStart', 'instanceColorStart'] as const) {
-      ;(lineGeometry.attributes[name] as THREE.InterleavedBufferAttribute).data.setUsage(THREE.DynamicDrawUsage)
+    // Un solo arreglo en la tarjeta de video para todos los hilos; cada bloque lee su pedazo.
+    const lineBuffer = new THREE.InstancedInterleavedBuffer(live, 6, 1).setUsage(THREE.DynamicDrawUsage)
+    const colorBuffer = new THREE.InstancedInterleavedBuffer(lineColors, 6, 1)
+    const lineGeometries: LineSegmentsGeometry[] = []
+    for (let b = 0; b < layout.segBlocks.length; b += BLOCK_STRIDE) {
+      const start = layout.segBlocks[b]
+      const geometry = new LineSegmentsGeometry()
+      geometry.setAttribute('instanceStart', new THREE.InterleavedBufferAttribute(lineBuffer, 3, start * 6))
+      geometry.setAttribute('instanceEnd', new THREE.InterleavedBufferAttribute(lineBuffer, 3, start * 6 + 3))
+      geometry.setAttribute('instanceColorStart', new THREE.InterleavedBufferAttribute(colorBuffer, 3, start * 6))
+      geometry.setAttribute('instanceColorEnd', new THREE.InterleavedBufferAttribute(colorBuffer, 3, start * 6 + 3))
+      geometry.instanceCount = layout.segBlocks[b + 1] - start
+      // three.js la calcularía leyendo el arreglo desde el principio, sin mirar qué pedazo es de este bloque.
+      const [top, bottom] = [layout.segBlocks[b + 2], layout.segBlocks[b + 3]]
+      geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, (top + bottom) / 2, z), Math.hypot(layout.width, top - bottom))
+      lineGeometries.push(geometry)
     }
 
     const dotSize = Float32Array.from(layout.dotSize)
@@ -153,8 +170,8 @@ export function CosmicWeb({ layout, theme, colors, input, knife, z, visibleHeigh
 
     const cuts = createCuts(layout)
     if (testing()) cuts.history = []
-    return { live, lineColors, lineGeometry, dotSize, dotGeometry, haloGeometry, tipData, tipPos, tipInt, tipGeometry, baseSum, cuts }
-  }, [layout])
+    return { live, lineColors, lineBuffer, colorBuffer, lineGeometries, dotSize, dotGeometry, haloGeometry, tipData, tipPos, tipInt, tipGeometry, baseSum, cuts }
+  }, [layout, z])
 
   const materials = useMemo(
     () => ({
@@ -167,15 +184,15 @@ export function CosmicWeb({ layout, theme, colors, input, knife, z, visibleHeigh
   )
 
   const objects = useMemo(() => {
-    const lines = new LineSegments2(parts.lineGeometry, materials.line)
+    const lines = parts.lineGeometries.map(geometry => new LineSegments2(geometry, materials.line))
     const dots = new THREE.Points(parts.dotGeometry, materials.dot)
     const halos = new THREE.Points(parts.haloGeometry, materials.halo)
     const tips = new THREE.Points(parts.tipGeometry, materials.tip)
     halos.renderOrder = -6
-    lines.renderOrder = -5
+    for (const line of lines) line.renderOrder = -5
     dots.renderOrder = -4
     tips.renderOrder = -3
-    for (const object of [lines, dots, halos, tips]) object.frustumCulled = false
+    for (const object of [...lines, dots, halos, tips]) object.frustumCulled = false
     return { lines, dots, halos, tips }
   }, [parts, materials])
 
@@ -193,9 +210,7 @@ export function CosmicWeb({ layout, theme, colors, input, knife, z, visibleHeigh
         c[o + 2] = bg.b + (net.b - bg.b) * a
       }
     }
-    const colorBuffer = (parts.lineGeometry.attributes.instanceColorStart as THREE.InterleavedBufferAttribute).data
-    colorBuffer.clearUpdateRanges()
-    colorBuffer.needsUpdate = true
+    parts.colorBuffer.needsUpdate = true
     for (const [material, strength] of [
       [materials.dot, colors.dot],
       [materials.halo, colors.halo],
@@ -218,7 +233,7 @@ export function CosmicWeb({ layout, theme, colors, input, knife, z, visibleHeigh
 
   useEffect(
     () => () => {
-      parts.lineGeometry.dispose()
+      for (const geometry of parts.lineGeometries) geometry.dispose()
       parts.dotGeometry.dispose()
       parts.haloGeometry.dispose()
       parts.tipGeometry.dispose()
@@ -231,6 +246,23 @@ export function CosmicWeb({ layout, theme, colors, input, knife, z, visibleHeigh
     },
     [materials],
   )
+
+  // Qué se dibuja: solo los bloques que tocan la franja pedida.
+  useEffect(() => {
+    const range: [number, number] = [0, 0]
+    show.current = (from, to) => {
+      const top = -from + EDGE_PX
+      const bottom = -to - EDGE_PX
+      for (let i = 0; i < objects.lines.length; i++) objects.lines[i].visible = blockVisible(layout.segBlocks, i * BLOCK_STRIDE, top, bottom)
+      visibleRange(layout.dotBlocks, top, bottom, range)
+      parts.dotGeometry.setDrawRange(range[0], range[1] - range[0])
+      visibleRange(layout.haloBlocks, top, bottom, range)
+      parts.haloGeometry.setDrawRange(range[0], range[1] - range[0])
+    }
+    return () => {
+      show.current = null
+    }
+  }, [layout, objects, parts, show])
 
   const previous = useRef<{ x: number; y: number; t: number } | null>(null)
   const tipsShown = useRef(0)
@@ -276,6 +308,11 @@ export function CosmicWeb({ layout, theme, colors, input, knife, z, visibleHeigh
         return count
       },
       /** Dónde dibuja la escena la red en este momento: el corrimiento vertical del grupo, en píxeles. */
+      /** Cuántos tramos y puntos se mandaron a dibujar en el último cuadro. */
+      drawn: () => ({
+        segments: objects.lines.reduce((sum, line) => sum + (line.visible ? line.geometry.instanceCount : 0), 0),
+        dots: parts.dotGeometry.drawRange.count,
+      }),
       shift: () => {
         const g = group.current
         if (!g) return NaN
@@ -286,7 +323,7 @@ export function CosmicWeb({ layout, theme, colors, input, knife, z, visibleHeigh
       samples: () => seen.current,
       baseSum: parts.baseSum,
     })
-  }, [layout, parts, knife, toLayout])
+  }, [layout, parts, objects, knife, toLayout])
 
   useFrame(() => {
     const now = performance.now() / 1000
@@ -328,7 +365,7 @@ export function CosmicWeb({ layout, theme, colors, input, knife, z, visibleHeigh
     }
     const step = stepCuts(parts.cuts, layout, now, 1, parts.live, parts.dotSize, parts.tipData)
     if (step.segHi > step.segLo) {
-      const buffer = (parts.lineGeometry.attributes.instanceStart as THREE.InterleavedBufferAttribute).data
+      const buffer = parts.lineBuffer
       buffer.clearUpdateRanges()
       buffer.addUpdateRange(step.segLo * 6, (step.segHi - step.segLo) * 6)
       buffer.needsUpdate = true
@@ -356,7 +393,9 @@ export function CosmicWeb({ layout, theme, colors, input, knife, z, visibleHeigh
   return (
     <group ref={group}>
       <primitive object={objects.halos} />
-      <primitive object={objects.lines} />
+      {objects.lines.map((line, i) => (
+        <primitive key={i} object={line} />
+      ))}
       <primitive object={objects.dots} />
       <primitive object={objects.tips} />
     </group>

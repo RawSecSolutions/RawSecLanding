@@ -10,6 +10,7 @@ import { Guarantees } from '@/components/Guarantees'
 import { Hero } from '@/components/Hero'
 import { HowIWork } from '@/components/HowIWork'
 import { Loader } from '@/components/Loader'
+import { LoaderLock } from '@/components/LoaderLock'
 import { Nav } from '@/components/Nav'
 import { Services } from '@/components/Services'
 import { SiteStage } from '@/components/three/SiteStage'
@@ -62,6 +63,7 @@ const jsonLd = {
 export default function HomePage() {
   return (
     <>
+      <LoaderLock />
       <Loader />
       <Nav />
       <main id="contenido">
