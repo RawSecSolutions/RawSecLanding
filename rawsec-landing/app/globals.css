@@ -818,10 +818,22 @@ main,
   .cases {
     grid-template-columns: repeat(2, 1fr);
   }
+  /* Son cinco: la última ocupa la fila para no dejar un hueco. */
+  .cases > .case:last-child {
+    grid-column: 1 / -1;
+  }
 }
 @media (min-width: 1024px) {
+  /* Tres arriba y dos abajo, más anchas. */
   .cases {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .cases > .case,
+  .cases > .case:last-child {
+    grid-column: span 2;
+  }
+  .cases > .case:nth-child(n + 4) {
+    grid-column: span 3;
   }
 }
 .case {
