@@ -441,6 +441,11 @@ main[id] {
 .site-stage {
   position: fixed;
   inset: 0;
+  /* El alto con la barra del navegador escondida: si no, en el celular el lienzo cambia de tamaño cada
+     vez que la barra aparece o se va, y rehacerlo a mitad del scroll da un tirón. */
+  bottom: auto;
+  height: 100vh;
+  height: 100lvh;
   z-index: 0;
   opacity: 0;
   transition: opacity 0.8s ease;
@@ -1262,10 +1267,22 @@ main,
 /* ============ pantalla de carga ============ */
 /* El mismo fondo de la página, el Cristal-R que se dibuja, RAWSEC, la promesa y una barra que avanza
    con la carga de verdad (Loader.tsx). Queda bajo el grano, como el resto de la página. Si el
-   JavaScript falla, se va sola a los 7 segundos. */
+   JavaScript falla, se va sola a los 10 segundos. */
+/* Mientras se ve, la página de atrás no se mueve (LoaderLock.tsx). En computador se guarda el lugar de la
+   barra de scroll, para que la página no cambie de ancho al soltarla. */
+html[data-carga] {
+  overflow: hidden;
+  overscroll-behavior: none;
+  scrollbar-gutter: stable;
+}
 .loader {
   position: fixed;
   inset: 0;
+  /* Más alta que la ventana a propósito: si la barra del navegador se esconde, no se asoma la página por abajo. */
+  bottom: auto;
+  height: 100vh;
+  height: 100lvh;
+  touch-action: none;
   z-index: 80;
   display: grid;
   place-content: center;
@@ -1275,7 +1292,7 @@ main,
   background-image: var(--dot-grid);
   background-size: var(--dot-size);
   transition: opacity 0.45s ease, visibility 0s linear 0.45s;
-  animation: loader-salida 0.45s ease 7s forwards;
+  animation: loader-salida 0.45s ease 10s forwards;
 }
 .loader.is-out {
   opacity: 0;
@@ -1359,6 +1376,17 @@ main,
 @media print {
   .loader {
     display: none;
+  }
+}
+
+/* Con el dedo, barras lisas en vez de desenfocadas: con el 3D moviéndose abajo, el celular recalculaba el
+   desenfoque en cada cuadro, y era para un fondo que ya tapaba el 90 %. */
+@media (pointer: coarse) {
+  .nav,
+  .contact-bar {
+    background: var(--bg);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 }
 

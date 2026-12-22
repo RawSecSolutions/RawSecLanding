@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { centerOn, crystalCenter, expectCrystal, finger, openWith3D, scrollToFraction, web } from './helpers'
+import { centerOn, crystalCenter, expectCrystal, finger, openWith3D, scrollToFraction, watch, web } from './helpers'
 
 test('en celular está la misma red cósmica, en toda la página', async ({ page }) => {
   await openWith3D(page)
@@ -81,4 +81,46 @@ test('el logo de abajo también sigue al dedo, y la red tampoco se corta ahí', 
   await send('touchEnd')
   await page.waitForTimeout(1500)
   expect(await web<number>(page, 'total')).toBe(0)
+})
+
+test('mientras carga, deslizar el dedo no mueve la página de atrás; al irse la carga, sí', async ({ page }) => {
+  await watch(page)
+  // La letra llega tarde, así la pantalla de carga dura lo suficiente para probarla.
+  let deliver = () => {}
+  const late = new Promise<void>(resolve => (deliver = resolve))
+  await page.route('**/*.woff2', async route => {
+    await late
+    await route.continue()
+  })
+  await page.goto('/?cristal=forzar', { waitUntil: 'commit' })
+  await page.waitForSelector('.loader')
+  const send = await finger(page)
+  const swipe = async () => {
+    await send('touchStart', 200, 700)
+    for (let y = 680; y >= 200; y -= 40) await send('touchMove', 200, y)
+    await send('touchEnd')
+  }
+  await swipe()
+  const during = await page.evaluate(() => ({ locked: 'carga' in document.documentElement.dataset, scroll: window.scrollY }))
+  expect(during).toEqual({ locked: true, scroll: 0 })
+  // Tapa la ventana entera.
+  const box = (await page.locator('.loader').boundingBox())!
+  expect(box.y).toBeLessThanOrEqual(0)
+  expect(box.y + box.height).toBeGreaterThanOrEqual(page.viewportSize()!.height)
+
+  deliver()
+  await page.waitForFunction(() => !document.querySelector('.loader'), null, { timeout: 60_000 })
+  await swipe()
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100)
+})
+
+test('cada cuadro dibuja solo la red que se ve, no la de toda la página', async ({ page }) => {
+  await openWith3D(page)
+  const total = await web<number>(page, 'segments')
+  for (const fraction of [0, 0.5, 1]) {
+    await scrollToFraction(page, fraction)
+    const drawn = await web<{ segments: number; dots: number }>(page, 'drawn')
+    expect(drawn.segments).toBeGreaterThan(150)
+    expect(drawn.segments).toBeLessThan(total * 0.3)
+  }
 })

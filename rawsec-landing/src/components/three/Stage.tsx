@@ -1,15 +1,17 @@
 'use client'
 
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { Environment, Lightformer, PerformanceMonitor } from '@react-three/drei'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { Environment, Lightformer } from '@react-three/drei'
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import type { StageTier, ThemeName } from './capability'
 import type { WebLayout } from './cosmic-web'
 import { CosmicWeb } from './CosmicWeb'
 import { CRYSTAL_HEIGHT, useCrystalGeometry } from './crystal-geometry'
+import { crystalBox, crystalRect, type Box } from './crystal-window'
 import { useInput, type Input } from './input'
 import { lookDirection, lookTarget } from './look'
+import { createPace, startDpr, stepPace } from './pace'
 import { WEB_Z } from './page-measure'
 import { probe } from './probe'
 
@@ -20,6 +22,10 @@ import { probe } from './probe'
  * mouse corta como un cuchillo y que se vuelve a tejer sola; el dedo no la toca. Adelante, los dos
  * cristales de vidrio con la R adentro, cada uno sobre su lugar (CrystalSpot), que refractan la red
  * y miran siempre al mouse o al dedo.
+ *
+ * Cada cuadro se dibuja en dos partes (Painter): el fondo y la red en toda la ventana, y después cada
+ * cristal que se ve, solo en su recuadro. La copia que el vidrio refracta mide lo que mide el
+ * recuadro y no la pantalla entera, que era lo más caro del cuadro.
  */
 
 /** Igual que la grilla del fondo en globals.css: un punto de 1 px de radio cada 24 px. */
@@ -72,6 +78,19 @@ const VIS_H = 2 * Math.tan(THREE.MathUtils.degToRad(FOV / 2)) * BASE_Z
 const CRYSTAL_FILL = 0.78
 const CRYSTAL_LIFT = 0.05
 
+/** Lo que las piezas de la escena le dejan al Painter para dibujar cada cuadro. */
+type Shared = {
+  /** El material del fondo: necesita saber qué pedazo de la ventana se está dibujando. */
+  backdrop: React.MutableRefObject<THREE.ShaderMaterial | null>
+  showWeb: React.MutableRefObject<((from: number, to: number) => void) | null>
+  crystals: React.MutableRefObject<Partial<Record<CrystalName, CrystalView>>>
+  /** Los primeros cuadros se dibujan los dos cristales aunque no se vean, para que quede todo creado durante la carga. */
+  warming: React.MutableRefObject<boolean>
+}
+
+/** Un cristal: su grupo, si se ve, dónde está su centro en la ventana y qué tamaño tiene su recuadro (en píxeles CSS). */
+type CrystalView = { group: THREE.Group | null; shown: boolean; x: number; y: number; box: Box }
+
 // ---------- el fondo: color, franjas alternas y grilla de puntos, pegados a la página ----------
 
 const BACKDROP_VERTEX = /* glsl */ `
@@ -110,7 +129,7 @@ void main() {
 `
 
 /** El fondo del lienzo: el de la página. Es opaco, así el vidrio lo refracta. */
-function Backdrop({ colors, bands, still, stillBackground }: { colors: Palette; bands: [number, number][]; still: boolean; stillBackground?: string }) {
+function Backdrop({ colors, bands, still, stillBackground, shared }: { shared: Shared; colors: Palette; bands: [number, number][]; still: boolean; stillBackground?: string }) {
   const size = useThree(s => s.size)
   const material = useMemo(
     () =>
@@ -150,7 +169,13 @@ function Backdrop({ colors, bands, still, stillBackground }: { colors: Palette; 
     material.uniforms.uBandCount.value = count
   }, [bands, material])
 
-  useEffect(() => () => material.dispose(), [material])
+  useEffect(() => {
+    shared.backdrop.current = material
+    return () => {
+      shared.backdrop.current = null
+      material.dispose()
+    }
+  }, [material, shared])
 
   useFrame(() => {
     material.uniforms.uSize.value.set(size.width, size.height)
@@ -189,12 +214,13 @@ type CrystalProps = {
   still: boolean
   colors: Palette
   input: React.MutableRefObject<Input>
+  shared: Shared
 }
 
 /** Dónde está el lugar del cristal en la página (en píxeles de la página). */
 type Spot = { x: number; y: number; w: number; h: number; ok: boolean }
 
-function Crystal({ name, still, colors, input }: CrystalProps) {
+function Crystal({ name, still, colors, input, shared }: CrystalProps) {
   const holder = useRef<THREE.Group>(null)
   const spinner = useRef<THREE.Group>(null)
   const spot = useRef<Spot>({ x: 0, y: 0, w: 0, h: 0, ok: false })
@@ -230,11 +256,19 @@ function Crystal({ name, still, colors, input }: CrystalProps) {
     const cx = b.x + b.w / 2 - window.scrollX
     const cy = b.y + b.h / 2 - window.scrollY
     const onScreen = shown && b.ok && cy + b.h > -vh * 0.25 && cy - b.h < vh * 1.25
-    h.visible = onScreen
-    if (!onScreen) return
     const k = VIS_H / Math.max(1, vh)
     const boxH = b.h * k
     const scale = (boxH * CRYSTAL_FILL) / CRYSTAL_HEIGHT
+    // Lo que necesita el Painter: si se dibuja y en qué recuadro.
+    const drawn = onScreen || (shared.warming.current && shown && b.ok)
+    const view = (shared.crystals.current[name] ??= { group: null, shown: false, x: 0, y: 0, box: { w: 0, h: 0 } })
+    view.group = h
+    view.shown = drawn
+    view.x = cx
+    view.y = cy - b.h * CRYSTAL_LIFT
+    if (b.ok && !still) view.box = crystalBox(scale / k, cx - vw / 2, vh, BASE_Z / k)
+    h.visible = drawn
+    if (!drawn) return
     h.scale.setScalar(scale)
     if (still) {
       // De frente, con el lente corrido para que quede sobre su lugar: así salen igual que antes.
@@ -336,16 +370,78 @@ function Crystal({ name, still, colors, input }: CrystalProps) {
   )
 }
 
+// ---------- cada cuadro ----------
+
+/**
+ * Dibuja el cuadro: primero el fondo y la red en toda la ventana, después cada cristal en su
+ * recuadro, con la misma cámara recortada. La imagen es la misma que dibujando todo junto, pero el
+ * vidrio cuesta O(recuadro) y no O(pantalla). Si no hay cristal a la vista, es una sola pasada.
+ */
+function Painter({ shared }: { shared: Shared }) {
+  const own = useMemo(() => ({ camera: new THREE.PerspectiveCamera(), rect: { x: 0, y: 0, w: 0, h: 0 }, box: { w: 0, h: 0 } }), [])
+  // Con prioridad 1, React Three Fiber deja de dibujar por su cuenta y corre después de mover todo.
+  useFrame(({ gl, scene, camera, size, viewport }) => {
+    const views = shared.crystals.current
+    const list = [views.hero, views.final]
+    const scrollX = window.scrollX
+    const scrollY = window.scrollY
+    for (const view of list) if (view?.group) view.group.visible = false
+    shared.showWeb.current?.(scrollY, scrollY + size.height)
+    gl.render(scene, camera)
+
+    // Los dos recuadros del mismo tamaño: así la copia para el vidrio no se rehace al pasar de uno a otro.
+    const box = own.box
+    box.w = 0
+    box.h = 0
+    for (const view of list) {
+      if (!view) continue
+      box.w = Math.max(box.w, view.box.w)
+      box.h = Math.max(box.h, view.box.h)
+    }
+    const dpr = viewport.dpr
+    const fullW = Math.round(size.width * dpr)
+    const fullH = Math.round(size.height * dpr)
+    const backdrop = shared.backdrop.current
+    for (const view of list) {
+      if (!view?.group || !view.shown || !box.w) continue
+      const r = crystalRect(box, view.x, view.y, dpr, own.rect)
+      const cam = own.camera
+      cam.copy(camera as THREE.PerspectiveCamera, false)
+      cam.setViewOffset(fullW, fullH, r.x, r.y, r.w, r.h)
+      if (backdrop) {
+        backdrop.uniforms.uSize.value.set(r.w / dpr, r.h / dpr)
+        backdrop.uniforms.uScroll.value.set(scrollX + r.x / dpr, scrollY + r.y / dpr)
+      }
+      shared.showWeb.current?.(scrollY + r.y / dpr, scrollY + (r.y + r.h) / dpr)
+      view.group.visible = true
+      const y = (fullH - r.y - r.h) / dpr
+      gl.setViewport(r.x / dpr, y, r.w / dpr, r.h / dpr)
+      gl.setScissor(r.x / dpr, y, r.w / dpr, r.h / dpr)
+      gl.setScissorTest(true)
+      gl.autoClear = false
+      gl.render(scene, cam)
+      gl.autoClear = true
+      gl.setScissorTest(false)
+      gl.setViewport(0, 0, size.width, size.height)
+      view.group.visible = false
+    }
+    for (const view of list) if (view?.group) view.group.visible = view.shown
+  }, 1)
+  return null
+}
+
 // ---------- cuándo está listo ----------
 
 /**
  * Avisa en dos pasos: «listo» cuando, con los materiales ya armados en la tarjeta de video,
- * dibujó sus primeros cuadros, y «fluido» cuando ya van varios cuadros seguidos sin saltos.
- * Recién ahí se va la pantalla de carga, así la página no aparece a tirones.
+ * dibujó sus primeros cuadros, y «fluido» cuando encontró la resolución con la que corre sin saltos
+ * (pace.ts). Recién ahí se va la pantalla de carga, así la página no aparece a tirones.
  */
-function Ready({ armed, forced, onReady, onSmooth }: { armed: boolean; forced: boolean; onReady: () => void; onSmooth: () => void }) {
+function Ready({ armed, forced, tier, still, shared, onDpr, onReady, onSmooth }: { armed: boolean; forced: boolean; tier: StageTier; still: boolean; shared: Shared; onDpr: (dpr: number) => void; onReady: () => void; onSmooth: () => void }) {
   const { gl, scene, camera } = useThree()
-  const state = useRef({ compiled: false, frames: 0, good: 0, readyAt: 0, done: false })
+  const state = useRef({ compiled: false, frames: 0, readyAt: 0, done: false })
+  const pace = useRef(createPace(startDpr(window.devicePixelRatio || 1, tier === 'media')))
+  const quietAt = useRef(0)
 
   useEffect(() => {
     if (!armed) return
@@ -361,19 +457,42 @@ function Ready({ armed, forced, onReady, onSmooth }: { armed: boolean; forced: b
     }
   }, [armed, gl, scene, camera])
 
+  // Para no cambiar la resolución a mitad de un scroll.
+  useEffect(() => {
+    const busy = () => {
+      quietAt.current = performance.now() + 250
+    }
+    const events = ['scroll', 'touchstart', 'touchmove', 'pointermove'] as const
+    for (const name of events) window.addEventListener(name, busy, { passive: true })
+    return () => {
+      for (const name of events) window.removeEventListener(name, busy)
+    }
+  }, [])
+
   useFrame((_, delta) => {
     const s = state.current
-    if (!armed || !s.compiled || s.done) return
-    s.frames++
-    if (s.frames === 3) {
-      s.readyAt = performance.now()
-      onReady()
+    if (!armed || !s.compiled) return
+    if (s.frames < 3) {
+      if (++s.frames === 3) {
+        shared.warming.current = false
+        s.readyAt = performance.now()
+        onReady()
+      }
       return
     }
-    if (s.frames < 3) return
-    s.good = delta < 1 / 30 ? s.good + 1 : 0
     // Con WebGL por software (las pruebas) nunca va fluido: basta con unos cuadros más.
-    if (s.good >= 8 || (forced && s.frames >= 6) || performance.now() - s.readyAt > 2500) {
+    if (forced || still) {
+      if (!s.done && ++s.frames >= 6) {
+        s.done = true
+        onSmooth()
+      }
+      return
+    }
+    const p = pace.current
+    // Un cuadro de más de un cuarto de segundo es el lienzo que despierta o la pestaña que vuelve, no el ritmo.
+    if (delta < 0.25 && stepPace(p, delta * 1000, performance.now() > quietAt.current)) onDpr(p.dpr)
+    if (!s.done && (p.smooth || performance.now() - s.readyAt > 3000)) {
+      p.smooth = true
       s.done = true
       onSmooth()
     }
@@ -388,8 +507,13 @@ function Code({ onCode }: { onCode: () => void }) {
   return null
 }
 
-function Scene({ tier, theme, still, stillBackground, layout, bands, cutting, forced, onCode, onReady, onSmooth }: Omit<StageProps, 'awake'>) {
+const Scene = memo(function Scene({ tier, theme, still, stillBackground, layout, bands, cutting, forced, onDpr, onCode, onReady, onSmooth }: Omit<StageProps, 'awake'> & { onDpr: (dpr: number) => void }) {
   const colors = PALETTE[theme]
+  const backdrop = useRef<THREE.ShaderMaterial | null>(null)
+  const showWeb = useRef<((from: number, to: number) => void) | null>(null)
+  const crystals = useRef<Partial<Record<CrystalName, CrystalView>>>({})
+  const warming = useRef(!still)
+  const shared = useMemo<Shared>(() => ({ backdrop, showWeb, crystals, warming }), [])
   const input = useInput()
   const webColors = useMemo(() => {
     // La red se mezcla «a tinta» sobre el fondo: su color base es el más claro de los dos fondos en
@@ -401,7 +525,7 @@ function Scene({ tier, theme, still, stillBackground, layout, bands, cutting, fo
     <>
       <Code onCode={onCode} />
       <color attach="background" args={[still ? (stillBackground ?? colors.bg) : colors.bg]} />
-      <Backdrop colors={colors} bands={bands} still={still} stillBackground={stillBackground} />
+      <Backdrop colors={colors} bands={bands} still={still} stillBackground={stillBackground} shared={shared} />
       <ambientLight intensity={0.55} />
       <directionalLight position={[3, 5, 4]} intensity={1.1} />
       {still || !layout ? null : (
@@ -415,10 +539,11 @@ function Scene({ tier, theme, still, stillBackground, layout, bands, cutting, fo
           visibleHeight={VIS_H}
           cameraZ={BASE_Z}
           cutting={cutting}
+          show={showWeb}
         />
       )}
-      <Crystal name="hero" still={still} colors={colors} input={input} />
-      <Crystal name="final" still={still} colors={colors} input={input} />
+      <Crystal name="hero" still={still} colors={colors} input={input} shared={shared} />
+      <Crystal name="final" still={still} colors={colors} input={input} shared={shared} />
       {/* Estudio de fotos: fondo del color de la página, barras de luz a los lados y arriba (no al frente,
           así la cara del cristal queda limpia y solo brillan los bordes), un piso oscuro que define la base
           y un anillo verde de la marca abajo a la izquierda. Se dibuja una sola vez. */}
@@ -430,10 +555,11 @@ function Scene({ tier, theme, still, stillBackground, layout, bands, cutting, fo
         <Lightformer form="rect" color={colors.floor} intensity={1} position={[0, -6, 0]} rotation-x={-Math.PI / 2} scale={[20, 20, 1]} />
         <Lightformer form="ring" color={colors.net} intensity={2.5} position={[-5, -3, 0.5]} rotation-y={Math.PI / 2.5} scale={2.5} />
       </Environment>
-      <Ready armed={still || Boolean(layout)} forced={forced} onReady={onReady} onSmooth={onSmooth} />
+      {still ? null : <Painter shared={shared} />}
+      <Ready armed={still || Boolean(layout)} forced={forced} tier={tier} still={still} shared={shared} onDpr={onDpr} onReady={onReady} onSmooth={onSmooth} />
     </>
   )
-}
+})
 
 export type StageProps = {
   tier: StageTier
@@ -453,18 +579,19 @@ export type StageProps = {
   onSmooth: () => void
 }
 
-export default function Stage(props: StageProps) {
-  const { awake, still, tier } = props
-  // Parte en 1,5 (computador) o 1,75 (celular, que tiene más píxeles por pulgada) y sube o baja
-  // según cómo le va al equipo, entre 1 y 2.
-  const maxDpr = 2
-  const [dpr, setDpr] = useState(() => (still ? 2 : Math.min(window.devicePixelRatio || 1, tier === 'media' ? 1.75 : 1.5)))
+export default function Stage({ awake, ...scene }: StageProps) {
+  const { still, tier } = scene
+  // La resolución se elige durante la carga y después solo puede bajar, con la página quieta (pace.ts).
+  const [dpr, setDpr] = useState(() => (still ? 2 : startDpr(window.devicePixelRatio || 1, tier === 'media')))
+  const onDpr = useCallback((next: number) => setDpr(next), [])
   return (
     <Canvas
       className="stage-canvas"
       flat
       dpr={dpr}
       frameloop={awake ? 'always' : 'never'}
+      // El lienzo es fijo: no hace falta volver a medir dónde está con cada scroll.
+      resize={{ scroll: false }}
       camera={{ position: [0, 0, BASE_Z], fov: FOV, near: 0.1, far: 40 }}
       gl={{ antialias: true, alpha: false, powerPreference: 'high-performance', stencil: false }}
       onCreated={({ gl }) => {
@@ -472,15 +599,7 @@ export default function Stage(props: StageProps) {
       }}
       aria-hidden="true"
     >
-      {still ? null : (
-        <PerformanceMonitor
-          flipflops={3}
-          onIncline={() => setDpr(d => Math.min(maxDpr, d + 0.25))}
-          onDecline={() => setDpr(d => Math.max(1, d - 0.25))}
-          onFallback={() => setDpr(1)}
-        />
-      )}
-      <Scene {...props} />
+      <Scene {...scene} onDpr={onDpr} />
     </Canvas>
   )
 }

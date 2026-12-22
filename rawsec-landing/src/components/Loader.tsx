@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { probe } from '@/components/three/probe'
 import { loaderState } from '@/lib/loader-plan'
 import { onPhase, reachedPhases, reachPhase } from '@/lib/stage-events'
@@ -9,14 +9,51 @@ import { onPhase, reachedPhases, reachPhase } from '@/lib/stage-events'
  * La pantalla de carga de la portada. Tapa la página mientras carga la letra y el 3D (la red
  * cósmica y los cristales) y se va cuando el 3D ya corre fluido, así la página no aparece a
  * tirones. Si el equipo no corre el 3D, se va apenas carga la letra. Nunca dura más de
- * 4,5 segundos: si el 3D tarda más, aparece después, detrás del contenido.
+ * 8 segundos: si el 3D tarda más, aparece después, detrás del contenido.
  *
- * Viene en el HTML, así se ve desde el primer momento. Sin JavaScript no se muestra (layout.tsx),
- * y si el JavaScript falla, el CSS la saca sola a los 7 segundos.
+ * Mientras está, la página de atrás no se mueve: LoaderLock la deja fija antes de que se pinte nada y
+ * acá se suelta. Viene en el HTML, así se ve desde el primer momento. Sin JavaScript no se muestra
+ * (layout.tsx), y si el JavaScript falla, se va sola a los 10 segundos y la página se suelta.
  */
+/** Suelta el scroll de la página. */
+const unlock = () => {
+  delete document.documentElement.dataset.carga
+}
+
 export function Loader() {
   const [state, setState] = useState<'on' | 'out' | 'off'>('on')
   const [progress, setProgress] = useState(0.08)
+  const box = useRef<HTMLDivElement>(null)
+
+  /** Si hay un dedo puesto en la pantalla de carga, y si ya le toca salir de la página. */
+  const touch = useRef({ held: false, leave: false })
+
+  useEffect(() => {
+    const element = box.current
+    if (!element) return
+    // Safari en iPhone deja arrastrar la página aunque esté fija: aquí el dedo no arrastra nada.
+    const hold = (event: TouchEvent) => {
+      touch.current.held = true
+      if (event.type === 'touchmove' && event.cancelable) event.preventDefault()
+    }
+    // Si se sacara del todo con un dedo encima, el navegador no avisaría cuando se levanta y el
+    // cristal se quedaría mirando ese punto: espera a que lo suelte.
+    const release = (event: TouchEvent) => {
+      if (event.touches.length) return
+      touch.current.held = false
+      if (touch.current.leave) setTimeout(() => setState('off'), 0)
+    }
+    element.addEventListener('touchstart', hold, { passive: true })
+    element.addEventListener('touchmove', hold, { passive: false })
+    element.addEventListener('touchend', release)
+    element.addEventListener('touchcancel', release)
+    return () => {
+      element.removeEventListener('touchstart', hold)
+      element.removeEventListener('touchmove', hold)
+      element.removeEventListener('touchend', release)
+      element.removeEventListener('touchcancel', release)
+    }
+  }, [])
 
   useEffect(() => {
     let alive = true
@@ -40,7 +77,12 @@ export function Loader() {
       timer = setTimeout(() => {
         if (!alive) return
         setState('out')
-        timer = setTimeout(() => alive && setState('off'), 500)
+        unlock()
+        timer = setTimeout(() => {
+          if (!alive) return
+          touch.current.leave = true
+          if (!touch.current.held) setState('off')
+        }, 500)
       }, 160)
     }
 
@@ -54,12 +96,13 @@ export function Loader() {
       stop?.()
       clearInterval(tick)
       clearTimeout(timer)
+      unlock()
     }
   }, [])
 
   if (state === 'off') return null
   return (
-    <div className={`loader${state === 'out' ? ' is-out' : ''}`} aria-hidden="true">
+    <div ref={box} className={`loader${state === 'out' ? ' is-out' : ''}`} aria-hidden="true">
       <div className="loader-lockup">
         <svg className="loader-mark" viewBox="0 0 120 150" width="52" height="65">
           <path className="loader-hex" pathLength={1} d="M60 6 L108 40 L108 110 L60 144 L12 110 L12 40 Z" fill="none" stroke="currentColor" strokeWidth="9" strokeLinejoin="miter" />

@@ -69,13 +69,13 @@ function usePage(enabled: boolean): { built: PageMeasure | null; bands: [number,
       timer = setTimeout(update, 350)
     }
     ;(document.fonts?.ready ?? Promise.resolve()).then(update, update)
-    window.addEventListener('resize', later)
+    // Basta con el tamaño del cuerpo de la página. En el celular la ventana también cambia de alto
+    // cada vez que se esconde la barra del navegador, y ahí no hay nada que volver a medir.
     const observer = new ResizeObserver(later)
     observer.observe(document.body)
     return () => {
       alive = false
       clearTimeout(timer)
-      window.removeEventListener('resize', later)
       observer.disconnect()
     }
   }, [enabled])

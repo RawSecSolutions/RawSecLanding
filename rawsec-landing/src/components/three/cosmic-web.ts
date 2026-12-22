@@ -14,6 +14,8 @@
  * bordes de las celdas de Voronoi de esos centros son los hilos.
  */
 
+import { orderByHeight } from './web-order'
+
 export type Rect = { x0: number; y0: number; x1: number; y1: number }
 /** Una zona tranquila: cuánto baja la red ahí (0,45 = queda al 55 %). */
 export type QuietRect = Rect & { amount?: number }
@@ -69,6 +71,11 @@ export type WebLayout = {
   haloPos: Float32Array
   haloSize: Float32Array
   haloInt: Float32Array
+
+  /** Los tramos, los puntos y los brillos van de arriba hacia abajo, en bloques (web-order.ts): se dibujan solo los que se ven. */
+  segBlocks: Float64Array
+  dotBlocks: Float64Array
+  haloBlocks: Float64Array
 
   /** Grilla espacial de los tramos (CSR), para que el corte del mouse mire solo lo que tiene cerca. */
   grid: { x0: number; y0: number; cell: number; cols: number; rows: number; start: Int32Array; items: Int32Array }
@@ -320,7 +327,6 @@ export function buildCosmicWeb(plan: WebPlan): WebLayout {
 
   const segBase: number[] = []
   const segInt: number[] = []
-  const segFil: number[] = []
   const segT0: number[] = []
   const segT1: number[] = []
   const filStart: number[] = []
@@ -373,7 +379,7 @@ export function buildCosmicWeb(plan: WebPlan): WebLayout {
     }
     const total = cum[pieces]
     const f = filLen.length
-    filStart.push(segFil.length)
+    filStart.push(segT0.length)
     filCount.push(pieces)
     filLen.push(total)
     for (let p = 0; p < pieces; p++) {
@@ -385,7 +391,6 @@ export function buildCosmicWeb(plan: WebPlan): WebLayout {
         strength * (0.6 + 0.4 * (1 - Math.sin(Math.PI * ua))) * calm(px[p], py[p]),
         strength * (0.6 + 0.4 * (1 - Math.sin(Math.PI * ub))) * calm(px[p + 1], py[p + 1]),
       )
-      segFil.push(f)
       segT0.push(cum[p])
       segT1.push(cum[p + 1])
     }
@@ -470,8 +475,12 @@ export function buildCosmicWeb(plan: WebPlan): WebLayout {
     }
   }
 
-  // 7. Grilla espacial de los tramos, para cortar sin recorrer todos.
-  const segments = segFil.length
+  // 7. De arriba hacia abajo, en bloques: cada cuadro dibuja solo los que toca la ventana.
+  const sorted = sortWeb({ segBase, segInt, segT0, segT1, filStart, filCount, filLen, filDotStart, filDotCount, dotPos, dotSize, dotInt, dotPhase, dotT, haloPos, haloSize, haloInt })
+
+  // 8. Grilla espacial de los tramos, para cortar sin recorrer todos.
+  const base = sorted.segBase
+  const segments = sorted.segments
   const cell = 34
   const x0 = -halfW - margin * 1.5
   const y0 = -H - margin * 1.5
@@ -482,10 +491,10 @@ export function buildCosmicWeb(plan: WebPlan): WebLayout {
   const ranges = new Int32Array(segments * 4)
   for (let s = 0; s < segments; s++) {
     const o = s * 6
-    const c0 = cellOf(Math.min(segBase[o], segBase[o + 3]), x0, gcols)
-    const c1 = cellOf(Math.max(segBase[o], segBase[o + 3]), x0, gcols)
-    const r0 = cellOf(Math.min(segBase[o + 1], segBase[o + 4]), y0, grows)
-    const r1 = cellOf(Math.max(segBase[o + 1], segBase[o + 4]), y0, grows)
+    const c0 = cellOf(Math.min(base[o], base[o + 3]), x0, gcols)
+    const c1 = cellOf(Math.max(base[o], base[o + 3]), x0, gcols)
+    const r0 = cellOf(Math.min(base[o + 1], base[o + 4]), y0, grows)
+    const r1 = cellOf(Math.max(base[o + 1], base[o + 4]), y0, grows)
     ranges.set([c0, c1, r0, r1], s * 4)
     for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) counts[r * gcols + c + 1]++
   }
@@ -500,30 +509,134 @@ export function buildCosmicWeb(plan: WebPlan): WebLayout {
   return {
     width: W,
     height: H,
-    segments,
-    segBase: Float32Array.from(segBase),
-    segInt: Float32Array.from(segInt),
-    segFil: Int32Array.from(segFil),
-    segT0: Float32Array.from(segT0),
-    segT1: Float32Array.from(segT1),
-    filaments: filLen.length,
-    filStart: Int32Array.from(filStart),
-    filCount: Int32Array.from(filCount),
-    filLen: Float32Array.from(filLen),
-    filDotStart: Int32Array.from(filDotStart),
-    filDotCount: Int32Array.from(filDotCount),
-    dots: dotInt.length,
-    dotPos: Float32Array.from(dotPos),
-    dotSize: Float32Array.from(dotSize),
-    dotInt: Float32Array.from(dotInt),
-    dotPhase: Float32Array.from(dotPhase),
-    dotT: Float32Array.from(dotT),
-    halos: haloInt.length,
-    haloPos: Float32Array.from(haloPos),
-    haloSize: Float32Array.from(haloSize),
-    haloInt: Float32Array.from(haloInt),
+    ...sorted,
     grid: { x0, y0, cell, cols: gcols, rows: grows, start: counts, items },
   }
+}
+
+type RawWeb = Record<
+  | 'segBase' | 'segInt' | 'segT0' | 'segT1'
+  | 'filStart' | 'filCount' | 'filLen' | 'filDotStart' | 'filDotCount'
+  | 'dotPos' | 'dotSize' | 'dotInt' | 'dotPhase' | 'dotT'
+  | 'haloPos' | 'haloSize' | 'haloInt',
+  number[]
+>
+
+/** Copia `count` elementos de `size` números, desde `from` en `source` hasta `to` en `target`. */
+function copy(target: Float32Array, to: number, source: number[], from: number, count: number, size: number) {
+  for (let i = 0; i < count * size; i++) target[to * size + i] = source[from * size + i]
+}
+
+/**
+ * La misma red, con sus piezas ordenadas de arriba hacia abajo. Los tramos de un hilo siguen juntos
+ * y en su orden, y sus galaxias también (el cuchillo cuenta con eso).
+ */
+function sortWeb(raw: RawWeb): Omit<WebLayout, 'width' | 'height' | 'grid'> {
+  const segments = raw.segT0.length
+  const filaments = raw.filLen.length
+  const dots = raw.dotInt.length
+  const halos = raw.haloInt.length
+
+  const tops = new Float64Array(filaments)
+  const bottoms = new Float64Array(filaments)
+  for (let f = 0; f < filaments; f++) {
+    let top = -Infinity
+    let bottom = Infinity
+    for (let s = raw.filStart[f]; s < raw.filStart[f] + raw.filCount[f]; s++) {
+      top = Math.max(top, raw.segBase[s * 6 + 1], raw.segBase[s * 6 + 4])
+      bottom = Math.min(bottom, raw.segBase[s * 6 + 1], raw.segBase[s * 6 + 4])
+    }
+    tops[f] = top
+    bottoms[f] = bottom
+  }
+  const lines = orderByHeight(tops, bottoms, raw.filCount)
+  const out = {
+    segments,
+    segBase: new Float32Array(segments * 6),
+    segInt: new Float32Array(segments * 2),
+    segFil: new Int32Array(segments),
+    segT0: new Float32Array(segments),
+    segT1: new Float32Array(segments),
+    filaments,
+    filStart: new Int32Array(filaments),
+    filCount: new Int32Array(filaments),
+    filLen: new Float32Array(filaments),
+    filDotStart: new Int32Array(filaments),
+    filDotCount: new Int32Array(filaments),
+    dots,
+    dotPos: new Float32Array(dots * 3),
+    dotSize: new Float32Array(dots),
+    dotInt: new Float32Array(dots),
+    dotPhase: new Float32Array(dots),
+    dotT: new Float32Array(dots),
+    halos,
+    haloPos: new Float32Array(halos * 3),
+    haloSize: new Float32Array(halos),
+    haloInt: new Float32Array(halos),
+    segBlocks: lines.blocks,
+  }
+  const place = new Int32Array(filaments)
+  let at = 0
+  for (let f = 0; f < filaments; f++) {
+    const old = lines.order[f]
+    const from = raw.filStart[old]
+    const count = raw.filCount[old]
+    place[old] = f
+    out.filStart[f] = at
+    out.filCount[f] = count
+    out.filLen[f] = raw.filLen[old]
+    copy(out.segBase, at, raw.segBase, from, count, 6)
+    copy(out.segInt, at, raw.segInt, from, count, 2)
+    copy(out.segT0, at, raw.segT0, from, count, 1)
+    copy(out.segT1, at, raw.segT1, from, count, 1)
+    out.segFil.fill(f, at, at + count)
+    at += count
+  }
+
+  // Las galaxias de un hilo van juntas; los puntos de los cúmulos y las estrellas, de a uno. Los
+  // puntos de los hilos están primero, hilo por hilo, y después todos los sueltos.
+  const loose = filaments ? raw.filDotStart[filaments - 1] + raw.filDotCount[filaments - 1] : 0
+  const pieces = filaments + dots - loose
+  const first = (piece: number) => (piece < filaments ? raw.filDotStart[piece] : loose + piece - filaments)
+  const counts = new Int32Array(pieces).fill(1)
+  const dotTops = new Float64Array(pieces)
+  const dotBottoms = new Float64Array(pieces)
+  for (let piece = 0; piece < pieces; piece++) {
+    if (piece < filaments) counts[piece] = raw.filDotCount[piece]
+    let top = -Infinity
+    let bottom = Infinity
+    for (let d = first(piece); d < first(piece) + counts[piece]; d++) {
+      top = Math.max(top, raw.dotPos[d * 3 + 1])
+      bottom = Math.min(bottom, raw.dotPos[d * 3 + 1])
+    }
+    dotTops[piece] = top
+    dotBottoms[piece] = bottom
+  }
+  const points = orderByHeight(dotTops, dotBottoms, counts)
+  at = 0
+  for (const piece of points.order) {
+    const from = first(piece)
+    const count = counts[piece]
+    if (piece < filaments) {
+      out.filDotStart[place[piece]] = at
+      out.filDotCount[place[piece]] = count
+    }
+    copy(out.dotPos, at, raw.dotPos, from, count, 3)
+    copy(out.dotSize, at, raw.dotSize, from, count, 1)
+    copy(out.dotInt, at, raw.dotInt, from, count, 1)
+    copy(out.dotPhase, at, raw.dotPhase, from, count, 1)
+    copy(out.dotT, at, raw.dotT, from, count, 1)
+    at += count
+  }
+
+  const haloY = raw.haloInt.map((_, h) => raw.haloPos[h * 3 + 1])
+  const glows = orderByHeight(haloY, haloY, new Int32Array(halos).fill(1))
+  glows.order.forEach((old, h) => {
+    copy(out.haloPos, h, raw.haloPos, old, 1, 3)
+    copy(out.haloSize, h, raw.haloSize, old, 1, 1)
+    copy(out.haloInt, h, raw.haloInt, old, 1, 1)
+  })
+  return { ...out, dotBlocks: points.blocks, haloBlocks: glows.blocks }
 }
 
 /** Los arreglos de la red, para mandarlos de un hilo a otro sin copiarlos. */
