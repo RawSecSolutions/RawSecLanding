@@ -202,7 +202,8 @@ export const STEPS = {
 
 export const CASES = {
   title: 'Proyectos reales',
-  lead: 'Negocios de La Serena que ya trabajaron conmigo. Si quieres, te paso su contacto para que les preguntes.',
+  // Ofrece solo el contacto de los tres de La Serena. Los otros dos van sin nombre ni contacto.
+  lead: 'Lo que ya arreglé y construí. Si quieres, te paso el contacto de los tres negocios de La Serena para que les preguntes.',
   items: [
     {
       client: 'Inmobiliaria en La Serena',
@@ -218,6 +219,16 @@ export const CASES = {
       client: 'Dominga Norte',
       kind: 'Inmobiliaria · La Serena',
       text: 'Conexión con el SII y sus datos contables.',
+    },
+    {
+      client: 'Proveedor de internet con 1.500 clientes',
+      kind: 'Proyecto universitario para una empresa real',
+      text: 'Llevaban todo en planillas y WhatsApp. Entre 22 personas les construimos un sistema completo. Mi grupo hizo la puerta de entrada de todo: la página, el portal donde cada cliente ve y paga su cuenta, y el chatbot que responde sus dudas. Lo hicimos para que cada solicitud entrara por ahí y llegara a ventas, a inventario o a los técnicos en terreno.',
+    },
+    {
+      client: 'Plataforma de cursos en línea',
+      kind: 'Sistema hecho desde cero',
+      text: 'Tiene videos, pruebas, certificados y pago en línea. Para entrar pide un código que llega al correo, cada alumno ve solo sus datos y el precio lo confirma el sistema, para que nadie lo cambie al pagar.',
     },
   ],
 }

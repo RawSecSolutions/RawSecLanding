@@ -76,6 +76,16 @@ describe('proyectos reales', () => {
     expect(clients.length).toBeGreaterThanOrEqual(3)
   })
   it('ofrece el contacto de los clientes para preguntarles', () => {
-    expect(CASES.lead).toMatch(/contacto/)
+    expect(CASES.lead).toMatch(/contacto de los tres negocios de La Serena/)
+  })
+  it('el proveedor de internet y la plataforma de cursos llevan un título genérico, sin el nombre de la empresa', () => {
+    const clients = CASES.items.map(item => item.client)
+    expect(clients).toContain('Proveedor de internet con 1.500 clientes')
+    expect(clients).toContain('Plataforma de cursos en línea')
+  })
+  it('el proveedor de internet se cuenta como trabajo de un equipo y de la universidad', () => {
+    const isp = CASES.items.find(item => item.client.startsWith('Proveedor de internet'))!
+    expect(isp.kind).toMatch(/universitario/)
+    expect(isp.text).toMatch(/Mi grupo/)
   })
 })
