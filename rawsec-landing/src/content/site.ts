@@ -13,7 +13,7 @@ export const SITE = {
   // Dominio público. Cuando rawsec.cl apunte a Vercel, cámbialo a 'https://rawsec.cl'.
   url: 'https://www.rawsecsolutions.com',
   // Cuando tengas el correo con el dominio nuevo, cámbialo a 'hola@rawsec.cl'.
-  email: 'rawsecsolutions@gmail.com',
+  email: 'rawsec.solutions@gmail.com',
   // WhatsApp en formato internacional, sin '+' ni espacios. Ejemplo: '56912345678'.
   // Mientras esté vacío, los botones abren un correo y el botón flotante no aparece.
   whatsapp: '56973837785',
