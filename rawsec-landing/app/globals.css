@@ -946,10 +946,6 @@ main,
 .about p + p {
   margin-top: 12px;
 }
-.about .about-formation {
-  color: var(--muted);
-  font-size: 15px;
-}
 
 /* ============ preguntas ============ */
 .faq {
