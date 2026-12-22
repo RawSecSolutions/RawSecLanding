@@ -6,7 +6,7 @@ import { Tilt } from '@/components/Tilt'
 import { SITE } from '@/content/site'
 
 const TITLE = 'RawSec · Tu web, a salvo y a tu nombre'
-const DESCRIPTION = 'Recupero webs hackeadas en 24 horas y hago páginas web a medida, protegidas desde el primer día y a tu nombre, con 12 meses de garantía. La Serena y Santiago.'
+const DESCRIPTION = 'Recupero webs hackeadas y hago páginas web a medida, protegidas desde el primer día y a tu nombre, con 12 meses de garantía. La Serena y Santiago.'
 
 // Figtree variable (300 a 900, licencia OFL), servida desde el sitio y precargada. Next arma una
 // letra de reemplazo con las mismas medidas, así el texto no salta cuando termina de cargar.

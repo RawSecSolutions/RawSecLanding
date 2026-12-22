@@ -17,7 +17,7 @@ export const SITE = {
   // WhatsApp en formato internacional, sin '+' ni espacios. Ejemplo: '56912345678'.
   // Mientras esté vacío, los botones abren un correo y el botón flotante no aparece.
   whatsapp: '56973837785',
-  instagram: 'https://www.instagram.com/raw.sec.solutions/',
+  instagram: 'https://www.instagram.com/rawsec.cl/',
   github: 'https://github.com/RawSecSolutions',
   // Perfil personal: va junto a la foto en «Sobre mí».
   linkedin: 'https://www.linkedin.com/in/emilio-castillo-schmidt-124665285/',
@@ -36,11 +36,9 @@ export const PRICES = {
 }
 
 /**
- * Web hackeada: horas para que vuelva a funcionar, desde que tengo los accesos (limpia o con una
- * página temporal con tu contacto). La limpieza tiene su propia fecha, por escrito al revisarla,
- * porque depende del daño.
+ * Las webs hackeadas no llevan un plazo fijo: la fecha va por escrito al revisarla, porque depende
+ * del daño. Mientras la limpio, queda una página temporal con el contacto del cliente.
  */
-export const RESCUE_ONLINE_HOURS = 24
 export const CARE_HOURS = 24
 /**
  * Plazos de páginas, en días hábiles, desde que pagas la mitad y tengo lo que acordamos para partir.
@@ -78,7 +76,7 @@ export const MESSAGES = {
 
 export const HERO = {
   title: 'Tu web, a salvo y a tu nombre',
-  lead: `Recupero webs hackeadas en ${RESCUE_ONLINE_HOURS} horas y hago páginas a medida protegidas desde el primer día. Si algo falla, te responde el que la hizo.`,
+  lead: 'Recupero webs hackeadas y hago páginas a medida protegidas desde el primer día. Si algo falla, te responde el que la hizo.',
   rescue: 'Me hackearon la web',
   primary: 'Quiero una web nueva',
   trust: [SITE.zones, `Página lista en ${LANDING_DAYS} días hábiles`, '12 meses de garantía'],
@@ -116,12 +114,12 @@ export const SERVICES = {
       tone: 'rescate',
       icon: 'alert',
       title: 'Recuperación de webs hackeadas',
-      text: `Vuelve a funcionar en ${RESCUE_ONLINE_HOURS} horas, la limpio y cierro por donde entraron. También WordPress.`,
+      text: 'La limpio, cierro por donde entraron y te explico qué pasó. También WordPress.',
       prices: [
         { label: 'Limpieza completa', value: `Desde ${clp(PRICES.rescate)}` },
-        { label: 'Vuelve a funcionar', value: `En ${RESCUE_ONLINE_HOURS} horas` },
+        { label: 'Revisión', value: 'Gratis' },
       ],
-      terms: `La fecha de la limpieza va por escrito al revisarla. Si el mismo hackeo vuelve en ${RECLEAN_DAYS} días, la limpio gratis.`,
+      terms: `Te doy el precio y la fecha por escrito antes de partir. Si el mismo hackeo vuelve en ${RECLEAN_DAYS} días, la limpio gratis.`,
       cta: 'Me hackearon la web',
       href: '/rescate',
     },
@@ -160,7 +158,7 @@ export const SERVICES = {
       tone: 'cuidado',
       icon: 'lifebuoy',
       title: 'Mantención mensual',
-      text: 'La reviso, la actualizo y guardo copias para que no se caiga. El primer mes es gratis.',
+      text: 'La reviso, la actualizo y guardo copias para que no se caiga. Si yo hice o arreglé tu web, el primer mes es gratis.',
       price: `Desde ${clp(PRICES.cuidadoPagina)} al mes`,
       cta: 'Ver planes',
       href: '/#planes',
@@ -237,7 +235,7 @@ export const CASES = {
 
 export const CARE_PLANS = {
   title: 'Mantención mensual',
-  lead: `Si tu web se cae por algo de mi parte y no la levanto en ${CARE_HOURS} horas, ese mes no pagas. El primer mes es gratis y te sales cuando quieras.`,
+  lead: `Si tu web se cae por algo de mi parte y no la levanto en ${CARE_HOURS} horas, ese mes no pagas. Te sales cuando quieras. Si yo hice o arreglé tu web, el primer mes es gratis. Si la hizo otra persona, la reviso gratis antes de aceptarla y pagas desde el primer mes.`,
   plans: [
     {
       id: 'pagina',
@@ -293,7 +291,7 @@ export const FAQ = {
     },
     {
       q: '¿Cuánto demora?',
-      a: `Una página simple, ${LANDING_DAYS} días hábiles, y un sitio de hasta 5 páginas, ${SITE_DAYS}. Una web hackeada vuelve a funcionar en ${RESCUE_ONLINE_HOURS} horas desde que tengo los accesos, y la fecha de la limpieza te la doy por escrito al revisarla, porque depende del daño. Un sistema va por etapas, cada una con su fecha.`,
+      a: `Una página simple, ${LANDING_DAYS} días hábiles, y un sitio de hasta 5 páginas, ${SITE_DAYS}. En una web hackeada depende del daño: la reviso gratis y te doy la fecha por escrito antes de partir. Un sistema va por etapas, cada una con su fecha.`,
     },
     {
       q: '¿Desde cuándo corre el plazo?',
@@ -348,8 +346,8 @@ export const FINAL_CTA = {
 }
 
 export const RESCUE_PAGE = {
-  title: `¿Te hackearon la web? En ${RESCUE_ONLINE_HOURS} horas vuelve a funcionar`,
-  lead: 'Después queda limpia, en la fecha que te doy por escrito al revisarla, con una explicación de qué pasó. Si me atraso, pagas menos.',
+  title: '¿Te hackearon la web? La reviso gratis',
+  lead: 'Te doy la fecha por escrito antes de partir. La dejo limpia y te explico qué pasó. Si me atraso, pagas menos.',
   signals: [
     'Revisión gratis',
     `Precio y fecha antes de empezar, desde ${clp(PRICES.rescate)}`,
@@ -358,7 +356,7 @@ export const RESCUE_PAGE = {
   steps: [
     { title: 'Me escribes', text: 'Por WhatsApp o teléfono, con el link de tu web.' },
     { title: 'Reviso gratis', text: 'Te digo qué pasó, cuánto cuesta y en qué fecha queda limpia, antes de tocar nada. Si te parece, pagas la mitad y parto.' },
-    { title: `En ${RESCUE_ONLINE_HOURS} horas, funcionando`, text: 'Tu web vuelve a funcionar: limpia, si alcanzo, o con una página temporal con tu contacto mientras termino.' },
+    { title: 'Dejo tu contacto a la vista', text: 'Mientras la limpio, pongo una página temporal con tu contacto para que tus clientes te puedan escribir.' },
     { title: 'Limpia en la fecha acordada', text: 'Saco el código malo, cierro por donde entraron y te explico por escrito qué pasó. Ahí pagas el resto.' },
   ],
   case: {
@@ -368,7 +366,7 @@ export const RESCUE_PAGE = {
   faq: [
     {
       q: '¿Y si vuelve a pasar?',
-      a: `Si el mismo hackeo vuelve en ${RECLEAN_DAYS} días, la limpio de nuevo gratis, siempre que hayas cambiado las claves que te pido. Para que no vuelva a pasar, con la mantención para páginas editables o WordPress, ${clp(PRICES.cuidadoWeb)} al mes, la mantengo al día, y si te la hackean con el plan activo, la arreglo gratis. El primer mes es gratis.`,
+      a: `Si el mismo hackeo vuelve en ${RECLEAN_DAYS} días, la limpio de nuevo gratis, siempre que hayas cambiado las claves que te pido. Para que no vuelva a pasar, con la mantención para páginas editables o WordPress, ${clp(PRICES.cuidadoWeb)} al mes, la mantengo al día, y si te la hackean con el plan activo, la arreglo gratis. Como yo la arreglé, el primer mes es gratis.`,
     },
     {
       q: '¿Cómo se paga?',
@@ -376,7 +374,7 @@ export const RESCUE_PAGE = {
     },
     {
       q: '¿Y si te atrasas?',
-      a: `Pagas menos: te descuento del último pago el ${DELAY.pagePerDay}% del precio por cada día hábil de atraso por mi culpa, hasta el ${DELAY.pageMax}%. Las ${RESCUE_ONLINE_HOURS} horas y la fecha corren desde que tengo los accesos.`,
+      a: `Pagas menos: te descuento del último pago el ${DELAY.pagePerDay}% del precio por cada día hábil de atraso por mi culpa, hasta el ${DELAY.pageMax}%. El plazo corre desde que pagas la mitad y tengo los accesos.`,
     },
     {
       q: '¿Te tengo que dar mis claves?',

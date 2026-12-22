@@ -31,7 +31,7 @@ export default async function OpengraphImage() {
             <span style={{ color: ESMERALDA }}>SEC</span>
           </div>
           <div style={{ display: 'flex', maxWidth: 530, fontFamily: 'Figtree', fontWeight: 800, fontSize: 76, lineHeight: 1.02, letterSpacing: -2 }}>{HERO.title}</div>
-          <div style={{ display: 'flex', maxWidth: 500, fontSize: 25, color: LIQUEN }}>Recupero webs hackeadas en 24 horas y hago páginas a medida</div>
+          <div style={{ display: 'flex', maxWidth: 500, fontSize: 25, color: LIQUEN }}>Recupero webs hackeadas y hago páginas a medida</div>
         </div>
         <div style={{ display: 'flex', flex: 1, alignItems: 'center', justifyContent: 'center' }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
