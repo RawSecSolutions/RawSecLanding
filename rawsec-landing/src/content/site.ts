@@ -10,8 +10,8 @@ export const SITE = {
   person: 'Emilio Castillo',
   role: 'Desarrollador de software',
   zones: 'La Serena y Santiago',
-  // Dominio público. Cuando rawsec.cl apunte a Vercel, cámbialo a 'https://rawsec.cl'.
-  url: 'https://www.rawsecsolutions.com',
+  // Dominio público. Cuando rawsec.cl abra, pon NEXT_PUBLIC_SITE_URL=https://rawsec.cl en Vercel y vuelve a publicar.
+  url: (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.rawsecsolutions.com').replace(/\/+$/, ''),
   // Cuando tengas el correo con el dominio nuevo, cámbialo a 'hola@rawsec.cl'.
   email: 'rawsecsolutions@gmail.com',
   // WhatsApp en formato internacional, sin '+' ni espacios. Ejemplo: '56912345678'.
