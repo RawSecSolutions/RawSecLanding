@@ -19,6 +19,8 @@ export const SITE = {
   whatsapp: '56973837785',
   instagram: 'https://www.instagram.com/raw.sec.solutions/',
   github: 'https://github.com/RawSecSolutions',
+  // Perfil personal: va junto a la foto en «Sobre mí».
+  linkedin: 'https://www.linkedin.com/in/emilio-castillo-schmidt-124665285/',
 }
 
 /** Precios con boleta de honorarios, sin IVA. */
