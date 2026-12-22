@@ -9,7 +9,6 @@ export function About() {
         <div>
           <h2>{ABOUT.title}</h2>
           {ABOUT.paragraphs.map(text => <p key={text}>{text}</p>)}
-          <p className="about-formation">{ABOUT.formation}</p>
         </div>
       </div>
     </section>

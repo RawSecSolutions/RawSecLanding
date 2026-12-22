@@ -253,10 +253,10 @@ export const CARE_PLANS = {
 export const ABOUT = {
   title: 'Sobre mí',
   paragraphs: [
-    'Soy Emilio Castillo, desarrollador de software en La Serena y Santiago.',
+    'Soy Emilio Castillo, estudiante de quinto año de Ingeniería Civil Informática en la UNAB. Trabajo en La Serena, en Santiago y a distancia.',
+    'Me enfoco en sistemas, ciberseguridad y aprendizaje automático, que son programas que aprenden de los datos de tu negocio.',
     'Trabajo solo y tomo pocos proyectos a la vez: el que te cotiza es el mismo que la hace y el que te contesta. Cuando hace falta, sumo a un experto en seguridad y a un abogado.',
   ],
-  formation: 'Formación: Ingeniería Civil Informática, UNAB (4.º año).',
 }
 
 export const FAQ = {
