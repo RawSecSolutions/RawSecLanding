@@ -11,7 +11,7 @@ Los precios están en `PRICES`, con boleta de honorarios y sin IVA, y los plazos
 Las condiciones de «Cero letra chica» salen de `DELAY` (cuánto se descuenta si me atraso y su tope), `SILENCE_DAYS` (cuándo un proyecto queda en pausa si el cliente no responde) y `RECLEAN_DAYS` (en cuántos días limpio gratis si vuelve el mismo hackeo). Ojo: lo que la página promete va al contrato. No hay devoluciones por atraso: el descuento sale del último pago y su tope tiene que caber ahí (`tests/unit/condiciones.test.ts` lo revisa).
 
 - `SITE.whatsapp`: tu número en formato internacional, sin `+` ni espacios (ej. `56912345678`). Mientras esté vacío, los botones abren un correo y el botón flotante de WhatsApp no aparece.
-- `SITE.url`: cámbialo a `https://rawsec.cl` cuando ese dominio apunte a Vercel.
+- `SITE.url`: el dominio público. Sale de la variable `NEXT_PUBLIC_SITE_URL` de Vercel; sin ella queda `https://www.rawsecsolutions.com`. Cuando `rawsec.cl` abra, pon `https://rawsec.cl` en esa variable (Production) y vuelve a publicar. De aquí salen el canonical, el sitemap, robots.txt, los datos para Google y la imagen al compartir. En Vercel, `rawsec.cl` tiene que ser el dominio principal y `www.rawsec.cl` redirigir a él.
 - `SITE.email`: cámbialo a `hola@rawsec.cl` cuando tengas el correo con el dominio nuevo.
 
 ## Páginas
