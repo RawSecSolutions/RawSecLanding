@@ -137,7 +137,7 @@ export const SERVICES = {
         { label: 'Sitio de hasta 5 páginas', value: clp(PRICES.sitio) },
         { label: 'Página editable', value: `Desde ${clp(PRICES.webConPanel)}` },
       ],
-      terms: `Página simple en ${LANDING_DAYS} días hábiles, sitio en ${SITE_DAYS} y editable (la cambias tú) con fecha por escrito. El plazo corre desde que pagas la mitad y me mandas tu material. El resto lo pagas cuando la ves funcionando.`,
+      terms: `Solo la página simple va en ${LANDING_DAYS} días hábiles. El sitio toma ${SITE_DAYS} y la editable (la cambias tú) lleva su fecha en la cotización. El plazo corre desde que pagas la mitad y me mandas tu material. El resto lo pagas cuando la ves funcionando.`,
       cta: 'Cotiza tu página',
       message: MESSAGES.pagina,
     },
@@ -304,7 +304,7 @@ export const FAQ = {
     },
     {
       q: '¿Cuánto demora?',
-      a: `Una página simple, ${LANDING_DAYS} días hábiles, y un sitio de hasta 5 páginas, ${SITE_DAYS}. Una página editable lleva su fecha por escrito en la cotización. En una web hackeada depende del daño: la reviso gratis y te doy la fecha por escrito antes de partir. Un sistema va por etapas, cada una con su fecha.`,
+      a: `Depende de lo que necesites. Solo la página simple se entrega en ${LANDING_DAYS} días hábiles, y un sitio de hasta 5 páginas toma ${SITE_DAYS}. Una página editable o más grande lleva su fecha por escrito en la cotización. En una web hackeada depende del daño: la reviso gratis y te doy la fecha por escrito antes de partir. Un sistema va por etapas, cada una con su fecha.`,
     },
     {
       q: '¿Desde cuándo corre el plazo?',

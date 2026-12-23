@@ -54,6 +54,8 @@ describe('lo que la página promete (va al contrato: lo que se publica obliga)',
   it('los 7 días son solo de la página simple, también en la portada', () => {
     expect(site.HERO.trust).toContain(`Página simple en ${LANDING_DAYS} días hábiles`)
     expect(everything).not.toMatch(/página lista en/i)
+    expect(SERVICES.main.find(service => service.id === 'paginas')!.terms).toMatch(/^Solo la página simple/)
+    expect(FAQ.items.find(item => item.q === '¿Cuánto demora?')!.a).toMatch(/Solo la página simple/)
   })
 
   it('queda clarísimo desde cuándo corre el plazo', () => {
