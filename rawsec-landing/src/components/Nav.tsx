@@ -41,7 +41,7 @@ export function Nav() {
             aria-controls="menu-movil"
             onClick={() => setOpen(value => !value)}
           >
-            {open ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
+            {open ? <X size="1.25rem" aria-hidden="true" /> : <Menu size="1.25rem" aria-hidden="true" />}
           </button>
         </div>
       </div>

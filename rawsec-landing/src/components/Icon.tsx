@@ -28,7 +28,8 @@ const ICONS = {
 
 export type IconName = keyof typeof ICONS
 
-export function Icon({ name, size = 20, ...props }: { name: IconName } & LucideProps) {
+/** `size` va en px de celular; se pasa a rem para que el ícono crezca con la letra en computador. */
+export function Icon({ name, size = 20, ...props }: { name: IconName; size?: number } & Omit<LucideProps, 'size'>) {
   const Component = ICONS[name]
-  return <Component size={size} strokeWidth={2} aria-hidden="true" {...props} />
+  return <Component size={`${size / 16}rem`} strokeWidth={2} aria-hidden="true" {...props} />
 }

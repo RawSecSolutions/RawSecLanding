@@ -25,7 +25,7 @@
   --whatsapp: #25d366;
   --on-whatsapp: #0e1f17;
   --shadow: none;
-  --radius: 6px;
+  --radius: 0.375rem;
   --radius-sm: 4px;
   /* Una sola letra para todo: Figtree, de 300 a 900 */
   --font: var(--font-figtree), system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -69,9 +69,22 @@
 * {
   margin: 0;
 }
+/* Todas las medidas van en rem: este número agranda la página entera en proporción, letra y espacios.
+   En celular 1rem = 16px; en computador, 18px. Quedan en px los bordes y la grilla de puntos, que el 3D dibuja igual. */
 html {
+  font-size: 100%;
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
+}
+@media (min-width: 900px) {
+  html {
+    font-size: 106.25%;
+  }
+}
+@media (min-width: 1200px) {
+  html {
+    font-size: 112.5%;
+  }
 }
 body {
   background-color: var(--bg);
@@ -79,13 +92,13 @@ body {
   background-size: var(--dot-size);
   color: var(--ink);
   font-family: var(--font);
-  font-size: 17px;
+  font-size: 1.0625rem;
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
 }
 @media (min-width: 768px) {
   body {
-    font-size: 18px;
+    font-size: 1.125rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -116,19 +129,19 @@ h3 {
 }
 /* Figtree pesada y apretada en los títulos, normal en el texto */
 h1 {
-  font-size: clamp(38px, 5.4vw, 66px);
+  font-size: clamp(2.375rem, 5.4vw, 4.125rem);
   font-weight: 800;
   line-height: 1.02;
   letter-spacing: -0.028em;
 }
 h2 {
-  font-size: clamp(28px, 3.6vw, 42px);
+  font-size: clamp(1.75rem, 3.6vw, 2.625rem);
   font-weight: 760;
   line-height: 1.08;
   letter-spacing: -0.02em;
 }
 h3 {
-  font-size: clamp(19px, 2.2vw, 21px);
+  font-size: clamp(1.1875rem, 2.2vw, 1.3125rem);
   font-weight: 680;
 }
 p {
@@ -140,39 +153,39 @@ p {
 }
 section[id],
 main[id] {
-  scroll-margin-top: 80px;
+  scroll-margin-top: 5rem;
 }
 .skip-link {
   position: absolute;
-  left: 16px;
-  top: -60px;
+  left: 1rem;
+  top: -3.75rem;
   z-index: 100;
-  padding: 10px 16px;
+  padding: 0.625rem 1rem;
   border-radius: var(--radius-sm);
   background: var(--brand);
   color: var(--on-brand);
   font-weight: 600;
 }
 .skip-link:focus {
-  top: 16px;
+  top: 1rem;
 }
 
 /* ============ layout ============ */
 .container {
   width: 100%;
-  max-width: 1120px;
+  max-width: 70rem;
   margin: 0 auto;
-  padding: 0 20px;
+  padding: 0 1.25rem;
 }
 .container-narrow {
-  max-width: 760px;
+  max-width: 47.5rem;
 }
 .section {
-  padding: 64px 0;
+  padding: 4rem 0;
 }
 @media (min-width: 768px) {
   .section {
-    padding: 96px 0;
+    padding: 6rem 0;
   }
 }
 .section-alt {
@@ -181,12 +194,12 @@ main[id] {
   background-size: var(--dot-size);
 }
 .section-title {
-  max-width: 680px;
-  margin-bottom: 40px;
+  max-width: 42.5rem;
+  margin-bottom: 2.5rem;
 }
 .section-title p {
   color: var(--muted);
-  margin-top: 12px;
+  margin-top: 0.75rem;
 }
 .center {
   text-align: center;
@@ -203,13 +216,13 @@ main[id] {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  min-height: 48px;
-  padding: 12px 22px;
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding: 0.75rem 1.375rem;
   border-radius: var(--radius-sm);
   border: 1.5px solid transparent;
   font: inherit;
-  font-size: 17px;
+  font-size: 1.0625rem;
   font-weight: 600;
   line-height: 1.2;
   text-decoration: none;
@@ -217,9 +230,9 @@ main[id] {
   transition: background-color 0.2s, border-color 0.2s, color 0.2s;
 }
 .btn-sm {
-  min-height: 40px;
-  padding: 8px 16px;
-  font-size: 15px;
+  min-height: 2.5rem;
+  padding: 0.5rem 1rem;
+  font-size: 0.9375rem;
 }
 .btn-block {
   width: 100%;
@@ -249,7 +262,7 @@ main[id] {
 .text-link {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 0.375rem;
   font-weight: 600;
   color: var(--brand);
   text-decoration: none;
@@ -260,8 +273,8 @@ main[id] {
 .icon-btn {
   display: inline-grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 2.5rem;
+  height: 2.5rem;
   border-radius: var(--radius-sm);
   border: 1px solid var(--line);
   background: transparent;
@@ -276,16 +289,18 @@ main[id] {
 .logo {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 0.625rem;
   color: var(--ink);
   text-decoration: none;
 }
 .logo-symbol {
+  width: 1.375rem;
+  height: 1.75rem;
   color: var(--brand);
   flex: none;
 }
 .logo-text {
-  font-size: 21px;
+  font-size: 1.3125rem;
   font-weight: 850;
   letter-spacing: 0.01em;
 }
@@ -299,24 +314,24 @@ main[id] {
   top: 0;
   z-index: 40;
   background: color-mix(in srgb, var(--bg) 90%, transparent);
-  backdrop-filter: saturate(180%) blur(12px);
-  -webkit-backdrop-filter: saturate(180%) blur(12px);
+  backdrop-filter: saturate(180%) blur(0.75rem);
+  -webkit-backdrop-filter: saturate(180%) blur(0.75rem);
   border-bottom: 1px solid var(--line);
 }
 .nav-inner {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  height: 64px;
+  gap: 1rem;
+  height: 4rem;
 }
 .nav-links {
   display: none;
-  gap: 28px;
+  gap: 1.75rem;
 }
 .nav-links a {
   color: var(--muted);
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 500;
   text-decoration: none;
 }
@@ -326,7 +341,7 @@ main[id] {
 .nav-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 0.5rem;
 }
 .nav-cta {
   display: none;
@@ -334,7 +349,7 @@ main[id] {
 .nav-mobile {
   display: none;
   flex-direction: column;
-  padding: 4px 20px 12px;
+  padding: 4px 1.25rem 0.75rem;
   border-top: 1px solid var(--line);
   background: var(--bg);
 }
@@ -342,7 +357,7 @@ main[id] {
   display: flex;
 }
 .nav-mobile a {
-  padding: 12px 0;
+  padding: 0.75rem 0;
   font-weight: 500;
   text-decoration: none;
   border-bottom: 1px solid var(--line);
@@ -367,22 +382,22 @@ main[id] {
   position: relative;
   overflow: hidden;
   isolation: isolate;
-  padding: 48px 0 56px;
+  padding: 3rem 0 3.5rem;
 }
 @media (min-width: 768px) {
   .hero {
-    padding: 80px 0 88px;
+    padding: 5rem 0 5.5rem;
   }
 }
 .hero-grid {
   display: grid;
-  gap: 32px;
+  gap: 2rem;
   align-items: center;
 }
 @media (min-width: 900px) {
   .hero-grid {
     grid-template-columns: 1.3fr 1fr;
-    gap: 40px;
+    gap: 2.5rem;
   }
 }
 .hero-copy {
@@ -390,23 +405,23 @@ main[id] {
   z-index: 1;
 }
 .hero h1 {
-  margin-bottom: 22px;
+  margin-bottom: 1.375rem;
 }
 .lead {
-  max-width: 560px;
+  max-width: 35rem;
   color: var(--muted);
-  font-size: 19px;
+  font-size: 1.1875rem;
 }
 @media (min-width: 768px) {
   .lead {
-    font-size: 20px;
+    font-size: 1.25rem;
   }
 }
 .cta-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 28px;
+  gap: 0.75rem;
+  margin-top: 1.75rem;
 }
 @media (max-width: 559px) {
   .hero .cta-row .btn {
@@ -416,17 +431,17 @@ main[id] {
 .trust-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 20px;
-  margin-top: 24px;
+  gap: 0.5rem 1.25rem;
+  margin-top: 1.5rem;
   padding: 0;
   list-style: none;
   color: var(--muted);
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 .trust-row li {
   display: inline-flex;
   align-items: flex-start;
-  gap: 6px;
+  gap: 0.375rem;
 }
 .trust-row svg {
   flex: none;
@@ -474,11 +489,11 @@ main,
   margin-inline: auto;
 }
 .hero-crystal {
-  max-width: 230px;
+  max-width: 14.375rem;
 }
 @media (min-width: 900px) {
   .hero-crystal {
-    max-width: 460px;
+    max-width: 28.75rem;
   }
 }
 .crystal-poster {
@@ -514,15 +529,15 @@ main,
     transform: translateY(0) rotate(-1deg);
   }
   50% {
-    transform: translateY(-8px) rotate(1deg);
+    transform: translateY(-0.5rem) rotate(1deg);
   }
 }
 .eyebrow {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 14px;
-  font-size: 15px;
+  gap: 0.5rem;
+  margin-bottom: 0.875rem;
+  font-size: 0.9375rem;
   font-weight: 600;
 }
 .eyebrow-rescue {
@@ -550,7 +565,7 @@ main,
 /* ============ garantías ============ */
 .guarantees {
   display: grid;
-  gap: 16px;
+  gap: 1rem;
   padding: 0;
   list-style: none;
 }
@@ -567,7 +582,7 @@ main,
   overflow: hidden;
 }
 .guarantees .guarantee {
-  padding: 28px;
+  padding: 1.75rem;
   border: 0;
   border-radius: 0;
   background: none;
@@ -590,34 +605,34 @@ main,
 .service-icon {
   display: inline-grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
-  margin-bottom: 16px;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-bottom: 1rem;
   border-radius: var(--radius-sm);
   background: var(--brand-soft);
   color: var(--brand);
 }
 .guarantee h3 {
-  margin-bottom: 8px;
+  margin-bottom: 0.5rem;
 }
 .guarantee p {
   color: var(--muted);
-  font-size: 16px;
+  font-size: 1rem;
 }
 /* Cómo corre el plazo: a la vista, del mismo tamaño que el resto, nunca en letra chica. */
 .rules {
-  margin-top: 16px;
-  padding: 24px 28px;
+  margin-top: 1rem;
+  padding: 1.5rem 1.75rem;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--card);
 }
 .rules-title {
-  margin-bottom: 16px;
+  margin-bottom: 1rem;
 }
 .rules-list {
   display: grid;
-  gap: 16px;
+  gap: 1rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -625,44 +640,44 @@ main,
 @media (min-width: 900px) {
   .rules-list {
     grid-template-columns: repeat(3, 1fr);
-    gap: 24px;
+    gap: 1.5rem;
   }
 }
 .rule {
   display: flex;
-  gap: 12px;
+  gap: 0.75rem;
   align-items: flex-start;
 }
 .rule-icon {
   display: inline-grid;
   flex: none;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 2rem;
+  height: 2rem;
   border-radius: var(--radius-sm);
   background: var(--brand-soft);
   color: var(--brand);
 }
 .rule h4 {
   margin: 4px 0;
-  font-size: 17px;
+  font-size: 1.0625rem;
   font-weight: 680;
   line-height: 1.25;
 }
 .rule p {
   color: var(--muted);
-  font-size: 16px;
+  font-size: 1rem;
 }
 .rules-more {
-  margin-top: 18px;
-  font-size: 16px;
+  margin-top: 1.125rem;
+  font-size: 1rem;
 }
 
 /* ============ servicios ============ */
 .services,
 .services-more {
   display: grid;
-  gap: 16px;
+  gap: 1rem;
 }
 @media (min-width: 900px) {
   .services {
@@ -670,7 +685,7 @@ main,
   }
 }
 .services-more {
-  margin-top: 16px;
+  margin-top: 1rem;
 }
 @media (min-width: 720px) {
   .services-more {
@@ -682,8 +697,8 @@ main,
   --tone-soft: var(--brand-soft);
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 24px;
+  gap: 0.625rem;
+  padding: 1.5rem;
   border-top: 4px solid var(--tone);
 }
 .tone-rescate {
@@ -699,26 +714,26 @@ main,
   --tone-soft: var(--cumplimiento-soft);
 }
 .service .service-icon {
-  margin-bottom: 6px;
+  margin-bottom: 0.375rem;
   background: var(--tone-soft);
   color: var(--tone);
 }
 .service p {
   color: var(--muted);
-  font-size: 16px;
+  font-size: 1rem;
 }
 .service .service-price {
   margin-top: auto;
-  padding-top: 6px;
+  padding-top: 0.375rem;
   color: var(--ink);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 .service-prices {
   display: grid;
-  gap: 8px;
+  gap: 0.5rem;
   margin: auto 0 0;
-  padding-top: 14px;
+  padding-top: 0.875rem;
   border-top: 1px solid var(--line);
 }
 .service-prices div {
@@ -726,22 +741,22 @@ main,
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 2px 12px;
+  gap: 2px 0.75rem;
 }
 .service-prices dt {
   color: var(--muted);
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 .service-prices dd {
   margin: 0;
   color: var(--ink);
-  font-size: 17px;
+  font-size: 1.0625rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 .service .service-terms {
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: 1.45;
 }
 /* El botón de cada tarjeta: el mismo cuadrado verde del «Escríbeme», en todas. */
@@ -750,23 +765,23 @@ main,
   margin-top: 4px;
 }
 .service-small {
-  padding: 20px 24px;
+  padding: 1.25rem 1.5rem;
   border-top-width: 3px;
 }
 .service-small h3 {
-  font-size: 18px;
+  font-size: 1.125rem;
 }
 .addon {
-  max-width: 760px;
-  margin-top: 20px;
+  max-width: 47.5rem;
+  margin-top: 1.25rem;
   color: var(--muted);
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 
 /* ============ cómo trabajo ============ */
 .steps {
   display: grid;
-  gap: 16px;
+  gap: 1rem;
   padding: 0;
   list-style: none;
 }
@@ -781,14 +796,14 @@ main,
   }
 }
 .step {
-  padding: 24px;
+  padding: 1.5rem;
 }
 .step-number {
   display: inline-grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
-  margin-bottom: 14px;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin-bottom: 0.875rem;
   border-radius: 50%;
   background: var(--brand);
   color: var(--on-brand);
@@ -800,17 +815,17 @@ main,
   color: var(--on-rescate);
 }
 .step h3 {
-  margin-bottom: 8px;
+  margin-bottom: 0.5rem;
 }
 .step p {
   color: var(--muted);
-  font-size: 16px;
+  font-size: 1rem;
 }
 
 /* ============ casos ============ */
 .cases {
   display: grid;
-  gap: 16px;
+  gap: 1rem;
   padding: 0;
   list-style: none;
 }
@@ -837,33 +852,33 @@ main,
   }
 }
 .case {
-  padding: 24px;
+  padding: 1.5rem;
 }
 .case-kind {
-  margin-bottom: 6px;
+  margin-bottom: 0.375rem;
   color: var(--brand);
-  font-size: 14px;
+  font-size: 0.9375rem;
   font-weight: 600;
 }
 .case h3 {
-  margin-bottom: 8px;
+  margin-bottom: 0.5rem;
 }
 .case p:not(.case-kind) {
   color: var(--muted);
-  font-size: 16px;
+  font-size: 1rem;
 }
 .case-highlight {
   border-left: 4px solid var(--rescate);
 }
 .case-highlight h2 {
-  margin-bottom: 10px;
-  font-size: clamp(22px, 3vw, 26px);
+  margin-bottom: 0.625rem;
+  font-size: clamp(1.375rem, 3vw, 1.625rem);
 }
 
 /* ============ planes Cuidado ============ */
 .plans {
   display: grid;
-  gap: 24px 16px;
+  gap: 1.5rem 1rem;
   align-items: start;
   padding: 0;
   list-style: none;
@@ -877,8 +892,8 @@ main,
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding: 28px 24px;
+  gap: 0.875rem;
+  padding: 1.75rem 1.5rem;
 }
 .plan-featured {
   border: 2px solid var(--brand);
@@ -886,22 +901,22 @@ main,
 }
 .plan-badge {
   position: absolute;
-  top: -13px;
-  left: 24px;
-  padding: 3px 10px;
+  top: -0.8125rem;
+  left: 1.5rem;
+  padding: 3px 0.625rem;
   border-radius: 999px;
   background: var(--brand);
   color: var(--on-brand);
-  font-size: 13px;
+  font-size: 0.875rem;
   font-weight: 600;
 }
 .plan-price {
   color: var(--muted);
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 .plan-price span {
   color: var(--ink);
-  font-size: 32px;
+  font-size: 2rem;
   font-weight: 700;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
@@ -909,20 +924,20 @@ main,
 .plan-note {
   margin-top: 2px;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 0.9375rem;
   font-variant-numeric: tabular-nums;
 }
 .plan ul {
   display: grid;
-  gap: 8px;
+  gap: 0.5rem;
   padding: 0;
   list-style: none;
 }
 .plan li {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
-  font-size: 16px;
+  gap: 0.5rem;
+  font-size: 1rem;
 }
 .plan li svg {
   flex: none;
@@ -930,48 +945,48 @@ main,
   color: var(--brand);
 }
 .plan .btn {
-  margin-top: 6px;
+  margin-top: 0.375rem;
 }
 
 /* ============ sobre mí ============ */
 .about {
   display: grid;
-  gap: 28px;
+  gap: 1.75rem;
   align-items: center;
-  max-width: 860px;
+  max-width: 53.75rem;
 }
 @media (min-width: 720px) {
   .about {
-    grid-template-columns: 160px 1fr;
-    gap: 40px;
+    grid-template-columns: 10rem 1fr;
+    gap: 2.5rem;
   }
 }
 .about-photo {
-  width: 160px;
-  height: 160px;
+  width: 10rem;
+  height: 10rem;
   border-radius: 50%;
   object-fit: cover;
 }
 .about-person {
-  width: 160px;
+  width: 10rem;
   text-align: center;
 }
 .about-name {
-  margin-top: 12px;
+  margin-top: 0.75rem;
   font-weight: 600;
 }
 .about-linkedin {
   display: inline-block;
-  padding: 8px 12px;
+  padding: 0.5rem 0.75rem;
   color: var(--brand);
-  font-size: 15px;
+  font-size: 0.9375rem;
   text-underline-offset: 3px;
 }
 .about h2 {
-  margin-bottom: 14px;
+  margin-bottom: 0.875rem;
 }
 .about p + p {
-  margin-top: 12px;
+  margin-top: 0.75rem;
 }
 
 /* ============ preguntas ============ */
@@ -993,7 +1008,7 @@ main,
 }
 .faq-item summary {
   position: relative;
-  padding: 18px 52px 18px 20px;
+  padding: 1.125rem 3.25rem 1.125rem 1.25rem;
   font-weight: 600;
   list-style: none;
   cursor: pointer;
@@ -1005,39 +1020,39 @@ main,
   content: '+';
   position: absolute;
   top: 50%;
-  right: 20px;
+  right: 1.25rem;
   transform: translateY(-50%);
   color: var(--brand);
-  font-size: 24px;
+  font-size: 1.5rem;
   font-weight: 400;
 }
 .faq-item[open] summary::after {
   content: '\2212';
 }
 .faq-item p {
-  padding: 0 20px 18px;
+  padding: 0 1.25rem 1.125rem;
   color: var(--muted);
 }
 
 /* ============ llamado final y formulario ============ */
 .final-cta {
   display: grid;
-  gap: 32px;
+  gap: 2rem;
   align-items: start;
 }
 @media (min-width: 900px) {
   .final-cta {
     grid-template-columns: 1fr 1.1fr;
-    gap: 56px;
+    gap: 3.5rem;
   }
 }
 .final-cta h2 {
-  margin-bottom: 12px;
+  margin-bottom: 0.75rem;
 }
 .form {
   display: grid;
-  gap: 16px;
-  padding: 24px;
+  gap: 1rem;
+  padding: 1.5rem;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--card);
@@ -1053,26 +1068,26 @@ main,
 }
 .form label {
   display: grid;
-  gap: 6px;
-  font-size: 15px;
+  gap: 0.375rem;
+  font-size: 0.9375rem;
   font-weight: 600;
 }
 .form input:not([type='checkbox']),
 .form select,
 .form textarea {
   width: 100%;
-  min-height: 48px;
-  padding: 10px 12px;
+  min-height: 3rem;
+  padding: 0.625rem 0.75rem;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   background: var(--bg);
   color: var(--ink);
   font: inherit;
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 400;
 }
 .form textarea {
-  min-height: 96px;
+  min-height: 6rem;
   resize: vertical;
 }
 .form input:focus,
@@ -1084,13 +1099,13 @@ main,
 .form .form-check {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
+  gap: 0.625rem;
   font-weight: 400;
 }
 .form-check input {
   flex: none;
-  width: 20px;
-  height: 20px;
+  width: 1.25rem;
+  height: 1.25rem;
   margin-top: 3px;
   accent-color: var(--brand);
 }
@@ -1099,27 +1114,27 @@ main,
 }
 .form-error {
   color: var(--rescate);
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 600;
 }
 .form-note {
   color: var(--muted);
-  font-size: 14px;
+  font-size: 0.9375rem;
 }
 
 /* ============ pie ============ */
 .footer {
-  padding: 40px 0 104px;
+  padding: 2.5rem 0 6.5rem;
   border-top: 1px solid var(--line);
 }
 @media (min-width: 900px) {
   .footer {
-    padding-bottom: 40px;
+    padding-bottom: 2.5rem;
   }
 }
 .footer-inner {
   display: grid;
-  gap: 24px;
+  gap: 1.5rem;
 }
 @media (min-width: 720px) {
   .footer-inner {
@@ -1128,15 +1143,15 @@ main,
   }
 }
 .footer-brand p {
-  margin-top: 8px;
+  margin-top: 0.5rem;
   color: var(--muted);
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 .footer-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px 20px;
-  font-size: 15px;
+  gap: 0.625rem 1.25rem;
+  font-size: 0.9375rem;
 }
 .footer-links a {
   color: var(--muted);
@@ -1147,9 +1162,9 @@ main,
   text-decoration: underline;
 }
 .footer-legal {
-  margin-top: 24px;
+  margin-top: 1.5rem;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 0.9375rem;
 }
 
 /* ============ contacto fijo ============ */
@@ -1159,13 +1174,13 @@ main,
 @media (min-width: 900px) {
   .wa-float {
     position: fixed;
-    right: 24px;
-    bottom: 24px;
+    right: 1.5rem;
+    bottom: 1.5rem;
     z-index: 30;
     display: grid;
     place-items: center;
-    width: 56px;
-    height: 56px;
+    width: 3.5rem;
+    height: 3.5rem;
     border-radius: 50%;
     background: var(--whatsapp);
     color: var(--on-whatsapp);
@@ -1179,20 +1194,20 @@ main,
   left: 0;
   z-index: 30;
   display: flex;
-  gap: 8px;
-  padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+  gap: 0.5rem;
+  padding: 0.625rem 0.75rem calc(0.625rem + env(safe-area-inset-bottom));
   border-top: 1px solid var(--line);
   background: color-mix(in srgb, var(--bg) 94%, transparent);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(0.625rem);
+  -webkit-backdrop-filter: blur(0.625rem);
 }
 .contact-bar a {
   display: inline-flex;
   flex: 1;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  min-height: 48px;
+  gap: 0.5rem;
+  min-height: 3rem;
   border-radius: var(--radius-sm);
   font-weight: 600;
   text-decoration: none;
@@ -1211,7 +1226,7 @@ main,
 }
 .contact-bar .contact-bar-call {
   flex: 0 0 auto;
-  padding: 0 18px;
+  padding: 0 1.125rem;
   border: 1.5px solid var(--brand);
   color: var(--brand);
 }
@@ -1224,25 +1239,25 @@ main,
 /* ============ aviso de medición ============ */
 .consent {
   position: fixed;
-  right: 12px;
-  bottom: 84px;
-  left: 12px;
+  right: 0.75rem;
+  bottom: 5.25rem;
+  left: 0.75rem;
   z-index: 50;
   display: grid;
-  gap: 12px;
-  max-width: 520px;
-  padding: 16px;
+  gap: 0.75rem;
+  max-width: 32.5rem;
+  padding: 1rem;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--card);
   box-shadow: var(--shadow);
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 @media (min-width: 900px) {
   .consent {
     right: auto;
-    bottom: 24px;
-    left: 24px;
+    bottom: 1.5rem;
+    left: 1.5rem;
   }
 }
 .consent a {
@@ -1251,22 +1266,22 @@ main,
 .consent-actions {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
+  gap: 0.5rem;
 }
 
 /* ============ páginas legales ============ */
 .legal h1 {
-  margin-bottom: 8px;
+  margin-bottom: 0.5rem;
 }
 .legal h2 {
-  margin: 32px 0 8px;
-  font-size: 22px;
+  margin: 2rem 0 0.5rem;
+  font-size: 1.375rem;
 }
 .legal ul {
   display: grid;
-  gap: 6px;
-  margin: 8px 0;
-  padding-left: 22px;
+  gap: 0.375rem;
+  margin: 0.5rem 0;
+  padding-left: 1.375rem;
 }
 .legal a {
   color: var(--brand);
@@ -1277,12 +1292,12 @@ main,
 
 /* ============ el cristal al cierre ============ */
 .final-crystal {
-  max-width: 230px;
-  margin-top: 36px;
+  max-width: 14.375rem;
+  margin-top: 2.25rem;
 }
 @media (min-width: 900px) {
   .final-crystal {
-    max-width: 340px;
+    max-width: 21.25rem;
     margin-inline: 0;
   }
 }
@@ -1310,7 +1325,7 @@ html[data-carga] {
   display: grid;
   place-content: center;
   justify-items: center;
-  gap: 18px;
+  gap: 1.125rem;
   background-color: var(--bg);
   background-image: var(--dot-grid);
   background-size: var(--dot-size);
@@ -1330,9 +1345,11 @@ html[data-carga] {
 .loader-lockup {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 1.125rem;
 }
 .loader-mark {
+  width: 3.25rem;
+  height: 4.0625rem;
   display: block;
   color: var(--brand);
 }
@@ -1357,23 +1374,23 @@ html[data-carga] {
 }
 .loader-divider {
   width: 1px;
-  height: 46px;
+  height: 2.875rem;
   background: var(--line);
 }
 .loader-word {
   color: var(--ink);
-  font-size: 30px;
+  font-size: 1.875rem;
   font-weight: 800;
   letter-spacing: 0.01em;
   line-height: 1;
 }
 .loader-line {
   color: var(--muted);
-  font-size: 16px;
+  font-size: 1rem;
 }
 .loader-bar {
   position: relative;
-  width: 168px;
+  width: 10.5rem;
   height: 2px;
   overflow: hidden;
   border-radius: 2px;

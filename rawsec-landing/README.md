@@ -93,6 +93,7 @@ Si algo sale mal después de publicar, usa «Revert» en el pull request de GitH
 
 - Queda la imagen fija con «movimiento reducido», ahorro de datos, poca memoria o sin tarjeta de video (por eso Lighthouse ve la imagen). Para ver el 3D igual, agrega `?cristal=forzar` a la dirección.
 - Imágenes fijas: `public/img/cristal-claro.webp` y `cristal-oscuro.webp` (920 × 1080, y la mitad en `-460.webp`), con fondo transparente. Si cambias el cristal, vuelve a sacarlas con `scripts/cristal-fijo.py`, que explica los pasos.
+- Los tamaños en `app/globals.css` van en `rem`: para agrandar o achicar la página entera en proporción, cambia el `font-size` de `html` (100 % en celular, 112,5 % en computador). Los bordes y la grilla de puntos quedan en px.
 - La textura es una grilla de puntos cada 24 px (`--dot` en `app/globals.css`) y un grano fino fijo encima de todo (`body::after`). Si cambias el espaciado, cambia también `DOT_SPACING` en `Stage.tsx`.
 - Las tarjetas con `data-tilt` se inclinan hacia el mouse (`src/components/Tilt.tsx`); solo con mouse y sin «movimiento reducido».
 - La letra es Figtree, una sola familia de 300 a 900 (`src/assets/fonts/figtree-latin-wght.woff2`, licencia OFL), cargada en `app/layout.tsx` con `next/font/local`, que la precarga y arma una letra de reemplazo con las mismas medidas.
