@@ -254,7 +254,7 @@ export const CARE_PLANS = {
       short: 'Página editable',
       price: PRICES.cuidadoWeb,
       featured: true,
-      items: ['Actualizaciones de seguridad', 'Reviso que funcione y guardo respaldos', 'Arreglo de fallas', 'Si te la hackean con el plan activo, la arreglo gratis'],
+      items: ['Actualizaciones de seguridad', 'Reviso que funcione y guardo respaldos', 'Arreglo de fallas', 'Si te la hackean con el plan activo, la arreglo gratis (una vez al año)'],
     },
     {
       id: 'sistemas',
@@ -363,7 +363,7 @@ export const RESCUE_PAGE = {
   faq: [
     {
       q: '¿Qué pasa si la vuelven a hackear?',
-      a: `Si el mismo hackeo vuelve en ${RECLEAN_DAYS} días, la limpio de nuevo gratis, siempre que hayas cambiado las claves que te pido. Después la puedo mantener al día por ${clp(PRICES.cuidadoWeb)} al mes, con el primer mes gratis. Si la hackean con ese plan activo, la arreglo sin costo.`,
+      a: `Si el mismo hackeo vuelve en ${RECLEAN_DAYS} días, la limpio de nuevo gratis, siempre que hayas cambiado las claves que te pido. Después la puedo mantener al día por ${clp(PRICES.cuidadoWeb)} al mes, con el primer mes gratis. Si la hackean con ese plan activo, la arreglo sin costo, una vez al año.`,
     },
     {
       q: '¿Cómo se paga?',

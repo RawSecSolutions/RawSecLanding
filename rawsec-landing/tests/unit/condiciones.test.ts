@@ -45,6 +45,12 @@ describe('lo que la página promete (va al contrato: lo que se publica obliga)',
     expect(SITE_DAYS).toBeGreaterThanOrEqual(10)
   })
 
+  it('la limpieza gratis de la mantención tiene tope: una vez al año, donde sea que se nombre', () => {
+    const plan = site.CARE_PLANS.plans.find(p => p.id === 'web')!
+    expect(plan.items.find(item => /hackean/.test(item))).toMatch(/una vez al año/)
+    expect(RESCUE_PAGE.faq.find(item => /plan activo/.test(item.a))!.a).toMatch(/una vez al año/)
+  })
+
   it('los 7 días son solo de la página simple, también en la portada', () => {
     expect(site.HERO.trust).toContain(`Página simple en ${LANDING_DAYS} días hábiles`)
     expect(everything).not.toMatch(/página lista en/i)
