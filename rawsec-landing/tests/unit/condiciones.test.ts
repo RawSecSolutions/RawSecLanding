@@ -45,6 +45,11 @@ describe('lo que la página promete (va al contrato: lo que se publica obliga)',
     expect(SITE_DAYS).toBeGreaterThanOrEqual(10)
   })
 
+  it('los 7 días son solo de la página simple, también en la portada', () => {
+    expect(site.HERO.trust).toContain(`Página simple en ${LANDING_DAYS} días hábiles`)
+    expect(everything).not.toMatch(/página lista en/i)
+  })
+
   it('queda clarísimo desde cuándo corre el plazo', () => {
     const start = GUARANTEES.rules.items[0]
     expect(start.text).toMatch(/pagas la mitad/)

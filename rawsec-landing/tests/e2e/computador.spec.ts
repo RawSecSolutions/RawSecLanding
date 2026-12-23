@@ -109,3 +109,14 @@ test('las tarjetas de servicios y de mantención quedan parejas: misma altura y 
     }
   }
 })
+
+test('el menú de arriba se lee bien y marca la sección donde está la persona', async ({ page }) => {
+  await page.goto('/')
+  const links = page.locator('.nav-links a')
+  const look = await links.first().evaluate(a => ({ weight: Number(getComputedStyle(a).fontWeight), color: getComputedStyle(a).color, ink: getComputedStyle(document.querySelector('h1')!).color }))
+  expect(look.weight).toBeGreaterThanOrEqual(700)
+  expect(look.color).toBe(look.ink)
+  await expect(page.locator('.nav-links a[aria-current]')).toHaveCount(0)
+  await centerOn(page, '#planes')
+  await expect(page.locator('.nav-links a[aria-current]')).toHaveText('Planes')
+})

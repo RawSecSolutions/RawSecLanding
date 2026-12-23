@@ -1,7 +1,7 @@
 'use client'
 
 import { Menu, X } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Logo } from '@/components/Logo'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { MESSAGES } from '@/content/site'
@@ -15,8 +15,30 @@ const LINKS = [
   { href: '/#preguntas', label: 'Preguntas' },
 ]
 
+/** La sección del menú que cruza el centro de la ventana, o vacío si ahí no hay ninguna. */
+function useCurrentSection() {
+  const [current, setCurrent] = useState('')
+  useEffect(() => {
+    const visible = new Set<string>()
+    const observer = new IntersectionObserver(entries => {
+      for (const { target, isIntersecting } of entries) {
+        if (isIntersecting) visible.add(target.id)
+        else visible.delete(target.id)
+      }
+      setCurrent([...visible][0] ?? '')
+    }, { rootMargin: '-50% 0px -50% 0px' })
+    for (const { href } of LINKS) {
+      const section = document.getElementById(href.split('#')[1])
+      if (section) observer.observe(section)
+    }
+    return () => observer.disconnect()
+  }, [])
+  return current
+}
+
 export function Nav() {
   const [open, setOpen] = useState(false)
+  const current = useCurrentSection()
   const cta = hasWhatsApp ? 'WhatsApp' : 'Escríbeme'
 
   return (
@@ -25,7 +47,7 @@ export function Nav() {
         <Logo />
         <nav className="nav-links" aria-label="Secciones">
           {LINKS.map(link => (
-            <a key={link.href} href={link.href}>{link.label}</a>
+            <a key={link.href} href={link.href} aria-current={link.href === `/#${current}` ? 'location' : undefined}>{link.label}</a>
           ))}
         </nav>
         <div className="nav-actions">
