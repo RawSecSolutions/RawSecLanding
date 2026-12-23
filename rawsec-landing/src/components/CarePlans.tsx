@@ -17,7 +17,7 @@ export function CarePlans() {
                 {featured ? <p className="plan-badge">Recomendado</p> : null}
                 <h3>{plan.name}</h3>
                 <div>
-                  <p className="plan-price"><span>{clp(plan.price)}</span> al mes</p>
+                  <p className="plan-price">{'from' in plan && plan.from ? 'Desde ' : null}<span>{clp(plan.price)}</span> al mes</p>
                   {'note' in plan && plan.note ? <p className="plan-note">{plan.note}</p> : null}
                 </div>
                 <ul>

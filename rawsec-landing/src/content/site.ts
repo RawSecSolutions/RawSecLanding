@@ -34,7 +34,8 @@ export const PRICES = {
   cuidadoPagina: 9990,
   cuidadoPaginaAnual: 99990,
   cuidadoWeb: 30000,
-  cuidadoSistemas: 150000,
+  /** Unas 2 horas al mes. Las mejoras no van incluidas: se cotizan antes. */
+  cuidadoSistemas: 60000,
 }
 
 /**
@@ -81,7 +82,7 @@ export const HERO = {
   lead: 'Recupero webs hackeadas y hago páginas a medida protegidas desde el primer día. Si algo falla, te respondo yo.',
   rescue: 'Me hackearon la web',
   primary: 'Quiero una web nueva',
-  trust: [SITE.zones, `Página lista en ${LANDING_DAYS} días hábiles`, '12 meses de garantía'],
+  trust: [SITE.zones, `Página simple en ${LANDING_DAYS} días hábiles`, '12 meses de garantía'],
 }
 
 export const GUARANTEES = {
@@ -130,12 +131,13 @@ export const SERVICES = {
       tone: 'brand',
       icon: 'globe',
       title: 'Páginas web a medida',
-      text: 'Hechas para tu negocio y protegidas desde el primer día.',
+      text: 'Hechas para tu negocio, con formulario de contacto y protegidas desde el primer día.',
       prices: [
         { label: 'Página simple', value: clp(PRICES.landing) },
         { label: 'Sitio de hasta 5 páginas', value: clp(PRICES.sitio) },
+        { label: 'Página editable', value: `Desde ${clp(PRICES.webConPanel)}` },
       ],
-      terms: `Página simple en ${LANDING_DAYS} días hábiles y sitio en ${SITE_DAYS}. Pagas la mitad al partir y el resto cuando la ves funcionando.`,
+      terms: `Página simple en ${LANDING_DAYS} días hábiles, sitio en ${SITE_DAYS} y editable (la cambias tú) con fecha por escrito. El plazo corre desde que pagas la mitad y me mandas tu material. El resto lo pagas cuando la ves funcionando.`,
       cta: 'Cotiza tu página',
       message: MESSAGES.pagina,
     },
@@ -144,10 +146,10 @@ export const SERVICES = {
       tone: 'brand',
       icon: 'workflow',
       title: 'Sistemas a medida',
-      text: 'Lo que hoy haces a mano en Excel o WhatsApp, funcionando solo en tu web.',
+      text: 'Lo que hoy haces a mano en Excel o WhatsApp, funcionando solo: reservas, pagos, inventario o cuentas para tus clientes.',
       prices: [
-        { label: 'Página editable', value: `Desde ${clp(PRICES.webConPanel)}` },
         { label: 'Sistema a medida', value: 'A cotizar' },
+        { label: 'Cotización', value: 'Gratis' },
       ],
       terms: 'Cada etapa con su fecha. 50% al partir, 25% al ver la primera versión y 25% al publicar.',
       cta: 'Cotiza tu sistema',
@@ -258,7 +260,8 @@ export const CARE_PLANS = {
       id: 'sistemas',
       name: 'Sistema',
       price: PRICES.cuidadoSistemas,
-      items: ['Todo lo de Página editable', '3 horas de mejoras al mes', 'Atención prioritaria', 'Para sistemas con pagos o reservas'],
+      from: true,
+      items: ['Todo lo de Página editable', 'Para sistemas con pagos, reservas o cuentas de usuario', 'Atención prioritaria', 'Las mejoras se cotizan aparte, antes de hacerlas'],
     },
   ],
 }
@@ -277,7 +280,7 @@ export const FAQ = {
   items: [
     {
       q: '¿Qué diferencia hay entre una página y un sistema?',
-      a: 'Una página muestra tu negocio y recibe mensajes; los cambios me los pides a mí. Un sistema hace trabajo por ti: toma reservas, cobra, lleva el inventario o te deja editar la página.',
+      a: 'Una página muestra tu negocio y recibe mensajes. Puede tener formulario de contacto, WhatsApp o mapa, y sigue siendo una página. Los cambios me los pides a mí o, si quieres hacerlos tú, eliges la página editable. Un sistema hace trabajo por ti: toma reservas, cobra, lleva el inventario o maneja cuentas de usuario.',
     },
     {
       q: '¿Qué diferencia hay entre WordPress y una página a medida?',
@@ -301,7 +304,7 @@ export const FAQ = {
     },
     {
       q: '¿Cuánto demora?',
-      a: `Una página simple, ${LANDING_DAYS} días hábiles, y un sitio de hasta 5 páginas, ${SITE_DAYS}. En una web hackeada depende del daño: la reviso gratis y te doy la fecha por escrito antes de partir. Un sistema va por etapas, cada una con su fecha.`,
+      a: `Una página simple, ${LANDING_DAYS} días hábiles, y un sitio de hasta 5 páginas, ${SITE_DAYS}. Una página editable lleva su fecha por escrito en la cotización. En una web hackeada depende del daño: la reviso gratis y te doy la fecha por escrito antes de partir. Un sistema va por etapas, cada una con su fecha.`,
     },
     {
       q: '¿Desde cuándo corre el plazo?',

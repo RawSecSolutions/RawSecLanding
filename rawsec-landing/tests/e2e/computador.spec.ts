@@ -98,3 +98,14 @@ test('si no hay nada que mover, el lienzo se duerme, y despierta con el mouse', 
   await page.mouse.move(340, 320)
   expect(await awake(page)).toBe(true)
 })
+
+test('las tarjetas de servicios y de mantención quedan parejas: misma altura y botones alineados', async ({ page }) => {
+  await page.goto('/')
+  for (const [card, parts] of [['.services > .service', ['h3', '.service-prices', '.service-cta']], ['.plans > .plan', ['h3', '.plan-price', '.btn']]] as const) {
+    for (const part of ['', ...parts]) {
+      const tops = await page.locator(`${card} ${part}`.trim()).evaluateAll((els, whole) => els.map(el => el.getBoundingClientRect()[whole ? 'bottom' : 'top']), !part)
+      expect(tops).toHaveLength(3)
+      expect(Math.max(...tops) - Math.min(...tops), `${card} ${part}`).toBeLessThanOrEqual(2)
+    }
+  }
+})

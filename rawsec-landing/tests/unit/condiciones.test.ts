@@ -81,6 +81,13 @@ describe('lo que la página promete (va al contrato: lo que se publica obliga)',
     }
   })
 
+  it('la página editable es una página, no un sistema, y el sistema se cotiza', () => {
+    const prices = (id: string) => allText(SERVICES.main.find(service => service.id === id)!.prices)
+    expect(prices('paginas')).toMatch(/Página editable/)
+    expect(prices('sistemas')).toMatch(/A cotizar/)
+    expect(prices('sistemas')).not.toMatch(/\$/)
+  })
+
   it('cada tarjeta de «Qué hago» tiene su botón', () => {
     for (const service of [...SERVICES.main, ...SERVICES.extra]) expect(service.cta.length).toBeGreaterThan(3)
   })
