@@ -6,12 +6,12 @@ Stack: **Next.js 15 (App Router, estático)** · React 19 · TypeScript · Figtr
 
 Todo el contenido está en `src/content/site.ts`. Para cambiar una frase o un precio, edita ese archivo y nada más.
 
-Los precios están en `PRICES`, con boleta de honorarios y sin IVA, y los plazos en `LANDING_DAYS`, `SITE_DAYS` y `RESCUE_ONLINE_HOURS`.
+Los precios están en `PRICES`, con boleta de honorarios y sin IVA, y los plazos en `LANDING_DAYS` y `SITE_DAYS`. Las webs hackeadas no tienen plazo fijo: la fecha se da por escrito al revisarlas.
 
 Las condiciones de «Cero letra chica» salen de `DELAY` (cuánto se descuenta si me atraso y su tope), `SILENCE_DAYS` (cuándo un proyecto queda en pausa si el cliente no responde) y `RECLEAN_DAYS` (en cuántos días limpio gratis si vuelve el mismo hackeo). Ojo: lo que la página promete va al contrato. No hay devoluciones por atraso: el descuento sale del último pago y su tope tiene que caber ahí (`tests/unit/condiciones.test.ts` lo revisa).
 
 - `SITE.whatsapp`: tu número en formato internacional, sin `+` ni espacios (ej. `56912345678`). Mientras esté vacío, los botones abren un correo y el botón flotante de WhatsApp no aparece.
-- `SITE.url`: cámbialo a `https://rawsec.cl` cuando ese dominio apunte a Vercel.
+- `SITE.url`: el dominio público. En Cloudflare es `https://rawsec.cl` y en Vercel queda `https://www.rawsecsolutions.com`; se puede cambiar con la variable `NEXT_PUBLIC_SITE_URL`. De aquí salen el canonical, el sitemap, robots.txt, los datos para Google y la imagen al compartir.
 - `SITE.email`: cámbialo a `hola@rawsec.cl` cuando tengas el correo con el dominio nuevo.
 
 ## Páginas
@@ -20,9 +20,15 @@ Las condiciones de «Cero letra chica» salen de `DELAY` (cuánto se descuenta s
 - `/rescate`: landing para Google Ads, sin menú.
 - `/privacidad`: política de privacidad.
 
+## Publicar en Cloudflare
+
+`pnpm build:cloudflare` deja la página como archivos en `out/`, sin servidor, y `wrangler.jsonc` le dice a Cloudflare qué publicar. En el panel, el proyecto se llama `rawsec-landing` (igual que en `wrangler.jsonc`), la carpeta raíz es `rawsec-landing`, el comando de compilación es `pnpm build:cloudflare` y el de publicación, `npx wrangler deploy`.
+
+Las cabeceras de seguridad están en `security-headers.json` y valen para Cloudflare y para Vercel. `packageManager` en `package.json` fija la versión de pnpm: con la que trae Cloudflare, la instalación falla. Para probarla en tu computador: `pnpm build:cloudflare && npx wrangler dev`.
+
 ## Medición (opcional)
 
-Define `NEXT_PUBLIC_GA_ID` en Vercel para activar Google Analytics. Solo carga si la persona acepta el aviso. Los botones con `data-track` se registran como eventos.
+Define `NEXT_PUBLIC_GA_ID` en Cloudflare (variables de compilación) o en Vercel para activar Google Analytics. Solo carga si la persona acepta el aviso. Los botones con `data-track` se registran como eventos.
 
 ## Modo oscuro
 

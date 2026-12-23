@@ -62,6 +62,16 @@ describe('lo que la página promete (va al contrato: lo que se publica obliga)',
     const rescue = SERVICES.main.find(service => service.id === 'rescate')!
     expect(rescue.terms).toMatch(/por escrito/)
     expect(allText(RESCUE_PAGE)).not.toMatch(/en 3 días/i)
+    expect(allText(RESCUE_PAGE)).not.toMatch(/\d+ horas/i)
+    expect(allText(rescue)).not.toMatch(/\d+ horas/i)
+  })
+
+  it('el primer mes de mantención es gratis solo si yo hice o arreglé la web', () => {
+    const care = SERVICES.extra.find(service => service.id === 'cuidado')!
+    expect(care.text).toMatch(/Si yo hice o arreglé tu web, el primer mes es gratis/)
+    expect(site.CARE_PLANS.lead).toMatch(/Si yo hice o arreglé tu web, el primer mes es gratis/)
+    expect(site.CARE_PLANS.lead).toMatch(/la reviso gratis antes de aceptarla/)
+    expect(everything).not.toMatch(/\. El primer mes es gratis/)
   })
 
   it('cada tarjeta de «Qué hago» tiene su botón', () => {
@@ -76,6 +86,16 @@ describe('proyectos reales', () => {
     expect(clients.length).toBeGreaterThanOrEqual(3)
   })
   it('ofrece el contacto de los clientes para preguntarles', () => {
-    expect(CASES.lead).toMatch(/contacto/)
+    expect(CASES.lead).toMatch(/contacto de los tres negocios de La Serena/)
+  })
+  it('el proveedor de internet y la plataforma de cursos llevan un título genérico, sin el nombre de la empresa', () => {
+    const clients = CASES.items.map(item => item.client)
+    expect(clients).toContain('Proveedor de internet con 1.500 clientes')
+    expect(clients).toContain('Plataforma de cursos en línea')
+  })
+  it('el proveedor de internet se cuenta como trabajo de un equipo y de la universidad', () => {
+    const isp = CASES.items.find(item => item.client.startsWith('Proveedor de internet'))!
+    expect(isp.kind).toMatch(/universitario/)
+    expect(isp.text).toMatch(/Mi grupo/)
   })
 })

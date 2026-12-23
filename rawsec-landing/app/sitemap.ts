@@ -1,6 +1,9 @@
 import type { MetadataRoute } from 'next'
 import { SITE } from '@/content/site'
 
+// Se arma una vez al compilar. Cloudflare lo necesita: ahí la página son solo archivos.
+export const dynamic = 'force-static'
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = new Date()
   return [
