@@ -2,6 +2,8 @@
  * Todo el contenido de la página vive aquí: datos de contacto, precios y textos.
  * Para cambiar un precio o una frase, edita este archivo y nada más.
  * Regla de los textos: palabras de todos los días. Si un niño no entiende una palabra, se cambia.
+ * Quién habla: siempre Emilio («yo») a su cliente («tú»). Las preguntas frecuentes van sin «yo», «tú»,
+ * «me» ni «te», para que no se confunda quién pregunta y quién responde.
  */
 
 export const SITE = {
@@ -76,7 +78,7 @@ export const MESSAGES = {
 
 export const HERO = {
   title: 'Tu web, a salvo y a tu nombre',
-  lead: 'Recupero webs hackeadas y hago páginas a medida protegidas desde el primer día. Si algo falla, te responde el que la hizo.',
+  lead: 'Recupero webs hackeadas y hago páginas a medida protegidas desde el primer día. Si algo falla, te respondo yo.',
   rescue: 'Me hackearon la web',
   primary: 'Quiero una web nueva',
   trust: [SITE.zones, `Página lista en ${LANDING_DAYS} días hábiles`, '12 meses de garantía'],
@@ -133,7 +135,7 @@ export const SERVICES = {
         { label: 'Página simple', value: clp(PRICES.landing) },
         { label: 'Sitio de hasta 5 páginas', value: clp(PRICES.sitio) },
       ],
-      terms: `Página simple en ${LANDING_DAYS} días hábiles y sitio en ${SITE_DAYS}. Pagas la mitad al partir y el resto al verla.`,
+      terms: `Página simple en ${LANDING_DAYS} días hábiles y sitio en ${SITE_DAYS}. Pagas la mitad al partir y el resto cuando la ves funcionando.`,
       cta: 'Cotiza tu página',
       message: MESSAGES.pagina,
     },
@@ -158,7 +160,7 @@ export const SERVICES = {
       tone: 'cuidado',
       icon: 'lifebuoy',
       title: 'Mantención mensual',
-      text: 'La reviso, la actualizo y guardo copias para que no se caiga. Si yo hice o arreglé tu web, el primer mes es gratis.',
+      text: 'Reviso que tu web funcione, la actualizo y guardo respaldos. Si yo hice o arreglé tu web, el primer mes es gratis.',
       price: `Desde ${clp(PRICES.cuidadoPagina)} al mes`,
       cta: 'Ver planes',
       href: '/#planes',
@@ -168,7 +170,7 @@ export const SERVICES = {
       tone: 'cumplimiento',
       icon: 'scale',
       title: 'Ley de datos personales',
-      text: 'Desde octubre de 2027 la Ley 21.719 obliga a cuidar los datos de tus clientes. Te dejo al día junto a un abogado.',
+      text: 'Desde octubre de 2027 la Ley 21.719 obliga a cuidar los datos de tus clientes. Te ayudo a prepararte, junto a un abogado.',
       price: 'A cotizar, según tu empresa',
       cta: 'Prepara tu empresa',
       message: MESSAGES.cumplimiento,
@@ -179,15 +181,15 @@ export const SERVICES = {
 
 export const STEPS = {
   title: 'Cómo trabajo',
-  lead: 'Pagas la mitad al partir y el resto cuando lo ves funcionando.',
+  lead: 'Pagas la mitad al partir y el resto cuando la ves funcionando.',
   items: [
     {
       title: 'Conversamos gratis',
-      text: 'Me cuentas qué necesitas y te muestro algo parecido que ya hice.',
+      text: 'Me cuentas qué necesita tu negocio y te digo cómo lo resolvería.',
     },
     {
       title: 'Precio y fecha por escrito',
-      text: 'Precio cerrado, tu dirección web a tu nombre y pagas la mitad.',
+      text: 'Si te parece bien, pagas la mitad y tu dirección web se inscribe a tu nombre.',
     },
     {
       title: 'La ves funcionando',
@@ -235,14 +237,14 @@ export const CASES = {
 
 export const CARE_PLANS = {
   title: 'Mantención mensual',
-  lead: `Si tu web se cae por algo de mi parte y no la levanto en ${CARE_HOURS} horas, ese mes no pagas. Te sales cuando quieras. Si yo hice o arreglé tu web, el primer mes es gratis. Si la hizo otra persona, la reviso gratis antes de aceptarla y pagas desde el primer mes.`,
+  lead: `Si yo hice o arreglé tu web, el primer mes es gratis. Si la hizo otra persona, la reviso gratis antes de aceptarla y pagas desde el primer mes. Si se cae por algo de mi parte y no la levanto en ${CARE_HOURS} horas, ese mes no pagas. Te sales cuando quieras.`,
   plans: [
     {
       id: 'pagina',
       name: 'Página simple',
       price: PRICES.cuidadoPagina,
       note: `o ${clp(PRICES.cuidadoPaginaAnual)} al año`,
-      items: ['Para páginas que no editas tú', 'Reviso que funcione y guardo copias', 'Dirección web y candado de seguridad al día', '3 cambios de texto o foto al mes'],
+      items: ['Para páginas que no editas tú', 'Reviso que funcione y guardo respaldos', 'Dominio y certificado SSL (el candado del navegador) al día', '3 cambios de texto o foto al mes'],
     },
     {
       id: 'web',
@@ -250,13 +252,13 @@ export const CARE_PLANS = {
       short: 'Página editable',
       price: PRICES.cuidadoWeb,
       featured: true,
-      items: ['Actualizaciones de seguridad', 'Reviso que funcione y guardo copias', 'Arreglo de fallas', 'Si te la hackean con el plan activo, la arreglo gratis'],
+      items: ['Actualizaciones de seguridad', 'Reviso que funcione y guardo respaldos', 'Arreglo de fallas', 'Si te la hackean con el plan activo, la arreglo gratis'],
     },
     {
       id: 'sistemas',
       name: 'Sistema',
       price: PRICES.cuidadoSistemas,
-      items: ['Todo lo de Página editable', '3 horas de mejoras al mes', 'Te respondo primero', 'Para sistemas con pagos o reservas'],
+      items: ['Todo lo de Página editable', '3 horas de mejoras al mes', 'Atención prioritaria', 'Para sistemas con pagos o reservas'],
     },
   ],
 }
@@ -266,7 +268,7 @@ export const ABOUT = {
   paragraphs: [
     'Soy Emilio Castillo, estudiante de quinto año de Ingeniería Civil Informática en la UNAB. Trabajo en La Serena, en Santiago y a distancia.',
     'Me enfoco en sistemas, ciberseguridad y aprendizaje automático, que son programas que aprenden de los datos de tu negocio.',
-    'Trabajo solo y tomo pocos proyectos a la vez: el que te cotiza es el mismo que la hace y el que te contesta. Cuando hace falta, sumo a un experto en seguridad y a un abogado.',
+    'Tomo pocos proyectos a la vez: yo te cotizo, yo te contesto y yo respondo por el resultado. Cuando el proyecto lo necesita, sumo a mi equipo de confianza.',
   ],
 }
 
@@ -275,19 +277,27 @@ export const FAQ = {
   items: [
     {
       q: '¿Qué diferencia hay entre una página y un sistema?',
-      a: 'Una página muestra tu negocio y recibe mensajes; los cambios me los pides a mí. Un sistema hace trabajo por ti: tomas reservas, cobras, llevas el inventario o editas tú mismo la página.',
+      a: 'Una página muestra tu negocio y recibe mensajes; los cambios me los pides a mí. Un sistema hace trabajo por ti: toma reservas, cobra, lleva el inventario o te deja editar la página.',
+    },
+    {
+      q: '¿Qué diferencia hay entre WordPress y una página a medida?',
+      a: 'WordPress es un programa para armar páginas y editarlas tú. Suele usar plugins, que son agregados hechos por otras personas, y hay que mantener todo actualizado: un plugin viejo es una entrada común para un hackeo. Una página a medida lleva solo lo que tu negocio necesita, así que tiene menos cosas que actualizar y menos por donde entrar, aunque ninguna web es imposible de hackear. Las páginas nuevas las hago a medida. Si ya tienes WordPress, lo arreglo y lo mantengo.',
     },
     {
       q: '¿Cómo se paga?',
-      a: 'La mitad al partir. En páginas y webs hackeadas, el resto cuando lo ves funcionando. En sistemas, 25% al ver la primera versión y 25% al publicar. Publico y te paso todo cuando está pagado completo.',
+      a: 'La mitad al partir. En páginas y webs hackeadas, el resto cuando la ves funcionando. En sistemas, 25% al ver la primera versión y 25% al publicar. Con el pago completo, publico y te entrego todo.',
+    },
+    {
+      q: '¿Se entrega boleta o factura?',
+      a: 'Boleta de honorarios electrónica, sin IVA. Si paga una empresa, ella retiene el porcentaje que fija el SII y lo declara. Si necesitas factura, dímelo antes de partir y vemos si se puede.',
     },
     {
       q: '¿Quién escribe los textos?',
-      a: 'Yo, y van incluidos en el precio. Si prefieres escribirlos tú o con tu diseñador, te descuento esa parte, y el plazo parte cuando me los mandas.',
+      a: 'Los escribo yo y van incluidos en el precio. Si prefieres mandarlos tú, te descuento esa parte y el plazo parte cuando me llegan.',
     },
     {
-      q: '¿Y si no me gusta cómo va quedando?',
-      a: 'Antes de partir te muestro trabajos parecidos, y cada etapa trae cambios incluidos: una vuelta de cambios en páginas y dos por etapa en sistemas. Lo que no estaba en la cotización te lo cotizo antes de hacerlo.',
+      q: '¿Se pueden pedir cambios?',
+      a: 'Sí. Antes de partir acordamos cómo va a quedar, y el precio incluye una vuelta de cambios en páginas y dos por etapa en sistemas. Si pides algo que no estaba en la cotización, te digo cuánto cuesta antes de hacerlo.',
     },
     {
       q: '¿Cuánto demora?',
@@ -295,46 +305,30 @@ export const FAQ = {
     },
     {
       q: '¿Desde cuándo corre el plazo?',
-      a: 'Desde que pagas la mitad y me mandas lo que acordamos en la cotización para partir: por ejemplo, tu logo, fotos, datos del negocio o los accesos. Se detiene mientras espero tu respuesta, tus cambios o a otra empresa, como la de tu dominio, y sigue apenas llega.',
+      a: `Desde que pagas la mitad y me mandas lo que acordamos en la cotización para partir: por ejemplo, tu logo, fotos, datos del negocio o los accesos. Se detiene mientras espero tu respuesta o la de otra empresa, como la de tu dominio, y sigue apenas llega. Si pasan ${SILENCE_DAYS} días hábiles sin respuesta tuya, dejo el proyecto en pausa: lo pagado cubre lo avanzado y, cuando vuelvas, lo retomamos con una fecha nueva.`,
     },
     {
-      q: '¿Qué pasa si te atrasas?',
-      a: `Pagas menos. En páginas y webs hackeadas te descuento del último pago el ${DELAY.pagePerDay}% del precio por cada día hábil de atraso por mi culpa, hasta el ${DELAY.pageMax}%: en la página simple, hasta ${clp(Math.round((PRICES.landing * DELAY.pageMax) / 100))}. En sistemas, cada etapa tiene su fecha: por cada semana de atraso te descuento el ${DELAY.stagePerWeek}% del pago de esa etapa, hasta el ${DELAY.stageMax}%.`,
+      q: '¿Qué pasa si la entrega se atrasa?',
+      a: `Si me atraso yo, pagas menos. En páginas y webs hackeadas te descuento del último pago el ${DELAY.pagePerDay}% del precio por cada día hábil, hasta el ${DELAY.pageMax}%. En sistemas, por cada semana te descuento el ${DELAY.stagePerWeek}% del pago de la etapa atrasada, hasta el ${DELAY.stageMax}%.`,
     },
     {
-      q: '¿Y si yo me demoro en responder?',
-      a: `La fecha se corre lo mismo que te demoras. Si pasan ${SILENCE_DAYS} días hábiles sin respuesta tuya, dejo el proyecto en pausa: lo pagado cubre lo avanzado y, cuando vuelvas, lo retomamos con una fecha nueva.`,
-    },
-    {
-      q: '¿Das boleta o factura?',
-      a: 'Boleta de honorarios electrónica, sin IVA. Si me paga una empresa, ella retiene el 16% y lo declara.',
-    },
-    {
-      q: '¿Qué significa que todo quede a mi nombre?',
-      a: 'Tu dirección web (el dominio) se inscribe con tu RUT desde el primer pago, y lo puedes revisar tú en nic.cl. Al terminar, el lugar donde está guardada la página, el código y las cuentas pasan a tu nombre. Yo trabajo con un acceso que me puedes quitar cuando quieras.',
+      q: '¿A nombre de quién queda la web?',
+      a: 'Al tuyo. Tu dirección web (el dominio) se inscribe con tu RUT desde el primer pago, y lo puedes revisar en nic.cl. Al terminar, el lugar donde está guardada la página, el código y las cuentas también pasan a tu nombre. Yo trabajo con un acceso que me puedes quitar cuando quieras.',
     },
     {
       q: '¿Qué cubre la garantía de 12 meses?',
       a: 'Las fallas de lo que hice, desde que se publica: si algo que construí deja de funcionar, lo arreglo gratis. No cubre cosas nuevas, cambios de tu negocio, fallas de otras empresas (como la que guarda tu página) ni cambios que haga otra persona: eso va con la mantención o se cotiza aparte.',
     },
     {
-      q: '¿Y si después me quiero cambiar?',
-      a: `Te vas cuando quieras, sin multa. En ${EXIT_HOURS} horas te entrego el código, las claves y una copia completa. Si tienes mantención, termina al final del mes pagado.`,
+      q: '¿Se puede cambiar de proveedor más adelante?',
+      a: `Sí, cuando quieras y sin multa. En ${EXIT_HOURS} horas te entrego el código, las claves, una copia completa y la explicación de cómo está hecha, para que otro programador pueda seguir. Si tienes mantención, termina al final del mes pagado.`,
     },
     {
-      q: '¿Y si a ti te pasa algo?',
-      a: 'Tu web no depende de mí: la dirección web, el código y las cuentas están a tu nombre, y al entregar te dejo por escrito todas las claves y cómo está hecha. Cualquier programador la puede tomar al día siguiente.',
+      q: '¿Qué hacer si otra empresa no entrega la web?',
+      a: 'Te ayudo a recuperarla. Si la dirección web está a tu nombre, recuperas el control en NIC Chile y yo paso la web a una cuenta tuya. Si está a nombre de esa empresa, solo ella la puede traspasar: te ayudo a pedírselo y, si se niega, a reclamar en NIC Chile con un abogado.',
     },
     {
-      q: '¿Trabajas con WordPress?',
-      a: 'Sí: arreglo y mantengo WordPress. Las páginas nuevas las hago a medida, rápidas y fáciles de mantener.',
-    },
-    {
-      q: 'La empresa que me hizo la web no me la entrega, ¿me ayudas?',
-      a: 'Sí. Si la dirección web está a tu nombre, recuperas el control en NIC Chile y yo paso la web a una cuenta tuya. Si está a nombre de esa empresa, solo ella la puede traspasar: te ayudo a pedírselo y, si se niega, a reclamar en NIC Chile con un abogado.',
-    },
-    {
-      q: '¿Atiendes fuera de La Serena y Santiago?',
+      q: '¿Hay atención fuera de La Serena y Santiago?',
       a: 'Sí, todo se puede hacer a distancia.',
     },
   ],
@@ -342,12 +336,12 @@ export const FAQ = {
 
 export const FINAL_CTA = {
   title: '¿Conversamos? Cotizar es gratis',
-  text: 'Escríbeme o déjame tus datos y te contacto en el día.',
+  text: 'Escríbeme o déjame tus datos. Te respondo yo.',
 }
 
 export const RESCUE_PAGE = {
   title: '¿Te hackearon la web? La reviso gratis',
-  lead: 'Te doy la fecha por escrito antes de partir. La dejo limpia y te explico qué pasó. Si me atraso, pagas menos.',
+  lead: 'La limpio, cierro por donde entraron y te explico qué pasó. Te doy el precio y la fecha por escrito antes de partir, y si me atraso, pagas menos.',
   signals: [
     'Revisión gratis',
     `Precio y fecha antes de empezar, desde ${clp(PRICES.rescate)}`,
@@ -365,27 +359,27 @@ export const RESCUE_PAGE = {
   },
   faq: [
     {
-      q: '¿Y si vuelve a pasar?',
-      a: `Si el mismo hackeo vuelve en ${RECLEAN_DAYS} días, la limpio de nuevo gratis, siempre que hayas cambiado las claves que te pido. Para que no vuelva a pasar, con la mantención para páginas editables o WordPress, ${clp(PRICES.cuidadoWeb)} al mes, la mantengo al día, y si te la hackean con el plan activo, la arreglo gratis. Como yo la arreglé, el primer mes es gratis.`,
+      q: '¿Qué pasa si la vuelven a hackear?',
+      a: `Si el mismo hackeo vuelve en ${RECLEAN_DAYS} días, la limpio de nuevo gratis, siempre que hayas cambiado las claves que te pido. Después la puedo mantener al día por ${clp(PRICES.cuidadoWeb)} al mes, con el primer mes gratis. Si la hackean con ese plan activo, la arreglo sin costo.`,
     },
     {
       q: '¿Cómo se paga?',
       a: 'La mitad al aceptar el precio y la fecha, y el resto cuando te entrego la web limpia y la explicación.',
     },
     {
-      q: '¿Y si te atrasas?',
-      a: `Pagas menos: te descuento del último pago el ${DELAY.pagePerDay}% del precio por cada día hábil de atraso por mi culpa, hasta el ${DELAY.pageMax}%. El plazo corre desde que pagas la mitad y tengo los accesos.`,
+      q: '¿Qué pasa si la entrega se atrasa?',
+      a: `Pagas menos: por cada día hábil que me atraso, te descuento del último pago el ${DELAY.pagePerDay}% del precio, hasta el ${DELAY.pageMax}%. El plazo corre desde que pagas la mitad y tengo los accesos.`,
     },
     {
-      q: '¿Te tengo que dar mis claves?',
-      a: 'Solo accesos temporales, que cambias cuando termino.',
+      q: '¿Hay que entregar las claves?',
+      a: 'Solo accesos temporales. Cuando termino, los cambias.',
     },
     {
-      q: 'La web la maneja otra empresa que no me responde. ¿Igual puedes?',
+      q: '¿Se puede arreglar si la web la maneja otra empresa que no responde?',
       a: 'Sí. Si la dirección web está a tu nombre, recuperas el control en NIC Chile y yo dejo la web limpia en una cuenta tuya. Si está a nombre de esa empresa, te ayudo a pedir el traspaso.',
     },
     {
-      q: '¿Atiendes fuera de La Serena y Santiago?',
+      q: '¿Hay atención fuera de La Serena y Santiago?',
       a: 'Sí, se arregla a distancia.',
     },
   ],

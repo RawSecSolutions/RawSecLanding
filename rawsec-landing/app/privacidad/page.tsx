@@ -16,7 +16,7 @@ export default function PrivacyPage() {
       <main id="contenido" className="section">
         <article className="container container-narrow legal">
           <h1>Política de privacidad</h1>
-          <p className="legal-date">Última actualización: 20 de diciembre de 2026</p>
+          <p className="legal-date">Última actualización: 23 de diciembre de 2026</p>
 
           <h2>Quién responde por tus datos</h2>
           <p>{SITE.person}, a cargo de {SITE.brand}. Me puedes escribir a <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</p>
@@ -25,7 +25,7 @@ export default function PrivacyPage() {
           <p>En el formulario: tu nombre, tu teléfono, tu web (si quieres darla), qué necesitas y el detalle que quieras contarme. Si me escribes por WhatsApp o correo, también los datos de esa conversación.</p>
 
           <h2>Para qué los uso</h2>
-          <p>Solo para responderte y, si trabajamos juntos, para llevar el proyecto. No los vendo ni se los paso a nadie para publicidad.</p>
+          <p>Solo para responderte y, si trabajamos juntos, para llevar el proyecto. Si alguien de mi equipo participa en tu proyecto, ve solo los datos que necesita para hacer su parte. No los vendo ni se los paso a nadie para publicidad.</p>
 
           <h2>Dónde quedan</h2>
           <p>El formulario de esta página no guarda nada en un servidor: arma el mensaje y lo abre en tu WhatsApp o tu correo, y lo envías tú. La conversación queda en WhatsApp o en mi correo.</p>

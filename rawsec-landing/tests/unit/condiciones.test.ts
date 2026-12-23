@@ -32,7 +32,7 @@ describe('lo que la página promete (va al contrato: lo que se publica obliga)',
   })
 
   it('los textos de atraso usan los mismos números del descuento', () => {
-    const delay = FAQ.items.find(item => item.q === '¿Qué pasa si te atrasas?')!
+    const delay = FAQ.items.find(item => item.q === '¿Qué pasa si la entrega se atrasa?')!
     expect(delay.a).toContain(`${DELAY.pagePerDay}%`)
     expect(delay.a).toContain(`${DELAY.pageMax}%`)
     expect(delay.a).toContain(`${DELAY.stagePerWeek}%`)
@@ -72,6 +72,13 @@ describe('lo que la página promete (va al contrato: lo que se publica obliga)',
     expect(site.CARE_PLANS.lead).toMatch(/Si yo hice o arreglé tu web, el primer mes es gratis/)
     expect(site.CARE_PLANS.lead).toMatch(/la reviso gratis antes de aceptarla/)
     expect(everything).not.toMatch(/\. El primer mes es gratis/)
+  })
+
+  it('las preguntas no mezclan voces: sin «yo», «tú», «me» ni «te»', () => {
+    const voice = /^(yo|tú|ti|me|te|mi|mis|tu|tus|das|puedes|trabajas|atiendes|ayudas)$/i
+    for (const { q } of [...FAQ.items, ...RESCUE_PAGE.faq]) {
+      expect(q.split(/[^\p{L}]+/u).filter(word => voice.test(word)), q).toEqual([])
+    }
   })
 
   it('cada tarjeta de «Qué hago» tiene su botón', () => {
