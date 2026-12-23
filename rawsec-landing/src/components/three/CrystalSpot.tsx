@@ -41,7 +41,7 @@ export function CrystalSpot({ name }: { name: 'hero' | 'final' }) {
   const hero = name === 'hero'
   return (
     <div className={hero ? 'hero-crystal' : 'final-crystal'} data-crystal={name} aria-hidden="true">
-      <CrystalPoster priority={hero} sizes={hero ? '(min-width: 900px) 460px, 230px' : '(min-width: 900px) 340px, 230px'} />
+      <CrystalPoster priority={hero} sizes={hero ? '(min-width: 1200px) 518px, (min-width: 900px) 489px, 230px' : '(min-width: 1200px) 383px, (min-width: 900px) 361px, 230px'} />
     </div>
   )
 }

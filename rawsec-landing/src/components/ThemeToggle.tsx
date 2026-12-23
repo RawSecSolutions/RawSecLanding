@@ -26,7 +26,7 @@ export function ThemeToggle() {
   const label = theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'
   return (
     <button type="button" className="icon-btn" onClick={toggle} aria-label={label} title={label}>
-      {theme === 'dark' ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
+      {theme === 'dark' ? <Sun size="1.125rem" aria-hidden="true" /> : <Moon size="1.125rem" aria-hidden="true" />}
     </button>
   )
 }

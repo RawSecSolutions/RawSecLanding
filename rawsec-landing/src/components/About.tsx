@@ -6,7 +6,7 @@ export function About() {
     <section className="section" id="sobre-mi">
       <div className="container about">
         <div className="about-person">
-          <Image className="about-photo" src="/team/emilio.jpg" alt="" width={160} height={160} />
+          <Image className="about-photo" src="/team/emilio.jpg" alt="" width={180} height={180} />
           <p className="about-name">{SITE.person}</p>
           <a className="about-linkedin" href={SITE.linkedin} target="_blank" rel="noopener noreferrer" aria-label={`LinkedIn de ${SITE.person}`}>
             LinkedIn
