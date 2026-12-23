@@ -34,8 +34,8 @@ export const PRICES = {
   cuidadoPagina: 9990,
   cuidadoPaginaAnual: 99990,
   cuidadoWeb: 30000,
-  /** Unas 2 horas al mes. Las mejoras no van incluidas: se cotizan antes. */
-  cuidadoSistemas: 60000,
+  /** Hasta 2 horas al mes. Las mejoras no van incluidas: se cotizan antes. */
+  cuidadoSistemas: 50000,
 }
 
 /**
@@ -110,7 +110,7 @@ export type ServiceTone = 'brand' | 'rescate' | 'cuidado' | 'cumplimiento'
 
 export const SERVICES = {
   title: 'Qué hago',
-  lead: 'Con boleta y sin IVA. Cotizar es gratis.',
+  lead: 'El precio publicado es el total, con boleta de honorarios: no se suma IVA. Si dice «desde», el total queda escrito en tu cotización antes de partir.',
   main: [
     {
       id: 'rescate',
@@ -261,7 +261,7 @@ export const CARE_PLANS = {
       name: 'Sistema',
       price: PRICES.cuidadoSistemas,
       from: true,
-      items: ['Todo lo de Página editable', 'Para sistemas con pagos, reservas o cuentas de usuario', 'Atención prioritaria', 'Las mejoras se cotizan aparte, antes de hacerlas'],
+      items: ['Todo lo de Página editable', 'Hasta 2 horas de mantención al mes', 'Atención prioritaria', 'Las mejoras se cotizan antes de hacerlas'],
     },
   ],
 }
@@ -292,7 +292,7 @@ export const FAQ = {
     },
     {
       q: '¿Se entrega boleta o factura?',
-      a: 'Boleta de honorarios electrónica, sin IVA. Si paga una empresa, ella retiene el porcentaje que fija el SII y lo declara. Si necesitas factura, dímelo antes de partir y vemos si se puede.',
+      a: 'Boleta de honorarios electrónica, incluida en el precio y sin IVA. Si paga una empresa, retiene de ese mismo total el porcentaje que fija el SII, así que no paga más. Si necesitas factura, dímelo antes de partir y vemos si se puede.',
     },
     {
       q: '¿Quién escribe los textos?',
