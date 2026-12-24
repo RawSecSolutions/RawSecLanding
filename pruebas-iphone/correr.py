@@ -53,7 +53,13 @@ for name in sys.argv[1].split(','):
     log('==', name, rt)
     try:
         t0 = time.time(); log(sh(f'xcrun simctl boot {u}; xcrun simctl bootstatus {u} -b', 900)[-300:]); log('encendido', int(time.time() - t0), 's'); guardar()
-        ses = api('POST', '/session', {'capabilities': {'alwaysMatch': {'platformName': 'iOS', 'appium:automationName': 'XCUITest', 'appium:udid': u, 'appium:bundleId': 'com.apple.mobilesafari', 'appium:noReset': True, 'appium:newCommandTimeout': 900, 'appium:simulatorStartupTimeout': 600000, 'appium:wdaLaunchTimeout': 600000, 'appium:wdaConnectionTimeout': 600000, 'appium:waitForQuiescence': False, 'appium:waitForIdleTimeout': 0}}})
+        for intento in range(4):
+            try:
+                ses = api('POST', '/session', {'capabilities': {'alwaysMatch': {'platformName': 'iOS', 'appium:automationName': 'XCUITest', 'appium:udid': u, 'appium:bundleId': 'com.apple.mobilesafari', 'appium:noReset': True, 'appium:newCommandTimeout': 900, 'appium:simulatorStartupTimeout': 600000, 'appium:wdaLaunchTimeout': 600000, 'appium:wdaConnectionTimeout': 600000, 'appium:waitForQuiescence': False, 'appium:waitForIdleTimeout': 0}}})
+                break
+            except Exception as e:
+                # La primera vez arma el control del simulador y se puede pasar del límite; la segunda ya está armado.
+                log('reintento', repr(e)[:80]); time.sleep(20)
         S = '/session/' + ses['sessionId']
         size = api('GET', S + '/window/rect'); W, Hh = size['width'], size['height']; log('ventana', size, 'sesion a los', int(time.time() - t0)); guardar()
         ex = lambda c, **a: api('POST', S + '/execute/sync', {'script': 'mobile: ' + c, 'args': [a]})
