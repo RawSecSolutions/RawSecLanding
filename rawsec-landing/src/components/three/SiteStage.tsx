@@ -177,7 +177,9 @@ export function SiteStage() {
   const cutting = useRef(false)
   const starting = useRef(true)
   const awake = useWake(Boolean(run), theme, layout, bands, cutting, starting)
-  const [ready, setReady] = useState(false)
+  const [drawn, setReady] = useState(false)
+  const [lost, setLost] = useState(false)
+  const ready = drawn && !lost
   const forced = useMemo(() => typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('cristal') === 'forzar', [])
 
   useEffect(() => {
@@ -217,6 +219,7 @@ export function SiteStage() {
       onCode={onCode}
       onReady={onReady}
       onSmooth={onSmooth}
+      onLost={setLost}
     />
   ) : null
 

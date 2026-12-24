@@ -171,3 +171,21 @@ test('abrir el menú no mueve la página', async ({ page }) => {
   await expect(page.locator('.nav-mobile')).toBeVisible()
   expect(await top()).toBe(before)
 })
+
+test('si el teléfono le quita la tarjeta de video a la página, vuelve la imagen fija y después el 3D', async ({ page }) => {
+  await openWith3D(page)
+  await centerOn(page, '.hero-crystal')
+  const poster = page.locator('.hero-crystal .crystal-poster-light')
+  await expect(poster).toHaveCSS('opacity', '0')
+  await page.evaluate(() => {
+    const gl = document.querySelector<HTMLCanvasElement>('.stage-frame canvas')!.getContext('webgl2')!
+    const lose = gl.getExtension('WEBGL_lose_context')!
+    ;(window as unknown as { __volver: () => void }).__volver = () => lose.restoreContext()
+    lose.loseContext()
+  })
+  await expect(poster).toHaveCSS('opacity', '1')
+  await page.evaluate(() => (window as unknown as { __volver: () => void }).__volver())
+  await expect(poster).toHaveCSS('opacity', '0')
+  // Y sigue dibujando.
+  expect(await page.evaluate(() => document.querySelector<HTMLCanvasElement>('.stage-frame canvas')!.getContext('webgl2')!.isContextLost())).toBe(false)
+})
