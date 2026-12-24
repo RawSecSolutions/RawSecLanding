@@ -9,6 +9,10 @@ def sh(c, t=600):
     if r.returncode: log('$', c, '->', r.returncode, r.stderr[-800:])
     return r.stdout
 DIAG = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'diag.js')).read()
+def guardar():
+    """Sube lo que hay a una rama aparte, para verlo mientras corre."""
+    if 'REMOTO' not in os.environ: return
+    sp.run(f'''set -e; D=$(mktemp -d); cp -R "{OUT}" $D/r; mkdir $D/rawsec-landing; cp rawsec-landing/vercel.json $D/rawsec-landing/; cd $D; git init -q; git config user.name pruebas; git config user.email pruebas@users.noreply.github.com; git add -A; git commit -qm resultados; git push -qf "$REMOTO" HEAD:refs/heads/$RAMA''', shell=True)
 samples = {}
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
@@ -31,32 +35,33 @@ def api(m, path, body=None, t=900):
     except urllib.error.HTTPError as e: log('API', path, e.read()[:600]); raise
 devs = json.loads(sh('xcrun simctl list devices available -j'))['devices']
 log(sh('sw_vers; xcodebuild -version'), {k.split('.')[-1]: [d['name'] for d in v if 'iPhone' in d['name']] for k, v in devs.items()})
-def find(name):
-    c = [(k, d['udid']) for k, v in devs.items() if 'iOS' in k for d in v if d['name'] == name]
+def find(name, ver=''):
+    c = [(k, d['udid']) for k, v in devs.items() if ('iOS-' + ver.replace('.', '-')) in k for d in v if d['name'] == name]
     if c: return max(c, key=lambda x: [int(n) for n in x[0].split('iOS-')[1].split('-')])
     rt = json.loads(sh('xcrun simctl list runtimes available -j'))['runtimes']
-    for r in sorted((r for r in rt if r['platform'] == 'iOS'), key=lambda r: r['version'], reverse=True):
+    for r in sorted((r for r in rt if r['platform'] == 'iOS' and r['version'].startswith(ver)), key=lambda r: r['version'], reverse=True):
         for t in r['supportedDeviceTypes']:
             if t['name'] == name:
                 u = sh(f'xcrun simctl create "{name}" {t["identifier"]} {r["identifier"]}').strip()
                 if u: return r['identifier'], u
     return None
 for name in sys.argv[1].split(','):
-    f = find(name)
+    name, _, ver = name.partition('@')
+    f = find(name, ver)
     if not f: log('NO HAY', name); continue
     rt, u = f; tag = name.replace(' ', '-').replace('(', '').replace(')', '')
     log('==', name, rt)
     try:
-        sh(f'xcrun simctl boot {u}; xcrun simctl bootstatus {u} -b', 900)
-        ses = api('POST', '/session', {'capabilities': {'alwaysMatch': {'platformName': 'iOS', 'appium:automationName': 'XCUITest', 'appium:udid': u, 'appium:bundleId': 'com.apple.mobilesafari', 'appium:noReset': True, 'appium:newCommandTimeout': 900, 'appium:wdaLaunchTimeout': 600000, 'appium:wdaConnectionTimeout': 600000, 'appium:waitForQuiescence': False, 'appium:waitForIdleTimeout': 0}}})
+        t0 = time.time(); log(sh(f'xcrun simctl boot {u}; xcrun simctl bootstatus {u} -b', 900)[-300:]); log('encendido', int(time.time() - t0), 's'); guardar()
+        ses = api('POST', '/session', {'capabilities': {'alwaysMatch': {'platformName': 'iOS', 'appium:automationName': 'XCUITest', 'appium:udid': u, 'appium:bundleId': 'com.apple.mobilesafari', 'appium:noReset': True, 'appium:newCommandTimeout': 900, 'appium:simulatorStartupTimeout': 600000, 'appium:wdaLaunchTimeout': 600000, 'appium:wdaConnectionTimeout': 600000, 'appium:waitForQuiescence': False, 'appium:waitForIdleTimeout': 0}}})
         S = '/session/' + ses['sessionId']
-        size = api('GET', S + '/window/rect'); W, Hh = size['width'], size['height']; log('ventana', size)
+        size = api('GET', S + '/window/rect'); W, Hh = size['width'], size['height']; log('ventana', size, 'sesion a los', int(time.time() - t0)); guardar()
         ex = lambda c, **a: api('POST', S + '/execute/sync', {'script': 'mobile: ' + c, 'args': [a]})
         def drag(y0, y1, v): ex('dragFromToWithVelocity', pressDuration=0.05, holdDuration=0.05, fromX=W * .5, fromY=Hh * y0, toX=W * .5, toY=Hh * y1, velocity=v)
         for port, which in ((8001, 'antes'), (8002, 'ahora')):
             key = f'/{tag}-{which}'
             sh(f'xcrun simctl openurl {u} "http://localhost:{port}/?id={tag}-{which}{os.environ.get("EXTRA", "")}"'); time.sleep(14)
-            sh(f'xcrun simctl io {u} screenshot {OUT}/{tag}-{which}-inicio.png')
+            sh(f'xcrun simctl io {u} screenshot {OUT}/{tag}-{which}-inicio.png'); guardar()
             rec = sp.Popen(['xcrun', 'simctl', 'io', u, 'recordVideo', '--codec', 'h264', '--force', f'{OUT}/{tag}-{which}.mp4'], stderr=sp.DEVNULL); time.sleep(2)
             marks = []
             def paso(n, fn):
@@ -71,8 +76,8 @@ for name in sys.argv[1].split(','):
             sh(f'xcrun simctl io {u} screenshot {OUT}/{tag}-{which}-final.png')
             time.sleep(1)
             json.dump({'marks': marks, 'samples': [x for b in samples.get(key, []) for x in json.loads(b)]}, open(f'{OUT}/{tag}-{which}.json', 'w'))
-            log(which, 'muestras', len(samples.get(key, [])))
+            log(which, 'muestras', len(samples.get(key, [])), 'segundo', int(time.time() - t0)); guardar()
         api('DELETE', S)
     except Exception as e: log('FALLA', name, repr(e))
-    sh(f'xcrun simctl shutdown {u}')
+    guardar(); sh(f'xcrun simctl shutdown {u}')
 sh('pkill -f appium')
