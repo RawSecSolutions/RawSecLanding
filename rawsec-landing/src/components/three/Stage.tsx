@@ -14,7 +14,7 @@ import { lookDirection, lookTarget } from './look'
 import { createPace, startDpr, stepPace } from './pace'
 import { WEB_Z } from './page-measure'
 import { probe } from './probe'
-import { TILE_KEEP, tileRange, tilesToPaint } from './tiles'
+import { nextTile, TILE_KEEP, tileRange } from './tiles'
 
 /**
  * La escena 3D de toda la página, en un lienzo fijo del tamaño de la ventana, detrás del contenido.
@@ -444,36 +444,70 @@ function Painter({ shared }: { shared: Shared }) {
   return null
 }
 
+type Tile = { canvas: HTMLCanvasElement; version: number }
+
+/** Un pedazo ya dibujado cuyos píxeles vienen en camino desde la tarjeta de video. */
+type Copy = { index: number; version: number; width: number; height: number; buffer: WebGLBuffer; fence: WebGLSync }
+
 /**
- * Copia a `to` lo recién dibujado, leyendo los píxeles. `drawImage` sería más corto, pero en Safari copia
- * lo que se dibuja después en el mismo lienzo: los pedazos salían con el logo repetido.
+ * Pide los píxeles de lo recién dibujado sin esperarlos: leerlos de una vez congela la página, y en iPhone
+ * los textos quedaban en blanco al deslizar rápido. Tampoco sirve `drawImage`: en Safari copia lo que se
+ * dibuja después en el mismo lienzo, y los pedazos salían con el logo repetido.
  */
-function copyFrame(gl: THREE.WebGLRenderer, to: HTMLCanvasElement, pixels: { current: Uint8Array }) {
-  const context = gl.getContext()
-  const { width, height } = to
+function startCopy(gl: WebGL2RenderingContext, index: number, version: number): Copy | null {
+  const buffer = gl.createBuffer()
+  if (!buffer) return null
+  const { drawingBufferWidth: width, drawingBufferHeight: height } = gl
+  gl.bindBuffer(gl.PIXEL_PACK_BUFFER, buffer)
+  gl.bufferData(gl.PIXEL_PACK_BUFFER, width * height * 4, gl.STREAM_READ)
+  gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, 0)
+  gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null)
+  const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)
+  gl.flush()
+  if (fence) return { index, version, width, height, buffer, fence }
+  gl.deleteBuffer(buffer)
+  return null
+}
+
+/** Deja en `to` los píxeles que ya llegaron. */
+function finishCopy(gl: WebGL2RenderingContext, copy: Copy, to: HTMLCanvasElement) {
+  const { width, height } = copy
   const row = width * 4
-  if (pixels.current.length !== row * height) pixels.current = new Uint8Array(row * height)
-  const from = pixels.current
-  context.readPixels(0, 0, width, height, context.RGBA, context.UNSIGNED_BYTE, from)
+  const from = new Uint8Array(row * height)
+  gl.bindBuffer(gl.PIXEL_PACK_BUFFER, copy.buffer)
+  gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, from)
+  gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null)
   // WebGL cuenta las filas de abajo hacia arriba.
   const image = new ImageData(width, height)
   for (let y = 0; y < height; y++) image.data.set(from.subarray((height - 1 - y) * row, (height - y) * row), y * row)
+  if (to.width !== width) to.width = width
+  if (to.height !== height) to.height = height
   to.getContext('2d', { alpha: false })?.putImageData(image, 0, 0)
 }
 
-type Tile = { canvas: HTMLCanvasElement; version: number }
+function dropCopy(gl: WebGL2RenderingContext, copy: Copy) {
+  gl.deleteSync(copy.fence)
+  gl.deleteBuffer(copy.buffer)
+}
+
+/** Sin tamaño, el teléfono suelta la memoria del pedazo de inmediato. */
+function dropTile({ canvas }: Tile) {
+  canvas.width = canvas.height = 0
+  canvas.remove()
+}
 
 /**
- * El cuadro en pantallas táctiles (tiles.ts). Pinta con el mismo lienzo los pedazos del fondo que faltan,
- * los copia a su lugar en la página y al final dibuja el cristal que se ve. Mientras la página se
- * desliza no hay nada que perseguir: si no falta ningún pedazo ni hay cristal cerca, no dibuja.
+ * El cuadro en pantallas táctiles (tiles.ts). Pinta con el mismo lienzo los pedazos del fondo que faltan, de
+ * a uno, y al final dibuja el cristal que se ve. Mientras la página se desliza no hay nada que perseguir:
+ * si ya están los pedazos y no hay cristal cerca, no dibuja, y el teléfono queda libre para los textos.
  */
-function AnchoredPainter({ shared, anchor, layout, bands, theme }: { shared: Shared; anchor: Anchor; layout: WebLayout | null; bands: [number, number][]; theme: ThemeName }) {
+function AnchoredPainter({ shared, anchor, layout, bands, theme, busy }: { shared: Shared; anchor: Anchor; layout: WebLayout | null; bands: [number, number][]; theme: ThemeName; busy: React.MutableRefObject<boolean> }) {
   const size = useThree(s => s.size)
   const dpr = useThree(s => s.viewport.dpr)
   const camera = useMemo(() => new THREE.PerspectiveCamera(), [])
   const tiles = useRef(new Map<number, Tile>())
-  const pixels = useRef(new Uint8Array())
+  const copy = useRef<Copy | null>(null)
+  const quietAt = useRef(0)
   // Cambia cuando los pedazos ya pintados quedan viejos.
   const version = useRef(0)
 
@@ -483,20 +517,30 @@ function AnchoredPainter({ shared, anchor, layout, bands, theme }: { shared: Sha
 
   useEffect(() => {
     const all = tiles.current
-    // Si cambia el alto, los pedazos van en otro lugar. Sin tamaño, el teléfono suelta su memoria de inmediato.
+    // Si cambia el alto, los pedazos van en otro lugar; si cambia el tema, son de otro color.
     return () => {
-      for (const { canvas } of all.values()) {
-        canvas.width = canvas.height = 0
-        canvas.remove()
-      }
+      for (const tile of all.values()) dropTile(tile)
       all.clear()
     }
-  }, [size.height])
+  }, [size.height, theme])
+
+  useEffect(() => {
+    const moving = () => {
+      quietAt.current = performance.now() + 250
+    }
+    const events = ['scroll', 'touchstart', 'touchmove'] as const
+    for (const name of events) window.addEventListener(name, moving, { passive: true })
+    return () => {
+      for (const name of events) window.removeEventListener(name, moving)
+    }
+  }, [])
 
   useFrame(({ gl, scene, camera: main, size: { width: W, height: H } }) => {
     const box = anchor.tiles.current
     const frame = anchor.frame.current
-    if (!box || !frame || !layout || gl.getContext().isContextLost()) return
+    const context = gl.getContext() as WebGL2RenderingContext
+    if (context.isContextLost()) copy.current = null
+    if (!box || !frame || !layout || context.isContextLost()) return
     camera.copy(main as THREE.PerspectiveCamera, false)
     camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan((Math.tan(THREE.MathUtils.degToRad(FOV / 2)) * H) / anchor.viewH))
     camera.aspect = W / H
@@ -517,29 +561,37 @@ function AnchoredPainter({ shared, anchor, layout, bands, theme }: { shared: Sha
     const scrollY = window.scrollY
     const viewH = window.innerHeight
     const pageH = document.body.offsetHeight
+    // Durante la carga solo los que se ven, para medir bien cuánto da el equipo.
+    const quiet = !shared.warming.current && performance.now() > quietAt.current
     const [first, last] = tileRange(scrollY, viewH, pageH, H, TILE_KEEP)
-    const spare: HTMLCanvasElement[] = []
     for (const [i, tile] of all) {
       if (i >= first && i <= last) continue
-      spare.push(tile.canvas)
+      dropTile(tile)
       all.delete(i)
     }
-    const paint = tilesToPaint(scrollY, viewH, pageH, H, i => all.get(i)?.version === version.current)
-    for (const i of paint) {
-      draw(i * H)
-      const canvas = all.get(i)?.canvas ?? spare.pop() ?? document.createElement('canvas')
-      const source = gl.domElement
-      if (canvas.width !== source.width) canvas.width = source.width
-      if (canvas.height !== source.height) canvas.height = source.height
-      copyFrame(gl, canvas, pixels)
-      canvas.style.cssText = `top:${i * H}px;height:${H}px`
-      if (!canvas.isConnected) box.appendChild(canvas)
-      all.set(i, { canvas, version: version.current })
+    const next = () => nextTile(scrollY, viewH, pageH, H, quiet, i => all.get(i)?.version === version.current)
+
+    const ready = copy.current
+    if (ready && context.getSyncParameter(ready.fence, context.SYNC_STATUS) === context.SIGNALED) {
+      const i = ready.index
+      if (ready.version === version.current && i >= first && i <= last) {
+        const canvas = all.get(i)?.canvas ?? document.createElement('canvas')
+        finishCopy(context, ready, canvas)
+        canvas.style.cssText = `top:${i * H}px;height:${H}px`
+        if (!canvas.isConnected) box.appendChild(canvas)
+        all.set(i, { canvas, version: ready.version })
+      }
+      dropCopy(context, ready)
+      copy.current = null
+    } else if (!ready) {
+      const i = next()
+      if (i !== null) {
+        draw(i * H)
+        copy.current = startCopy(context, i, version.current)
+      }
     }
-    for (const canvas of spare) {
-      canvas.width = canvas.height = 0
-      canvas.remove()
-    }
+    // Mientras falten pedazos, el lienzo no se duerme.
+    if (copy.current || next() !== null) busy.current = true
 
     // El cristal más cercano al centro de la ventana va al final: es el que queda en el lienzo.
     const middle = scrollY + viewH / 2
@@ -706,7 +758,7 @@ const Scene = memo(function Scene({ tier, theme, still, stillBackground, layout,
         <Lightformer form="rect" color={colors.floor} intensity={1} position={[0, -6, 0]} rotation-x={-Math.PI / 2} scale={[20, 20, 1]} />
         <Lightformer form="ring" color={colors.net} intensity={2.5} position={[-5, -3, 0.5]} rotation-y={Math.PI / 2.5} scale={2.5} />
       </Environment>
-      {still ? null : anchor ? <AnchoredPainter shared={shared} anchor={anchor} layout={layout} bands={bands} theme={theme} /> : <Painter shared={shared} />}
+      {still ? null : anchor ? <AnchoredPainter shared={shared} anchor={anchor} layout={layout} bands={bands} theme={theme} busy={cutting} /> : <Painter shared={shared} />}
       <Ready armed={still || Boolean(layout)} forced={forced} tier={tier} still={still} shared={shared} onDpr={onDpr} onReady={onReady} onSmooth={onSmooth} />
     </>
   )
@@ -725,7 +777,7 @@ export type StageProps = {
   bands: [number, number][]
   /** Solo en pantallas táctiles: el lienzo va pegado a la página y no a la ventana. */
   anchor?: Anchor
-  /** La red avisa acá si tiene hilos cortados, para no dormirse a medio tejer. */
+  /** Si queda trabajo (hilos cortados o pedazos por pintar), para no dormirse a medio camino. */
   cutting: React.MutableRefObject<boolean>
   onCode: () => void
   onReady: () => void

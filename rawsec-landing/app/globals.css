@@ -504,6 +504,18 @@ main[id] {
 }
 .stage-tiles canvas {
   display: block;
+  animation: pedazo-aparece 0.3s ease;
+}
+@keyframes pedazo-aparece {
+  from {
+    opacity: 0;
+  }
+}
+.stage-band {
+  position: absolute;
+  right: 0;
+  left: 0;
+  background: var(--bg-alt) var(--dot-grid) 0 0 / var(--dot-size);
 }
 /* El contenido va encima del lienzo */
 main,

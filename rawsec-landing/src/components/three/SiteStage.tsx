@@ -227,6 +227,10 @@ export function SiteStage() {
     <div className={`site-stage${anchored ? ' is-anchored' : ''}`} data-ready={ready ? 'true' : 'false'} aria-hidden="true">
       {anchored ? (
         <>
+          {/* Las franjas alternas van aparte: si un pedazo todavía no está pintado, el color igual calza. */}
+          {bands.map(([from, to]) => (
+            <div key={from} className="stage-band" style={{ top: from, height: to - from }} />
+          ))}
           <div className="stage-tiles" ref={tilesRef} />
           {/* El lienzo parte cuando ya se sabe cuánto mide. */}
           <div className="stage-frame" ref={frameRef} style={{ height: frame?.height }}>
