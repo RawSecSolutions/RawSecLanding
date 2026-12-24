@@ -1,0 +1,47 @@
+name: iphone
+on:
+  push:
+    branches: [prueba-iphone]
+permissions:
+  contents: write
+concurrency:
+  group: iphone
+  cancel-in-progress: true
+jobs:
+  armar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - run: npm i -g pnpm@10.28.0
+      - run: |
+          git worktree add ../antes origin/main
+          (cd ../antes/rawsec-landing && pnpm install --frozen-lockfile && pnpm build:cloudflare)
+          (cd rawsec-landing && pnpm install --frozen-lockfile && pnpm build:cloudflare)
+          mkdir sitio && mv ../antes/rawsec-landing/out sitio/antes && mv rawsec-landing/out sitio/ahora
+      - uses: actions/upload-artifact@v4
+        with: { name: sitio, path: sitio }
+  simulador:
+    needs: armar
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix: ${{ fromJSON(vars.NADA || '{"include":[{"os":"macos-15","n":"a","equipos":"iPhone 16"},{"os":"macos-26","n":"b","equipos":"iPhone 17"}]}') }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: sitio, path: sitio }
+      - run: |
+          npm i -g appium@2 && appium driver install xcuitest@9
+          brew list ffmpeg >/dev/null 2>&1 || brew install -q ffmpeg
+      - run: python3 pruebas-iphone/correr.py "${{ matrix.equipos }}"
+        env: { SALIDA: resultados/${{ matrix.n }} }
+      - if: always()
+        name: guardar
+        run: |
+          git config user.name pruebas; git config user.email pruebas@users.noreply.github.com
+          D=$(mktemp -d); cp -R resultados/. $D/; mkdir -p $D/rawsec-landing; cp rawsec-landing/vercel.json $D/rawsec-landing/
+          cd $D; git init -q; git config user.name pruebas; git config user.email pruebas@users.noreply.github.com; git add -A; git commit -qm "resultados ${{ matrix.n }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:resultados-iphone-${{ matrix.n }}
