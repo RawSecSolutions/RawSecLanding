@@ -1,0 +1,38 @@
+ProductName:		macOS
+ProductVersion:		26.7.3
+BuildVersion:		25G342
+Xcode 26.6
+Build version 17F113
+ {'iOS-26-4': ['iPhone 17 Pro', 'iPhone 17 Pro Max', 'iPhone 17e', 'iPhone Air', 'iPhone 17'], 'tvOS-26-5': [], 'xrOS-26-5': [], 'watchOS-26-4': [], 'iOS-26-5': ['iPhone 17 Pro', 'iPhone 17 Pro Max', 'iPhone 17e', 'iPhone Air', 'iPhone 17'], 'watchOS-26-2': [], 'xrOS-26-2': [], 'tvOS-26-2': [], 'watchOS-26-5': [], 'iOS-26-2': ['iPhone 17 Pro', 'iPhone 17 Pro Max', 'iPhone Air', 'iPhone 17', 'iPhone 16e'], 'tvOS-26-4': [], 'xrOS-26-4': []}
+== iPhone 17 com.apple.CoreSimulator.SimRuntime.iOS-26-5
+2.
+	Waiting on System App
+
+[2026-12-24 21:57:07 +0000] Status=4, isTerminal=NO, Elapsed=02:22.
+	Waiting on System App
+
+[2026-12-24 21:57:09 +0000] Status=4, isTerminal=NO, Elapsed=02:24.
+	Waiting on System App
+
+[2026-12-24 21:57:12 +0000] Status=4294967295, isTerminal=YES, Elapsed=02:27.
+	Finished
+
+
+encendido 152 s
+ventana {'y': 0, 'x': 0, 'width': 402, 'height': 874} sesion a los 617
+ahora muestras 185 segundo 979
+antes muestras 450 segundo 1441
+== iPhone Air com.apple.CoreSimulator.SimRuntime.iOS-26-5
+34 seconds
+
+[2026-12-24 22:28:25 +0000] Status=2, isTerminal=NO, Elapsed=08:49.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.tone.migrator (Tones.migrator)
+		Migration Elapsed:06:35 seconds
+
+[2026-12-24 22:28:25 +0000] Status=3, isTerminal=YES, Elapsed=08:49.
+	Data Migration Failed
+
+
+encendido 533 s
+FALLA iPhone Air RemoteDisconnected('Remote end closed connection without response')
