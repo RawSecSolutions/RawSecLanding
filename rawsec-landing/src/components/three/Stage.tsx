@@ -444,6 +444,23 @@ function Painter({ shared }: { shared: Shared }) {
   return null
 }
 
+/**
+ * Copia a `to` lo recién dibujado, leyendo los píxeles. `drawImage` sería más corto, pero en Safari copia
+ * lo que se dibuja después en el mismo lienzo: los pedazos salían con el logo repetido.
+ */
+function copyFrame(gl: THREE.WebGLRenderer, to: HTMLCanvasElement, pixels: { current: Uint8Array }) {
+  const context = gl.getContext()
+  const { width, height } = to
+  const row = width * 4
+  if (pixels.current.length !== row * height) pixels.current = new Uint8Array(row * height)
+  const from = pixels.current
+  context.readPixels(0, 0, width, height, context.RGBA, context.UNSIGNED_BYTE, from)
+  // WebGL cuenta las filas de abajo hacia arriba.
+  const image = new ImageData(width, height)
+  for (let y = 0; y < height; y++) image.data.set(from.subarray((height - 1 - y) * row, (height - y) * row), y * row)
+  to.getContext('2d', { alpha: false })?.putImageData(image, 0, 0)
+}
+
 type Tile = { canvas: HTMLCanvasElement; version: number }
 
 /**
@@ -456,6 +473,7 @@ function AnchoredPainter({ shared, anchor, layout, bands, theme }: { shared: Sha
   const dpr = useThree(s => s.viewport.dpr)
   const camera = useMemo(() => new THREE.PerspectiveCamera(), [])
   const tiles = useRef(new Map<number, Tile>())
+  const pixels = useRef(new Uint8Array())
   // Cambia cuando los pedazos ya pintados quedan viejos.
   const version = useRef(0)
 
@@ -513,7 +531,7 @@ function AnchoredPainter({ shared, anchor, layout, bands, theme }: { shared: Sha
       const source = gl.domElement
       if (canvas.width !== source.width) canvas.width = source.width
       if (canvas.height !== source.height) canvas.height = source.height
-      canvas.getContext('2d', { alpha: false })?.drawImage(source, 0, 0)
+      copyFrame(gl, canvas, pixels)
       canvas.style.cssText = `top:${i * H}px;height:${H}px`
       if (!canvas.isConnected) box.appendChild(canvas)
       all.set(i, { canvas, version: version.current })
