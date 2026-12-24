@@ -3,6 +3,7 @@ function send(){if(!buf.length||!id)return;var b=buf;buf=[];fetch('/'+id,{method
 addEventListener('error',function(e){buf.push({err:String(e.message)})});
 addEventListener('webglcontextlost',function(){buf.push({lost:Date.now()})},true);
 var ACT={};['touchstart','touchend'].forEach(function(n){addEventListener(n,function(){buf.push({ev:n,t:Date.now(),y:scrollY})},{passive:true})});
+['touchstart','touchmove'].forEach(function(n){addEventListener(n,function(e){e.stopImmediatePropagation()},{capture:true,passive:true})});
 var cap=document.documentElement;
 function f(){var y=scrollY,q=function(s){var e=document.querySelector(s);return e?Math.round((e.getBoundingClientRect().top+y)*10)/10:null};
 var c=document.querySelector('.site-stage canvas');

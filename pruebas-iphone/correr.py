@@ -47,7 +47,7 @@ def find(name, ver=''):
     return None
 for name in sys.argv[1].split(','):
     name, _, ver = name.partition('@')
-    f = find(name, ver)
+    f = find(name, ver.strip('+'))
     if not f: log('NO HAY', name); continue
     rt, u = f; tag = name.replace(' ', '-').replace('(', '').replace(')', '')
     log('==', name, rt)
@@ -58,12 +58,13 @@ for name in sys.argv[1].split(','):
         size = api('GET', S + '/window/rect'); W, Hh = size['width'], size['height']; log('ventana', size, 'sesion a los', int(time.time() - t0)); guardar()
         ex = lambda c, **a: api('POST', S + '/execute/sync', {'script': 'mobile: ' + c, 'args': [a]})
         def drag(y0, y1, v): ex('dragFromToWithVelocity', pressDuration=0.05, holdDuration=0.05, fromX=W * .5, fromY=Hh * y0, toX=W * .5, toY=Hh * y1, velocity=v)
-        for port, which in ((8001, 'antes'), (8002, 'ahora')):
+        for port, which in (((8002, 'ahora'), (8001, 'antes')) if '+' in ver else ((8002, 'ahora'),)):
             key = f'/{tag}-{which}'
             sh(f'xcrun simctl openurl {u} "http://localhost:{port}/?id={tag}-{which}{os.environ.get("EXTRA", "")}"'); time.sleep(14)
             sh(f'xcrun simctl io {u} screenshot {OUT}/{tag}-{which}-inicio.png'); guardar()
             rec = sp.Popen(['xcrun', 'simctl', 'io', u, 'recordVideo', '--codec', 'h264', '--force', '/tmp/crudo.mp4'], stderr=sp.DEVNULL); time.sleep(2)
             marks = []
+            ex('tap', x=W * .5, y=Hh * .2); time.sleep(1)
             def paso(n, fn):
                 a = time.time() * 1000; fn(); marks.append([n, a, time.time() * 1000]); time.sleep(1.5)
             # primer logo: despacio, soltar, esperar, volver; después tirones
