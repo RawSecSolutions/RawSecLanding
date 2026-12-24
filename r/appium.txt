@@ -1,0 +1,1 @@
+[38;5;92m[e2c8fd2f][0m[38;5;173m[Xcode][0m xcodebuild exited with code 'null' and signal 'SIGTERM'

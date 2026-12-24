@@ -1,0 +1,39 @@
+ProductName:		macOS
+ProductVersion:		26.7.3
+BuildVersion:		25G342
+Xcode 26.6
+Build version 17F113
+ {'iOS-26-4': ['iPhone 17 Pro', 'iPhone 17 Pro Max', 'iPhone 17e', 'iPhone Air', 'iPhone 17'], 'tvOS-26-5': [], 'xrOS-26-5': [], 'watchOS-26-4': [], 'iOS-26-5': ['iPhone 17 Pro', 'iPhone 17 Pro Max', 'iPhone 17e', 'iPhone Air', 'iPhone 17'], 'watchOS-26-2': [], 'xrOS-26-2': [], 'tvOS-26-2': [], 'watchOS-26-5': [], 'iOS-26-2': ['iPhone 17 Pro', 'iPhone 17 Pro Max', 'iPhone Air', 'iPhone 17', 'iPhone 16e'], 'tvOS-26-4': [], 'xrOS-26-4': []}
+== iPhone 17 Pro Max com.apple.CoreSimulator.SimRuntime.iOS-26-5
+9.
+	Waiting on System App
+
+[2026-12-24 22:56:46 +0000] Status=4, isTerminal=NO, Elapsed=01:49.
+	Waiting on System App
+
+[2026-12-24 22:56:48 +0000] Status=4, isTerminal=NO, Elapsed=01:51.
+	Waiting on System App
+
+[2026-12-24 22:56:53 +0000] Status=4294967295, isTerminal=YES, Elapsed=01:56.
+	Finished
+
+
+encendido 124 s
+ventana {'y': 0, 'x': 0, 'width': 440, 'height': 956} sesion a los 674
+$ xcrun simctl openurl 5BE88E82-DDE6-4997-8300-42700B0FD914 "http://localhost:8002/?id=iPhone-17-Pro-Max-ahora" -> 60 An error was encountered processing the command (domain=NSPOSIXErrorDomain, code=60):
+Simulator device failed to open http://localhost:8002/?id=iPhone-17-Pro-Max-ahora.
+Operation timed out
+Underlying error (domain=NSPOSIXErrorDomain, code=60):
+	The operation couldn’t be completed. Operation timed out
+	Operation timed out
+
+ahora muestras 499 segundo 1279
+== iPhone 17 Pro Max com.apple.CoreSimulator.SimRuntime.iOS-26-5
+Monitoring boot status for iPhone 17 Pro Max (5BE88E82-DDE6-4997-8300-42700B0FD914).
+[2026-12-24 23:17:45 +0000] Status=4294967295, isTerminal=YES, Elapsed=01:15.
+	Finished
+
+
+encendido 80 s
+ventana {'y': 0, 'x': 0, 'width': 440, 'height': 956} sesion a los 221
+ahora muestras 1006 segundo 738
