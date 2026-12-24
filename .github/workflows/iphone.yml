@@ -26,7 +26,10 @@ jobs:
     strategy:
       fail-fast: false
       max-parallel: 4
-      matrix: ${{ fromJSON(vars.NADA || '{"include":[{"os":"macos-15","n":"a","equipos":"iPhone 16"},{"os":"macos-26","n":"b","equipos":"iPhone 17"}]}') }}
+      matrix:
+        include:
+          - { os: macos-15, n: a, equipos: "iPhone 16" }
+          - { os: macos-26, n: b, equipos: "iPhone 17" }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     steps:
@@ -37,7 +40,8 @@ jobs:
           npm i -g appium@2 && appium driver install xcuitest@9
           brew list ffmpeg >/dev/null 2>&1 || brew install -q ffmpeg
       - run: python3 pruebas-iphone/correr.py "${{ matrix.equipos }}"
-        env: { SALIDA: resultados/${{ matrix.n }} }
+        env:
+          SALIDA: "resultados/${{ matrix.n }}"
       - if: always()
         name: guardar
         run: |
