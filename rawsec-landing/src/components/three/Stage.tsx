@@ -478,7 +478,7 @@ function AnchoredPainter({ shared, anchor, layout, bands, theme }: { shared: Sha
   useFrame(({ gl, scene, camera: main, size: { width: W, height: H } }) => {
     const box = anchor.tiles.current
     const frame = anchor.frame.current
-    if (!box || !frame || !layout) return
+    if (!box || !frame || !layout || gl.getContext().isContextLost()) return
     camera.copy(main as THREE.PerspectiveCamera, false)
     camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan((Math.tan(THREE.MathUtils.degToRad(FOV / 2)) * H) / anchor.viewH))
     camera.aspect = W / H
@@ -611,6 +611,26 @@ function Ready({ armed, forced, tier, still, shared, onDpr, onReady, onSmooth }:
   return null
 }
 
+/**
+ * El teléfono le puede quitar la tarjeta de video a la página (pasa en iPhone al volver a la pestaña o con
+ * poca memoria). three.js la recupera solo; mientras tanto se avisa, para mostrar la imagen fija.
+ */
+function Lost({ onLost }: { onLost: (lost: boolean) => void }) {
+  const gl = useThree(s => s.gl)
+  useEffect(() => {
+    const canvas = gl.domElement
+    const lost = () => onLost(true)
+    const back = () => onLost(false)
+    canvas.addEventListener('webglcontextlost', lost)
+    canvas.addEventListener('webglcontextrestored', back)
+    return () => {
+      canvas.removeEventListener('webglcontextlost', lost)
+      canvas.removeEventListener('webglcontextrestored', back)
+    }
+  }, [gl, onLost])
+  return null
+}
+
 function Code({ onCode }: { onCode: () => void }) {
   useEffect(() => {
     onCode()
@@ -618,7 +638,7 @@ function Code({ onCode }: { onCode: () => void }) {
   return null
 }
 
-const Scene = memo(function Scene({ tier, theme, still, stillBackground, layout, bands, anchor, cutting, forced, onDpr, onCode, onReady, onSmooth }: Omit<StageProps, 'awake'> & { onDpr: (dpr: number) => void }) {
+const Scene = memo(function Scene({ tier, theme, still, stillBackground, layout, bands, anchor, cutting, forced, onDpr, onCode, onReady, onSmooth, onLost }: Omit<StageProps, 'awake'> & { onDpr: (dpr: number) => void }) {
   const colors = PALETTE[theme]
   const backdrop = useRef<THREE.ShaderMaterial | null>(null)
   const showWeb = useRef<((from: number, to: number) => void) | null>(null)
@@ -635,6 +655,7 @@ const Scene = memo(function Scene({ tier, theme, still, stillBackground, layout,
   return (
     <>
       <Code onCode={onCode} />
+      <Lost onLost={onLost} />
       <color attach="background" args={[still ? (stillBackground ?? colors.bg) : colors.bg]} />
       <Backdrop colors={colors} bands={bands} still={still} stillBackground={stillBackground} shared={shared} />
       <ambientLight intensity={0.55} />
@@ -691,6 +712,8 @@ export type StageProps = {
   onCode: () => void
   onReady: () => void
   onSmooth: () => void
+  /** true si el equipo le quitó la tarjeta de video a la página, false cuando la recupera. */
+  onLost: (lost: boolean) => void
 }
 
 export default function Stage({ awake, ...scene }: StageProps) {
