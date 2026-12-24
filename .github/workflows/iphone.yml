@@ -22,7 +22,7 @@ jobs:
     needs: armar
     strategy:
       fail-fast: false
-      max-parallel: 4
+      max-parallel: 5
       matrix:
         include:
           - { os: macos-15, n: a, equipos: "iPhone 16@18.6" }

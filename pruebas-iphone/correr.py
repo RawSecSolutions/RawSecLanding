@@ -62,7 +62,7 @@ for name in sys.argv[1].split(','):
             key = f'/{tag}-{which}'
             sh(f'xcrun simctl openurl {u} "http://localhost:{port}/?id={tag}-{which}{os.environ.get("EXTRA", "")}"'); time.sleep(14)
             sh(f'xcrun simctl io {u} screenshot {OUT}/{tag}-{which}-inicio.png'); guardar()
-            rec = sp.Popen(['xcrun', 'simctl', 'io', u, 'recordVideo', '--codec', 'h264', '--force', f'{OUT}/{tag}-{which}.mp4'], stderr=sp.DEVNULL); time.sleep(2)
+            rec = sp.Popen(['xcrun', 'simctl', 'io', u, 'recordVideo', '--codec', 'h264', '--force', '/tmp/crudo.mp4'], stderr=sp.DEVNULL); time.sleep(2)
             marks = []
             def paso(n, fn):
                 a = time.time() * 1000; fn(); marks.append([n, a, time.time() * 1000]); time.sleep(1.5)
@@ -73,6 +73,7 @@ for name in sys.argv[1].split(','):
             for i in range(2): paso(f'subir{i}', lambda: drag(.3, .75, 1200))
             for i in range(14): paso(f'rapido{i}', lambda: drag(.8, .25, 2500))
             rec.send_signal(2); rec.wait(60)
+            sh(f'ffmpeg -y -v error -i /tmp/crudo.mp4 -vf scale=390:-2 -fps_mode passthrough -enc_time_base -1 -c:v libx264 -preset veryfast -crf 24 {OUT}/{tag}-{which}.mp4')
             sh(f'xcrun simctl io {u} screenshot {OUT}/{tag}-{which}-final.png')
             time.sleep(1)
             json.dump({'marks': marks, 'samples': [x for b in samples.get(key, []) for x in json.loads(b)]}, open(f'{OUT}/{tag}-{which}.json', 'w'))
