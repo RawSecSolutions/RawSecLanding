@@ -22,7 +22,7 @@ class H(http.server.SimpleHTTPRequestHandler):
     def do_GET(self):
         p = self.path.split('?')[0]
         if p == '/':
-            h = open(self.directory + '/index.html').read().replace('<head>', '<head><script>' + DIAG + '</script>', 1).encode()
+            h = open(self.directory + '/index.html').read().replace('<head>', '<head><script>' + DIAG + '</script><style>[data-crystal]::before,[data-crystal]::after{content:"";position:absolute;top:50%;width:10px;height:10px;margin-top:-5px;background:#f0f;z-index:5}[data-crystal]::before{left:0}[data-crystal]::after{right:0}</style>', 1).encode()
             self.send_response(200); self.send_header('content-type', 'text/html; charset=utf-8'); self.send_header('content-length', str(len(h))); self.end_headers(); self.wfile.write(h)
         else: super().do_GET()
 for port, d in ((8001, 'antes'), (8002, 'ahora')):
@@ -71,9 +71,9 @@ for name in sys.argv[1].split(','):
             for i in range(2): paso(f'vuelta{i}', lambda: drag(.4, .65, 250))
             for i in range(3): paso(f'medio{i}', lambda: drag(.75, .3, 900))
             for i in range(2): paso(f'subir{i}', lambda: drag(.3, .75, 1200))
-            for i in range(14): paso(f'rapido{i}', lambda: drag(.8, .25, 2500))
+            for i in range(9): paso(f'rapido{i}', lambda: drag(.8, .25, 2500))
             rec.send_signal(2); rec.wait(60)
-            sh(f'ffmpeg -y -v error -i /tmp/crudo.mp4 -vf scale=390:-2 -fps_mode passthrough -enc_time_base -1 -c:v libx264 -preset veryfast -crf 24 {OUT}/{tag}-{which}.mp4')
+            sh(f'ffmpeg -y -v error -i /tmp/crudo.mp4 -vf scale=390:-2 -r 60 -pix_fmt yuv420p -c:v libx264 -preset veryfast -crf 24 {OUT}/{tag}-{which}.mp4')
             sh(f'xcrun simctl io {u} screenshot {OUT}/{tag}-{which}-final.png')
             time.sleep(1)
             json.dump({'marks': marks, 'samples': [x for b in samples.get(key, []) for x in json.loads(b)]}, open(f'{OUT}/{tag}-{which}.json', 'w'))
