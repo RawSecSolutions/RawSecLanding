@@ -1,0 +1,31 @@
+ProductName:		macOS
+ProductVersion:		15.8.3
+BuildVersion:		24H241
+Xcode 16.4
+Build version 16F6
+ {'xrOS-2-3': [], 'iOS-18-5': ['iPhone 16 Pro', 'iPhone 16 Pro Max', 'iPhone 16e', 'iPhone 16', 'iPhone 16 Plus', 'iPhone SE (3rd generation)'], 'watchOS-11-5': [], 'iOS-18-6': ['iPhone 16 Pro', 'iPhone 16 Pro Max', 'iPhone 16e', 'iPhone 16', 'iPhone 16 Plus', 'iPhone SE (3rd generation)'], 'xrOS-2-4': [], 'tvOS-26-1': [], 'watchOS-26-2': [], 'xrOS-2-5': [], 'tvOS-26-2': [], 'iOS-26-0': ['iPhone 17 Pro', 'iPhone 17 Pro Max', 'iPhone Air', 'iPhone 17', 'iPhone 16 Pro', 'iPhone 16 Pro Max', 'iPhone 16e', 'iPhone 16', 'iPhone 16 Plus', 'iPhone SE (3rd generation)'], 'xrOS-26-1': [], 'iOS-26-1': ['iPhone 17 Pro', 'iPhone 17 Pro Max', 'iPhone Air', 'iPhone 17', 'iPhone 16 Pro', 'iPhone 16 Pro Max', 'iPhone 16e', 'iPhone 16', 'iPhone 16 Plus', 'iPhone SE (3rd generation)'], 'watchOS-26-1': [], 'tvOS-18-5': [], 'iOS-26-2': ['iPhone 17 Pro', 'iPhone 17 Pro Max', 'iPhone Air', 'iPhone 17', 'iPhone 16 Pro', 'iPhone 16 Pro Max', 'iPhone 16e', 'iPhone 16', 'iPhone 16 Plus', 'iPhone SE (3rd generation)'], 'xrOS-26-2': []}
+== iPhone 11 com.apple.CoreSimulator.SimRuntime.iOS-18-6
+4.
+	Waiting on System App
+
+[2026-12-24 23:12:36 +0000] Status=4, isTerminal=NO, Elapsed=01:04.
+	Waiting on System App
+
+[2026-12-24 23:12:38 +0000] Status=4, isTerminal=NO, Elapsed=01:06.
+	Waiting on System App
+
+[2026-12-24 23:12:40 +0000] Status=4294967295, isTerminal=YES, Elapsed=01:08.
+	Finished
+
+
+encendido 70 s
+ventana {'y': 0, 'x': 0, 'width': 414, 'height': 896} sesion a los 604
+ahora muestras 115 segundo 733
+== iPhone 14 com.apple.CoreSimulator.SimRuntime.iOS-18-6
+Monitoring boot status for iPhone 14 (354B9B6A-E6B8-4D36-B01D-90C8CA71F3E3).
+Device already booted, nothing to do.
+
+
+encendido 214 s
+ventana {'y': 0, 'x': 0, 'width': 390, 'height': 844} sesion a los 352
+ahora muestras 186 segundo 557
