@@ -1,0 +1,38 @@
+ProductName:		macOS
+ProductVersion:		26.7.3
+BuildVersion:		25G342
+Xcode 26.6
+Build version 17F113
+ {'iOS-26-4': ['iPhone 17 Pro', 'iPhone 17 Pro Max', 'iPhone 17e', 'iPhone Air', 'iPhone 17'], 'tvOS-26-5': [], 'xrOS-26-5': [], 'watchOS-26-4': [], 'iOS-26-5': ['iPhone 17 Pro', 'iPhone 17 Pro Max', 'iPhone 17e', 'iPhone Air', 'iPhone 17'], 'watchOS-26-2': [], 'xrOS-26-2': [], 'tvOS-26-2': [], 'watchOS-26-5': [], 'iOS-26-2': ['iPhone 17 Pro', 'iPhone 17 Pro Max', 'iPhone Air', 'iPhone 17', 'iPhone 16e'], 'tvOS-26-4': [], 'xrOS-26-4': []}
+== iPhone 17 Pro Max com.apple.CoreSimulator.SimRuntime.iOS-26-5
+2.
+	Waiting on System App
+
+[2026-12-24 22:13:39 +0000] Status=4, isTerminal=NO, Elapsed=01:33.
+	Waiting on System App
+
+[2026-12-24 22:13:44 +0000] Status=4, isTerminal=NO, Elapsed=01:37.
+	Waiting on System App
+
+[2026-12-24 22:13:52 +0000] Status=4294967295, isTerminal=YES, Elapsed=01:46.
+	Finished
+
+
+encendido 112 s
+FALLA iPhone 17 Pro Max RemoteDisconnected('Remote end closed connection without response')
+== iPhone 16 Plus com.apple.CoreSimulator.SimRuntime.iOS-26-5
+4.
+	Waiting on System App
+
+[2026-12-24 22:31:58 +0000] Status=4, isTerminal=NO, Elapsed=06:15.
+	Waiting on System App
+
+[2026-12-24 22:32:02 +0000] Status=4, isTerminal=NO, Elapsed=06:19.
+	Waiting on System App
+
+[2026-12-24 22:32:19 +0000] Status=4294967295, isTerminal=YES, Elapsed=06:35.
+	Finished
+
+
+encendido 409 s
+FALLA iPhone 16 Plus RemoteDisconnected('Remote end closed connection without response')
