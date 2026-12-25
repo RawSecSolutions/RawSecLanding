@@ -11,10 +11,10 @@ describe('CSP de cada página', () => {
     expect(inlineScriptHashes(html)).toEqual([hash])
   })
 
-  it('no deja correr scripts sueltos ni de otros sitios', () => {
+  it('no deja correr scripts sueltos ni de otros sitios, salvo el contador de visitas de Cloudflare', () => {
     const script = (pagePolicy(html) as string).split('; ').find(rule => rule.startsWith('script-src'))
-    expect(script).toBe(`script-src 'self' ${hash}`)
-    expect(script).not.toMatch(/unsafe|https?:|\*/)
+    expect(script).toBe(`script-src 'self' https://static.cloudflareinsights.com ${hash}`)
+    expect(script).not.toMatch(/unsafe|\*/)
   })
 
   it('abre el paso a Google Analytics solo si está configurado', () => {

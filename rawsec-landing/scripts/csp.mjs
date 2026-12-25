@@ -4,12 +4,16 @@
  *
  * Se suma a la regla general de security-headers.json: el navegador exige cumplir las dos.
  * - 'unsafe-inline' en estilos: React y el 3D escriben estilos en los elementos.
+ * - static.cloudflareinsights.com: Cloudflare agrega ahí su contador de visitas (Web Analytics) al servir
+ *   la página; los datos vuelven por rawsec.cl/cdn-cgi/rum.
  * - blob: en worker-src: capability.ts prueba la tarjeta de video en un worker armado al vuelo.
  */
 import { createHash } from 'node:crypto'
 
 /** Largo máximo de una línea de `_headers` en Cloudflare. */
 export const HEADER_LINE_LIMIT = 2000
+
+const VISITS = 'https://static.cloudflareinsights.com'
 
 const INLINE_SCRIPT = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi
 
@@ -28,7 +32,7 @@ export function pagePolicy(html, { analytics = false } = {}) {
   const measure = analytics ? ' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com' : ''
   return [
     "default-src 'self'",
-    ["script-src 'self'", ...inlineScriptHashes(html)].join(' ') + tag,
+    [`script-src 'self' ${VISITS}`, ...inlineScriptHashes(html)].join(' ') + tag,
     "style-src 'self' 'unsafe-inline'",
     `img-src 'self' data: blob:${measure}`,
     `connect-src 'self'${measure}`,
