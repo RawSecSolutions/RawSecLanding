@@ -26,7 +26,7 @@ Las condiciones de «Cero letra chica» salen de `DELAY` (cuánto se descuenta s
 
 Cada cambio que entra a `main` se publica solo, siempre que la app «Cloudflare Workers and Pages» de GitHub tenga acceso a este repositorio (GitHub, Settings > Applications > Configure). Si el commit no muestra una revisión de Cloudflare, falta ese acceso o hay que revisar Settings > Builds en el proyecto de Cloudflare.
 
-Las cabeceras de seguridad están en `security-headers.json` y valen para Cloudflare y para Vercel. `packageManager` en `package.json` fija la versión de pnpm: con la que trae Cloudflare, la instalación falla. Para probarla en tu computador: `pnpm build:cloudflare && npx wrangler dev`.
+Las cabeceras de seguridad están en `security-headers.json` y valen para Cloudflare y para Vercel. En Cloudflare, `scripts/csp.mjs` agrega a cada página un CSP con la huella de sus scripts, calculada al compilar: si algún día sumas un servicio externo (chat, mapa, píxel), hay que autorizarlo ahí o el navegador lo frena. `packageManager` en `package.json` fija la versión de pnpm: con la que trae Cloudflare, la instalación falla. Para probarla en tu computador: `pnpm build:cloudflare && npx wrangler dev`.
 
 ## Medición (opcional)
 
