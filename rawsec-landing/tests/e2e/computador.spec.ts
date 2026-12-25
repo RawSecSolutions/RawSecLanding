@@ -45,7 +45,15 @@ test('el mouse corta la red también abajo, en «Preguntas frecuentes», y se te
   const top = view.height * 0.15
   const bottom = view.height * 0.85
   await page.mouse.move(x, top)
-  await page.mouse.move(x, bottom, { steps: 30 })
+  // Un trazo de un cuarto de segundo, movido desde la página. Con page.mouse y el 3D por software el mismo
+  // trazo tarda 4 segundos, y una pausa de más de 0,6 cuenta como un corte nuevo (strokeGap en web-cuts.ts).
+  await page.evaluate(([px, from, to]) => {
+    const start = performance.now()
+    for (let i = 1; i <= 30; i++) {
+      while (performance.now() - start < i * 8);
+      window.dispatchEvent(new PointerEvent('pointermove', { pointerType: 'mouse', clientX: px, clientY: from + ((to - from) * i) / 30 }))
+    }
+  }, [x, top, bottom] as const)
 
   await expect.poll(() => web<number>(page, 'total'), { timeout: 45_000 }).toBeGreaterThan(3)
   const cuts = await web<Cut[]>(page, 'cuts')
