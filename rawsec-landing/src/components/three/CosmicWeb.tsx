@@ -1,7 +1,7 @@
 'use client'
 
 import { useFrame, useThree } from '@react-three/fiber'
-import { useEffect, useMemo, useRef } from 'react'
+import { useCallback, useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js'
 import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js'
@@ -66,6 +66,9 @@ void main() {
 }
 `
 
+/** Lo que queda de la profundidad de la red cuando va plana (`flatView`). */
+const FLAT = 1e-6
+
 function pointMaterial(soft: number, twinkle: number): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     vertexShader: POINT_VERTEX,
@@ -114,12 +117,19 @@ type Props = {
   cutting: React.MutableRefObject<boolean>
   /** Deja acá la función que elige qué franja de la página se dibuja (desde y hasta, en píxeles desde arriba). */
   show: React.MutableRefObject<((from: number, to: number) => void) | null>
+  /**
+   * En pantallas táctiles: el alto de ventana con que se calcula la perspectiva. El lienzo no sigue al
+   * scroll sino que dibuja la franja que le piden, y la red va plana y sin titilar, para que los pedazos
+   * calcen entre sí (tiles.ts).
+   */
+  flatView?: number
 }
 
-export function CosmicWeb({ layout, theme, colors, input, knife, z, visibleHeight, cameraZ, cutting, show }: Props) {
+export function CosmicWeb({ layout, theme, colors, input, knife, z, visibleHeight, cameraZ, cutting, show, flatView }: Props) {
   const size = useThree(s => s.size)
   const viewport = useThree(s => s.viewport)
   const group = useRef<THREE.Group>(null)
+  const flat = flatView !== undefined
 
   const parts = useMemo(() => {
     const live = Float32Array.from(layout.segBase)
@@ -228,8 +238,19 @@ export function CosmicWeb({ layout, theme, colors, input, knife, z, visibleHeigh
       material.uniforms.uDpr.value = viewport.dpr
       material.uniforms.uDepth.value = cameraZ - z
     }
+    materials.dot.uniforms.uTwinkle.value = flat ? 0 : 1
     materials.line.resolution.set(size.width, size.height)
-  }, [size.width, size.height, viewport.dpr, materials, cameraZ, z])
+  }, [size.width, size.height, viewport.dpr, materials, cameraZ, z, flat])
+
+  /** Corre la red para que arriba del lienzo quede el punto (x, y) de la página. */
+  const place = useCallback((x: number, y: number) => {
+    const g = group.current
+    if (!g) return
+    // La red está en píxeles de la página: se escala a la escena y se corre con el scroll.
+    const k = (visibleHeight * ((cameraZ - z) / cameraZ)) / Math.max(1, flatView ?? size.height)
+    g.scale.set(k, k, flat ? FLAT : 1)
+    g.position.set((layout.width / 2 - size.width / 2 - x) * k, (y + size.height / 2) * k, flat ? z : 0)
+  }, [visibleHeight, cameraZ, z, flatView, flat, size.width, size.height, layout])
 
   useEffect(
     () => () => {
@@ -251,6 +272,7 @@ export function CosmicWeb({ layout, theme, colors, input, knife, z, visibleHeigh
   useEffect(() => {
     const range: [number, number] = [0, 0]
     show.current = (from, to) => {
+      if (flat) place(0, from)
       const top = -from + EDGE_PX
       const bottom = -to - EDGE_PX
       for (let i = 0; i < objects.lines.length; i++) objects.lines[i].visible = blockVisible(layout.segBlocks, i * BLOCK_STRIDE, top, bottom)
@@ -262,7 +284,7 @@ export function CosmicWeb({ layout, theme, colors, input, knife, z, visibleHeigh
     return () => {
       show.current = null
     }
-  }, [layout, objects, parts, show])
+  }, [layout, objects, parts, show, flat, place])
 
   const previous = useRef<{ x: number; y: number; t: number } | null>(null)
   const tipsShown = useRef(0)
@@ -328,13 +350,7 @@ export function CosmicWeb({ layout, theme, colors, input, knife, z, visibleHeigh
   useFrame(() => {
     const now = performance.now() / 1000
     materials.dot.uniforms.uTime.value = now
-    const g = group.current
-    if (g) {
-      // La red está en píxeles de la página: se escala a la escena y se corre con el scroll.
-      const k = (visibleHeight * ((cameraZ - z) / cameraZ)) / Math.max(1, size.height)
-      g.scale.set(k, k, 1)
-      g.position.set((layout.width / 2 - size.width / 2 - window.scrollX) * k, (window.scrollY + size.height / 2) * k, 0)
-    }
+    if (!flat) place(window.scrollX, window.scrollY)
     const s = input.current
 
     // El cuchillo: une los puntos del recorrido del mouse y corta lo que cruza.

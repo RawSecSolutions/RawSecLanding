@@ -6,6 +6,8 @@ import { reachPhase } from '@/lib/stage-events'
 import { check3D, readTheme, watchTheme, type StageTier, type ThemeName } from './capability'
 import { measurePage, needsRebuild, planFor, WEB_Z, type PageMeasure } from './page-measure'
 import { probe } from './probe'
+import { frameHeight } from './tiles'
+import type { WebLayout } from './cosmic-web'
 import { useWebLayout } from './use-web-layout'
 
 const Stage = dynamic(() => import('./Stage'), { ssr: false })
@@ -39,6 +41,24 @@ function useTheme(): ThemeName {
     return watchTheme(setTheme)
   }, [])
   return theme
+}
+
+type Frame = { width: number; crystal: number; height: number; viewH: number }
+
+/**
+ * En pantallas táctiles, el alto del lienzo pegado a la página y el de la ventana para la perspectiva. Solo
+ * cambia si cambia el ancho o el cristal: la barra del navegador que aparece o se va no lo toca.
+ */
+function useFrameSize(page: PageMeasure | null, touch: boolean): Frame | null {
+  const last = useRef<Frame | null>(null)
+  return useMemo(() => {
+    if (!page || !touch) return null
+    const crystal = Math.max(...[...document.querySelectorAll('[data-crystal]')].map(element => element.getBoundingClientRect().height))
+    if (last.current?.width !== page.width || last.current.crystal !== crystal) {
+      last.current = { width: page.width, crystal, height: frameHeight(crystal), viewH: window.innerHeight }
+    }
+    return last.current
+  }, [page, touch])
 }
 
 const sameBands = (a: [number, number][], b: [number, number][]) => a.length === b.length && a.every((band, i) => band[0] === b[i][0] && band[1] === b[i][1])
@@ -87,7 +107,7 @@ function usePage(enabled: boolean): { built: PageMeasure | null; bands: [number,
  * cristal a la vista, un hilo cortado, la carga, o el mouse, el dedo o el scroll en el último
  * segundo y medio. Si no, se duerme y queda la última imagen, sin gastar batería.
  */
-function useWake(on: boolean, theme: ThemeName, cutting: React.MutableRefObject<boolean>, starting: React.MutableRefObject<boolean>): boolean {
+function useWake(on: boolean, theme: ThemeName, layout: WebLayout | null, bands: [number, number][], cutting: React.MutableRefObject<boolean>, starting: React.MutableRefObject<boolean>): boolean {
   const [awake, setAwake] = useState(true)
   const awakeRef = useRef(true)
   const last = useRef(0)
@@ -127,10 +147,10 @@ function useWake(on: boolean, theme: ThemeName, cutting: React.MutableRefObject<
     }
   }, [on, wake, cutting, starting])
 
-  // Un cambio de modo claro u oscuro se dibuja aunque esté quieto.
+  // Un cambio de modo claro u oscuro, o de la página, se dibuja aunque esté quieto.
   useEffect(() => {
     wake()
-  }, [theme, wake])
+  }, [theme, layout, bands, wake])
 
   return awake
 }
@@ -138,7 +158,7 @@ function useWake(on: boolean, theme: ThemeName, cutting: React.MutableRefObject<
 /**
  * El 3D de toda la página: un solo lienzo fijo detrás de todo, con la grilla, la red cósmica
  * pegada a la página (se mueve con el scroll) y los dos cristales, cada uno sobre su lugar
- * (CrystalSpot). Corre en computador y en celular; si el equipo no lo corre, quedan la página
+ * (CrystalSpot). En pantallas táctiles el lienzo y el fondo van dentro de la página, no fijos (tiles.ts). Corre en computador y en celular; si el equipo no lo corre, quedan la página
  * normal y las imágenes fijas del cristal.
  */
 export function SiteStage() {
@@ -148,10 +168,18 @@ export function SiteStage() {
   const touch = run?.tier === 'media'
   const plan = useMemo(() => (built && run && !run.still ? planFor(built, touch, WEB_Z) : null), [built, run, touch])
   const layout = useWebLayout(plan)
+  const anchored = touch && !run?.still
+  const frame = useFrameSize(built, anchored)
+  const tilesRef = useRef<HTMLDivElement>(null)
+  const frameRef = useRef<HTMLDivElement>(null)
+  const viewH = frame?.viewH
+  const anchor = useMemo(() => (viewH ? { tiles: tilesRef, frame: frameRef, viewH } : undefined), [viewH])
   const cutting = useRef(false)
   const starting = useRef(true)
-  const awake = useWake(Boolean(run), theme, cutting, starting)
-  const [ready, setReady] = useState(false)
+  const awake = useWake(Boolean(run), theme, layout, bands, cutting, starting)
+  const [drawn, setReady] = useState(false)
+  const [lost, setLost] = useState(false)
+  const ready = drawn && !lost
   const forced = useMemo(() => typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('cristal') === 'forzar', [])
 
   useEffect(() => {
@@ -176,24 +204,42 @@ export function SiteStage() {
     reachPhase('fluido')
   }, [])
 
+  const stage = run ? (
+    <Stage
+      tier={run.tier}
+      theme={theme}
+      still={run.still}
+      stillBackground={run.stillBackground}
+      awake={awake}
+      forced={forced}
+      layout={layout}
+      bands={bands}
+      anchor={anchor}
+      cutting={cutting}
+      onCode={onCode}
+      onReady={onReady}
+      onSmooth={onSmooth}
+      onLost={setLost}
+    />
+  ) : null
+
   return (
-    <div className="site-stage" data-ready={ready ? 'true' : 'false'} aria-hidden="true">
-      {run ? (
-        <Stage
-          tier={run.tier}
-          theme={theme}
-          still={run.still}
-          stillBackground={run.stillBackground}
-          awake={awake}
-          forced={forced}
-          layout={layout}
-          bands={bands}
-          cutting={cutting}
-          onCode={onCode}
-          onReady={onReady}
-          onSmooth={onSmooth}
-        />
-      ) : null}
+    <div className={`site-stage${anchored ? ' is-anchored' : ''}`} data-ready={ready ? 'true' : 'false'} aria-hidden="true">
+      {anchored ? (
+        <>
+          {/* Las franjas alternas van aparte: si un pedazo todavía no está pintado, el color igual calza. */}
+          {bands.map(([from, to]) => (
+            <div key={from} className="stage-band" style={{ top: from, height: to - from }} />
+          ))}
+          <div className="stage-tiles" ref={tilesRef} />
+          {/* El lienzo parte cuando ya se sabe cuánto mide. */}
+          <div className="stage-frame" ref={frameRef} style={{ height: frame?.height }}>
+            {frame ? stage : null}
+          </div>
+        </>
+      ) : (
+        stage
+      )}
     </div>
   )
 }

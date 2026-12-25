@@ -124,3 +124,68 @@ test('cada cuadro dibuja solo la red que se ve, no la de toda la página', async
     expect(drawn.segments).toBeLessThan(total * 0.3)
   }
 })
+
+test('al deslizar, el fondo y el cristal van pegados a la página aunque el JavaScript llegue tarde', async ({ page }) => {
+  // En iPhone la página se desliza sin esperar al JavaScript. Acá se imita: se cortan los cuadros y se mueve la página.
+  await page.addInitScript(() => {
+    const next = window.requestAnimationFrame.bind(window)
+    window.requestAnimationFrame = run => ((window as unknown as { __quieto?: boolean }).__quieto ? 0 : next(run))
+  })
+  await openWith3D(page)
+  // Sin lo fijo (barras y grano), para comparar solo la página.
+  await page.addStyleTag({ content: 'body::after, .nav, .contact-bar { display: none !important }' })
+  await centerOn(page, '.hero-crystal')
+  await page.waitForTimeout(1500)
+  await page.evaluate(() => ((window as unknown as { __quieto?: boolean }).__quieto = true))
+  await page.waitForTimeout(300)
+  const { width, height } = page.viewportSize()!
+  const by = 120
+  const before = await page.screenshot({ clip: { x: 0, y: by, width, height: height - by } })
+  await page.evaluate(y => window.scrollBy({ top: y, behavior: 'instant' }), by)
+  await page.waitForTimeout(200)
+  const after = await page.screenshot({ clip: { x: 0, y: 0, width, height: height - by } })
+  const different = await page.evaluate(async images => {
+    const [a, b] = await Promise.all(images.map(async src => {
+      const image = new Image()
+      image.src = `data:image/png;base64,${src}`
+      await image.decode()
+      const canvas = document.createElement('canvas')
+      canvas.width = image.width
+      canvas.height = image.height
+      const ctx = canvas.getContext('2d')!
+      ctx.drawImage(image, 0, 0)
+      return ctx.getImageData(0, 0, image.width, image.height).data
+    }))
+    let count = 0
+    for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) > 24) count++
+    return count / (a.length / 4)
+  }, [before.toString('base64'), after.toString('base64')])
+  expect(different).toBeLessThan(0.002)
+})
+
+test('abrir el menú no mueve la página', async ({ page }) => {
+  await openWith3D(page)
+  const top = () => page.locator('h1').evaluate(h => h.getBoundingClientRect().top)
+  const before = await top()
+  await page.locator('.nav-burger').click()
+  await expect(page.locator('.nav-mobile')).toBeVisible()
+  expect(await top()).toBe(before)
+})
+
+test('si el teléfono le quita la tarjeta de video a la página, vuelve la imagen fija y después el 3D', async ({ page }) => {
+  await openWith3D(page)
+  await centerOn(page, '.hero-crystal')
+  const poster = page.locator('.hero-crystal .crystal-poster-light')
+  await expect(poster).toHaveCSS('opacity', '0')
+  await page.evaluate(() => {
+    const gl = document.querySelector<HTMLCanvasElement>('.stage-frame canvas')!.getContext('webgl2')!
+    const lose = gl.getExtension('WEBGL_lose_context')!
+    ;(window as unknown as { __volver: () => void }).__volver = () => lose.restoreContext()
+    lose.loseContext()
+  })
+  await expect(poster).toHaveCSS('opacity', '1')
+  await page.evaluate(() => (window as unknown as { __volver: () => void }).__volver())
+  await expect(poster).toHaveCSS('opacity', '0')
+  // Y sigue dibujando.
+  expect(await page.evaluate(() => document.querySelector<HTMLCanvasElement>('.stage-frame canvas')!.getContext('webgl2')!.isContextLost())).toBe(false)
+})

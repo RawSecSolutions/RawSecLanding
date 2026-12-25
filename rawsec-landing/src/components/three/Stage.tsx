@@ -14,6 +14,7 @@ import { lookDirection, lookTarget } from './look'
 import { createPace, startDpr, stepPace } from './pace'
 import { WEB_Z } from './page-measure'
 import { probe } from './probe'
+import { nextTile, TILE_KEEP, tileRange } from './tiles'
 
 /**
  * La escena 3D de toda la página, en un lienzo fijo del tamaño de la ventana, detrás del contenido.
@@ -26,6 +27,9 @@ import { probe } from './probe'
  * Cada cuadro se dibuja en dos partes (Painter): el fondo y la red en toda la ventana, y después cada
  * cristal que se ve, solo en su recuadro. La copia que el vidrio refracta mide lo que mide el
  * recuadro y no la pantalla entera, que era lo más caro del cuadro.
+ *
+ * En pantallas táctiles el lienzo no es fijo: va pegado a la página, sobre el cristal que se ve, y el
+ * resto del fondo son pedazos ya pintados (AnchoredPainter y tiles.ts). Así nada persigue al scroll.
  */
 
 /** Igual que la grilla del fondo en globals.css: un punto de 1 px de radio cada 24 px. */
@@ -86,10 +90,14 @@ type Shared = {
   crystals: React.MutableRefObject<Partial<Record<CrystalName, CrystalView>>>
   /** Los primeros cuadros se dibujan los dos cristales aunque no se vean, para que quede todo creado durante la carga. */
   warming: React.MutableRefObject<boolean>
+  anchor?: Anchor
 }
 
-/** Un cristal: su grupo, si se ve, dónde está su centro en la ventana y qué tamaño tiene su recuadro (en píxeles CSS). */
-type CrystalView = { group: THREE.Group | null; shown: boolean; x: number; y: number; box: Box }
+/** En pantallas táctiles: dónde van los pedazos, la caja que mueve el lienzo y el alto de ventana para la perspectiva. */
+export type Anchor = { tiles: React.RefObject<HTMLDivElement | null>; frame: React.RefObject<HTMLDivElement | null>; viewH: number }
+
+/** Un cristal: su grupo, si se ve, dónde está su centro en la ventana (`pageY`, el de su lugar en la página) y qué tamaño tiene su recuadro (en píxeles CSS). */
+type CrystalView = { group: THREE.Group | null; shown: boolean; x: number; y: number; pageY: number; box: Box }
 
 // ---------- el fondo: color, franjas alternas y grilla de puntos, pegados a la página ----------
 
@@ -248,24 +256,29 @@ function Crystal({ name, still, colors, input, shared }: CrystalProps) {
     const sp = spinner.current
     if (!h || !sp) return
     // La página cambia de alto cuando cargan las letras o se abre una pregunta: se vuelve a medir cada tanto.
-    if (tick.current++ % 30 === 0) measure()
+    const anchor = shared.anchor
+    if (anchor || tick.current++ % 30 === 0) measure()
     const b = spot.current
     const vw = size.width
-    const vh = size.height
+    // Alto de la ventana: con el lienzo pegado a la página, el lienzo mide menos que ella.
+    const vh = anchor ? anchor.viewH : size.height
     // Centro del lugar en la ventana, en píxeles.
     const cx = b.x + b.w / 2 - window.scrollX
     const cy = b.y + b.h / 2 - window.scrollY
-    const onScreen = shown && b.ok && cy + b.h > -vh * 0.25 && cy - b.h < vh * 1.25
+    // Pegado a la página se dibuja desde antes, para que esté listo aunque el scroll venga rápido.
+    const early = anchor ? 1 : 0.25
+    const onScreen = shown && b.ok && cy + b.h > -vh * early && cy - b.h < vh * (1 + early)
     const k = VIS_H / Math.max(1, vh)
     const boxH = b.h * k
     const scale = (boxH * CRYSTAL_FILL) / CRYSTAL_HEIGHT
     // Lo que necesita el Painter: si se dibuja y en qué recuadro.
     const drawn = onScreen || (shared.warming.current && shown && b.ok)
-    const view = (shared.crystals.current[name] ??= { group: null, shown: false, x: 0, y: 0, box: { w: 0, h: 0 } })
+    const view = (shared.crystals.current[name] ??= { group: null, shown: false, x: 0, y: 0, pageY: 0, box: { w: 0, h: 0 } })
     view.group = h
     view.shown = drawn
     view.x = cx
     view.y = cy - b.h * CRYSTAL_LIFT
+    view.pageY = b.y + b.h / 2
     if (b.ok && !still) view.box = crystalBox(scale / k, cx - vw / 2, vh, BASE_Z / k)
     h.visible = drawn
     if (!drawn) return
@@ -278,7 +291,8 @@ function Crystal({ name, still, colors, input, shared }: CrystalProps) {
       sp.position.set(0, 0, 0)
       return
     }
-    h.position.set((cx - vw / 2) * k, -(cy - vh / 2) * k + boxH * CRYSTAL_LIFT, 0)
+    // El lienzo pegado a la página ya va centrado en el cristal.
+    h.position.set((cx - vw / 2) * k, (anchor ? 0 : -(cy - vh / 2) * k) + boxH * CRYSTAL_LIFT, 0)
     const dt = Math.min(delta, 1 / 15)
     const t = state.clock.elapsedTime
     const s = input.current
@@ -430,6 +444,173 @@ function Painter({ shared }: { shared: Shared }) {
   return null
 }
 
+type Tile = { canvas: HTMLCanvasElement; version: number }
+
+/** Un pedazo ya dibujado cuyos píxeles vienen en camino desde la tarjeta de video. */
+type Copy = { index: number; version: number; width: number; height: number; buffer: WebGLBuffer; fence: WebGLSync }
+
+/**
+ * Pide los píxeles de lo recién dibujado sin esperarlos: leerlos de una vez congela la página, y en iPhone
+ * los textos quedaban en blanco al deslizar rápido. Tampoco sirve `drawImage`: en Safari copia lo que se
+ * dibuja después en el mismo lienzo, y los pedazos salían con el logo repetido.
+ */
+function startCopy(gl: WebGL2RenderingContext, index: number, version: number): Copy | null {
+  const buffer = gl.createBuffer()
+  if (!buffer) return null
+  const { drawingBufferWidth: width, drawingBufferHeight: height } = gl
+  gl.bindBuffer(gl.PIXEL_PACK_BUFFER, buffer)
+  gl.bufferData(gl.PIXEL_PACK_BUFFER, width * height * 4, gl.STREAM_READ)
+  gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, 0)
+  gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null)
+  const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)
+  gl.flush()
+  if (fence) return { index, version, width, height, buffer, fence }
+  gl.deleteBuffer(buffer)
+  return null
+}
+
+/** Deja en `to` los píxeles que ya llegaron. */
+function finishCopy(gl: WebGL2RenderingContext, copy: Copy, to: HTMLCanvasElement) {
+  const { width, height } = copy
+  const row = width * 4
+  const from = new Uint8Array(row * height)
+  gl.bindBuffer(gl.PIXEL_PACK_BUFFER, copy.buffer)
+  gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, from)
+  gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null)
+  // WebGL cuenta las filas de abajo hacia arriba.
+  const image = new ImageData(width, height)
+  for (let y = 0; y < height; y++) image.data.set(from.subarray((height - 1 - y) * row, (height - y) * row), y * row)
+  if (to.width !== width) to.width = width
+  if (to.height !== height) to.height = height
+  to.getContext('2d', { alpha: false })?.putImageData(image, 0, 0)
+}
+
+function dropCopy(gl: WebGL2RenderingContext, copy: Copy) {
+  gl.deleteSync(copy.fence)
+  gl.deleteBuffer(copy.buffer)
+}
+
+/** Sin tamaño, el teléfono suelta la memoria del pedazo de inmediato. */
+function dropTile({ canvas }: Tile) {
+  canvas.width = canvas.height = 0
+  canvas.remove()
+}
+
+/**
+ * El cuadro en pantallas táctiles (tiles.ts). Pinta con el mismo lienzo los pedazos del fondo que faltan, de
+ * a uno, y al final dibuja el cristal que se ve. Mientras la página se desliza no hay nada que perseguir:
+ * si ya están los pedazos y no hay cristal cerca, no dibuja, y el teléfono queda libre para los textos.
+ */
+function AnchoredPainter({ shared, anchor, layout, bands, theme, busy }: { shared: Shared; anchor: Anchor; layout: WebLayout | null; bands: [number, number][]; theme: ThemeName; busy: React.MutableRefObject<boolean> }) {
+  const size = useThree(s => s.size)
+  const dpr = useThree(s => s.viewport.dpr)
+  const camera = useMemo(() => new THREE.PerspectiveCamera(), [])
+  const tiles = useRef(new Map<number, Tile>())
+  const copy = useRef<Copy | null>(null)
+  const quietAt = useRef(0)
+  // Cambia cuando los pedazos ya pintados quedan viejos.
+  const version = useRef(0)
+
+  useEffect(() => {
+    version.current++
+  }, [layout, bands, theme, dpr, size.width, size.height])
+
+  useEffect(() => {
+    const all = tiles.current
+    // Si cambia el alto, los pedazos van en otro lugar; si cambia el tema, son de otro color.
+    return () => {
+      for (const tile of all.values()) dropTile(tile)
+      all.clear()
+    }
+  }, [size.height, theme])
+
+  useEffect(() => {
+    const moving = () => {
+      quietAt.current = performance.now() + 250
+    }
+    const events = ['scroll', 'touchstart', 'touchmove'] as const
+    for (const name of events) window.addEventListener(name, moving, { passive: true })
+    return () => {
+      for (const name of events) window.removeEventListener(name, moving)
+    }
+  }, [])
+
+  useFrame(({ gl, scene, camera: main, size: { width: W, height: H } }) => {
+    const box = anchor.tiles.current
+    const frame = anchor.frame.current
+    const context = gl.getContext() as WebGL2RenderingContext
+    if (context.isContextLost()) copy.current = null
+    if (!box || !frame || !layout || context.isContextLost()) return
+    camera.copy(main as THREE.PerspectiveCamera, false)
+    camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan((Math.tan(THREE.MathUtils.degToRad(FOV / 2)) * H) / anchor.viewH))
+    camera.aspect = W / H
+    camera.updateProjectionMatrix()
+    /** Dibuja la franja de la página que empieza en `top`. */
+    const draw = (top: number) => {
+      const uniforms = shared.backdrop.current?.uniforms
+      uniforms?.uSize.value.set(W, H)
+      uniforms?.uScroll.value.set(0, top)
+      shared.showWeb.current?.(top, top + H)
+      gl.render(scene, camera)
+    }
+
+    const list = [shared.crystals.current.hero, shared.crystals.current.final]
+    for (const view of list) if (view?.group) view.group.visible = false
+
+    const all = tiles.current
+    const scrollY = window.scrollY
+    const viewH = window.innerHeight
+    const pageH = document.body.offsetHeight
+    // Durante la carga solo los que se ven, para medir bien cuánto da el equipo.
+    const quiet = !shared.warming.current && performance.now() > quietAt.current
+    const [first, last] = tileRange(scrollY, viewH, pageH, H, TILE_KEEP)
+    for (const [i, tile] of all) {
+      if (i >= first && i <= last) continue
+      dropTile(tile)
+      all.delete(i)
+    }
+    const next = () => nextTile(scrollY, viewH, pageH, H, quiet, i => all.get(i)?.version === version.current)
+
+    const ready = copy.current
+    if (ready && context.getSyncParameter(ready.fence, context.SYNC_STATUS) === context.SIGNALED) {
+      const i = ready.index
+      if (ready.version === version.current && i >= first && i <= last) {
+        const canvas = all.get(i)?.canvas ?? document.createElement('canvas')
+        finishCopy(context, ready, canvas)
+        canvas.style.cssText = `top:${i * H}px;height:${H}px`
+        if (!canvas.isConnected) box.appendChild(canvas)
+        all.set(i, { canvas, version: ready.version })
+      }
+      dropCopy(context, ready)
+      copy.current = null
+    } else if (!ready) {
+      const i = next()
+      if (i !== null) {
+        draw(i * H)
+        copy.current = startCopy(context, i, version.current)
+      }
+    }
+    // Mientras falten pedazos, el lienzo no se duerme.
+    if (copy.current || next() !== null) busy.current = true
+
+    // El cristal más cercano al centro de la ventana va al final: es el que queda en el lienzo.
+    const middle = scrollY + viewH / 2
+    const near = list.filter(view => view?.group && view.shown).sort((a, b) => Math.abs(b!.pageY - middle) - Math.abs(a!.pageY - middle))
+    for (const view of near) {
+      const top = Math.round(view!.pageY - H / 2)
+      view!.group!.visible = true
+      draw(top)
+      view!.group!.visible = false
+      frame.style.transform = `translateY(${top}px)`
+    }
+    // Lejos de los cristales el lienzo solo sirve para pintar pedazos, y no se tiene que ver.
+    const visibility = near.length ? 'visible' : 'hidden'
+    if (frame.style.visibility !== visibility) frame.style.visibility = visibility
+    for (const view of list) if (view?.group) view.group.visible = view.shown
+  }, 1)
+  return null
+}
+
 // ---------- cuándo está listo ----------
 
 /**
@@ -500,6 +681,26 @@ function Ready({ armed, forced, tier, still, shared, onDpr, onReady, onSmooth }:
   return null
 }
 
+/**
+ * El teléfono le puede quitar la tarjeta de video a la página (pasa en iPhone al volver a la pestaña o con
+ * poca memoria). three.js la recupera solo; mientras tanto se avisa, para mostrar la imagen fija.
+ */
+function Lost({ onLost }: { onLost: (lost: boolean) => void }) {
+  const gl = useThree(s => s.gl)
+  useEffect(() => {
+    const canvas = gl.domElement
+    const lost = () => onLost(true)
+    const back = () => onLost(false)
+    canvas.addEventListener('webglcontextlost', lost)
+    canvas.addEventListener('webglcontextrestored', back)
+    return () => {
+      canvas.removeEventListener('webglcontextlost', lost)
+      canvas.removeEventListener('webglcontextrestored', back)
+    }
+  }, [gl, onLost])
+  return null
+}
+
 function Code({ onCode }: { onCode: () => void }) {
   useEffect(() => {
     onCode()
@@ -507,13 +708,13 @@ function Code({ onCode }: { onCode: () => void }) {
   return null
 }
 
-const Scene = memo(function Scene({ tier, theme, still, stillBackground, layout, bands, cutting, forced, onDpr, onCode, onReady, onSmooth }: Omit<StageProps, 'awake'> & { onDpr: (dpr: number) => void }) {
+const Scene = memo(function Scene({ tier, theme, still, stillBackground, layout, bands, anchor, cutting, forced, onDpr, onCode, onReady, onSmooth, onLost }: Omit<StageProps, 'awake'> & { onDpr: (dpr: number) => void }) {
   const colors = PALETTE[theme]
   const backdrop = useRef<THREE.ShaderMaterial | null>(null)
   const showWeb = useRef<((from: number, to: number) => void) | null>(null)
   const crystals = useRef<Partial<Record<CrystalName, CrystalView>>>({})
   const warming = useRef(!still)
-  const shared = useMemo<Shared>(() => ({ backdrop, showWeb, crystals, warming }), [])
+  const shared = useMemo<Shared>(() => ({ backdrop, showWeb, crystals, warming, anchor }), [anchor])
   const input = useInput()
   const webColors = useMemo(() => {
     // La red se mezcla «a tinta» sobre el fondo: su color base es el más claro de los dos fondos en
@@ -524,6 +725,7 @@ const Scene = memo(function Scene({ tier, theme, still, stillBackground, layout,
   return (
     <>
       <Code onCode={onCode} />
+      <Lost onLost={onLost} />
       <color attach="background" args={[still ? (stillBackground ?? colors.bg) : colors.bg]} />
       <Backdrop colors={colors} bands={bands} still={still} stillBackground={stillBackground} shared={shared} />
       <ambientLight intensity={0.55} />
@@ -540,6 +742,7 @@ const Scene = memo(function Scene({ tier, theme, still, stillBackground, layout,
           cameraZ={BASE_Z}
           cutting={cutting}
           show={showWeb}
+          flatView={anchor?.viewH}
         />
       )}
       <Crystal name="hero" still={still} colors={colors} input={input} shared={shared} />
@@ -555,7 +758,7 @@ const Scene = memo(function Scene({ tier, theme, still, stillBackground, layout,
         <Lightformer form="rect" color={colors.floor} intensity={1} position={[0, -6, 0]} rotation-x={-Math.PI / 2} scale={[20, 20, 1]} />
         <Lightformer form="ring" color={colors.net} intensity={2.5} position={[-5, -3, 0.5]} rotation-y={Math.PI / 2.5} scale={2.5} />
       </Environment>
-      {still ? null : <Painter shared={shared} />}
+      {still ? null : anchor ? <AnchoredPainter shared={shared} anchor={anchor} layout={layout} bands={bands} theme={theme} busy={cutting} /> : <Painter shared={shared} />}
       <Ready armed={still || Boolean(layout)} forced={forced} tier={tier} still={still} shared={shared} onDpr={onDpr} onReady={onReady} onSmooth={onSmooth} />
     </>
   )
@@ -572,11 +775,15 @@ export type StageProps = {
   forced: boolean
   layout: WebLayout | null
   bands: [number, number][]
-  /** La red avisa acá si tiene hilos cortados, para no dormirse a medio tejer. */
+  /** Solo en pantallas táctiles: el lienzo va pegado a la página y no a la ventana. */
+  anchor?: Anchor
+  /** Si queda trabajo (hilos cortados o pedazos por pintar), para no dormirse a medio camino. */
   cutting: React.MutableRefObject<boolean>
   onCode: () => void
   onReady: () => void
   onSmooth: () => void
+  /** true si el equipo le quitó la tarjeta de video a la página, false cuando la recupera. */
+  onLost: (lost: boolean) => void
 }
 
 export default function Stage({ awake, ...scene }: StageProps) {

@@ -87,6 +87,7 @@ html {
   }
 }
 body {
+  position: relative;
   background-color: var(--bg);
   background-image: var(--dot-grid);
   background-size: var(--dot-size);
@@ -359,9 +360,15 @@ main[id] {
 }
 .nav-mobile {
   display: none;
+  /* Encima de la página: si le hiciera espacio, al abrir el menú todo el contenido saltaría hacia abajo. */
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
   flex-direction: column;
   padding: 4px 1.25rem 0.75rem;
   border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
   background: var(--bg);
 }
 .nav-mobile.is-open {
@@ -479,6 +486,36 @@ main[id] {
 }
 .site-stage[data-ready='true'] {
   opacity: 1;
+}
+/* En pantallas táctiles el lienzo no es fijo: va dentro de la página, igual que los pedazos del fondo, y se
+   desliza con ella (src/components/three/tiles.ts). Fijo, en iPhone quedaba atrás del texto al deslizar. */
+.site-stage.is-anchored {
+  position: absolute;
+  height: auto;
+  bottom: 0;
+  overflow: hidden;
+}
+.stage-frame,
+.stage-tiles canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+}
+.stage-tiles canvas {
+  display: block;
+  animation: pedazo-aparece 0.3s ease;
+}
+@keyframes pedazo-aparece {
+  from {
+    opacity: 0;
+  }
+}
+.stage-band {
+  position: absolute;
+  right: 0;
+  left: 0;
+  background: var(--bg-alt) var(--dot-grid) 0 0 / var(--dot-size);
 }
 /* El contenido va encima del lienzo */
 main,
@@ -1483,6 +1520,14 @@ body::after {
 [data-theme='dark'] body::after {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
   opacity: 0.045;
+}
+/* Con el dedo, el grano no cambia de tamaño cuando la barra del navegador aparece o se va. */
+@media (pointer: coarse) {
+  body::after {
+    bottom: auto;
+    height: 100vh;
+    height: 100lvh;
+  }
 }
 @media print, (forced-colors: active) {
   body::after {
