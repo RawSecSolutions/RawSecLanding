@@ -24,6 +24,8 @@ Las condiciones de «Cero letra chica» salen de `DELAY` (cuánto se descuenta s
 
 `pnpm build:cloudflare` deja la página como archivos en `out/`, sin servidor, y `wrangler.jsonc` le dice a Cloudflare qué publicar. En el panel, el proyecto se llama `rawsec-landing` (igual que en `wrangler.jsonc`), la carpeta raíz es `rawsec-landing`, el comando de compilación es `pnpm build:cloudflare` y el de publicación, `npx wrangler deploy`.
 
+Cada cambio que entra a `main` se publica solo, siempre que la app «Cloudflare Workers and Pages» de GitHub tenga acceso a este repositorio (GitHub, Settings > Applications > Configure). Si el commit no muestra una revisión de Cloudflare, falta ese acceso o hay que revisar Settings > Builds en el proyecto de Cloudflare.
+
 Las cabeceras de seguridad están en `security-headers.json` y valen para Cloudflare y para Vercel. `packageManager` en `package.json` fija la versión de pnpm: con la que trae Cloudflare, la instalación falla. Para probarla en tu computador: `pnpm build:cloudflare && npx wrangler dev`.
 
 ## Medición (opcional)
