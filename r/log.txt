@@ -1,0 +1,24 @@
+CSP {'/*': 1, '/_next/static/*': 0, '/opengraph-image': 0, '/': 1, '/privacidad': 1, '/rescate': 1}
+ProductName:		macOS
+ProductVersion:		26.7.3
+BuildVersion:		25G342
+Xcode 26.6
+Build version 17F113
+ {'iOS-26-4': ['iPhone 17 Pro', 'iPhone 17 Pro Max', 'iPhone 17e', 'iPhone Air', 'iPhone 17'], 'tvOS-26-5': [], 'xrOS-26-5': [], 'watchOS-26-4': [], 'iOS-26-5': ['iPhone 17 Pro', 'iPhone 17 Pro Max', 'iPhone 17e', 'iPhone Air', 'iPhone 17'], 'watchOS-26-2': [], 'xrOS-26-2': [], 'tvOS-26-2': [], 'watchOS-26-5': [], 'iOS-26-2': ['iPhone 17 Pro', 'iPhone 17 Pro Max', 'iPhone Air', 'iPhone 17', 'iPhone 16e'], 'tvOS-26-4': [], 'xrOS-26-4': []}
+== iPhone 17 com.apple.CoreSimulator.SimRuntime.iOS-26-5
+0.
+	Waiting on System App
+
+[2026-12-25 17:42:19 +0000] Status=4, isTerminal=NO, Elapsed=01:00.
+	Waiting on System App
+
+[2026-12-25 17:42:20 +0000] Status=4, isTerminal=NO, Elapsed=01:01.
+	Waiting on System App
+
+[2026-12-25 17:42:25 +0000] Status=4294967295, isTerminal=YES, Elapsed=01:07.
+	Finished
+
+
+encendido 74 s
+ventana {'y': 0, 'x': 0, 'width': 402, 'height': 874} sesion a los 342
+ahora muestras 237 segundo 629
